@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Emulator battery/rtc files created by tools/verify.py (PyBoy)
+*.ram
+*.rtc
+*.sav
+*.state
+
+# Scratch output
+*.listing
+/tmp/

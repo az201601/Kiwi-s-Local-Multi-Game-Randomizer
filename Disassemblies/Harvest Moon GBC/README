@@ -1,1 +1,14 @@
+Harvest Moon GB (USA) (SGB Enhanced) - disassembly working folder.
 
+  NOTES.md          findings, memory map, calling conventions, open questions
+  bank_000.asm      generated disassembly of bank 0 ($0000-$3FFF), byte-exact
+  game.json         config: ROM path, regions to emit, seed entry points, tables
+  symbols.json      address -> name
+  annotations.json  address -> commentary
+
+Regenerate the .asm with:
+  python3 tools/disasm_rom.py --game "Disassemblies/Harvest Moon GBC/game.json" --all
+Then verify:
+  python3 tools/selftest.py
+
+Do not hand-edit bank_000.asm; edit the json files instead.

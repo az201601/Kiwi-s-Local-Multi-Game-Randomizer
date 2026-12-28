@@ -1,0 +1,481 @@
+{
+  "0x0000": [
+    "RST $00 -> $2160.  Indexed 16-bit jump: the caller leaves an index in A,",
+    "the handler adds 2*A to its own return address and jumps to the `dw` found",
+    "there.  So `rst $00` is followed by an inline table of 16-bit targets.",
+    "",
+    "The remaining seven slots of each vector's 8-byte window are $FF filler,",
+    "so this ROM only implements the RSTs it needs."
+  ],
+  "0x0008": [
+    "RST $08 -> $216C.  Far call: A = index into an inline table of 3-byte",
+    "entries (target lo, target hi, ROM bank).  The handler switches banks,",
+    "jumps to the target and switches back on return."
+  ],
+  "0x0010": [
+    "RST $10 / $18 / $20 / $28 / $30 are a single `ret` each: unused stubs that",
+    "exist only so a stray RST does not crash the game."
+  ],
+  "0x0038": [
+    "RST $38: HL += A ('add a,l / ld l,a / ld a,0 / adc a,h / ld h,a').",
+    "A is destroyed, so the caller has to reload it.",
+    "Nothing in the code traced so far uses this, so it may be vestigial."
+  ],
+  "0x0040": [
+    "VBlank interrupt -> $04C7.  Because the game keeps the LCD switched off",
+    "most of the time (see MainLoop), this is also where the LCD-DMA and the",
+    "per-frame input polling happen."
+  ],
+  "0x0048": [
+    "LCD STAT interrupt -> $3311.  $3311 is inside the fixed bank, so this is a",
+    "tail jump into a real routine rather than a thunk."
+  ],
+  "0x0050": [
+    "Timer interrupt -> $33F9."
+  ],
+  "0x0058": [
+    "Serial interrupt -> $3408."
+  ],
+  "0x0060": [
+    "Joypad interrupt is a bare `reti`: the joypad is polled from the VBlank",
+    "handler instead (see ReadJoypad at $2195), so the joypad interrupt is",
+    "disabled by writing IE bit 4 = 0."
+  ],
+  "0x0061": [
+    "Sound command thunk.  Call with A = sound command index; the byte at $C0A7",
+    "is used as the index into the table at $0066 (the `or a` only sets flags,",
+    "A already holds the command).",
+    "",
+    "Contract: clobbers A, BC, DE, HL; preserves nothing useful."
+  ],
+  "0x0100": [
+    "Cartridge entry point.  On power-up the boot ROM jumps here with the LCD",
+    "off, interrupts disabled and all I/O registers in a known state.",
+    "The `jp` must stay at $0101-$0103; the `nop` in front of it is what makes",
+    "the layout work out."
+  ],
+  "0x0104": [
+    "Nintendo logo.  The boot ROM compares these 48 bytes with its own copy and",
+    "refuses to boot if they differ.  Verified identical in this ROM."
+  ],
+  "0x0134": [
+    "Cartridge title: 'HARVEST-MOON GB' ($134-$142).  $143 is the CGB flag and",
+    "overlaps the last title byte, which is why the title looks truncated."
+  ],
+  "0x0143": [
+    "CGB flag = $80: CGB-enhanced.  The game runs on a DMG as well."
+  ],
+  "0x0144": [
+    "New licensee code '$144-$145 = 'E9'.  Which company this maps to is not documented here."
+  ],
+  "0x0146": [
+    "SGB flag = $03: this ROM supports the Super Game Boy."
+  ],
+  "0x0147": [
+    "Cartridge type = $10: MBC3 + TIMER + RAM + BATTERY.  The game uses:",
+    "  $0000-$1FFF  RAM/timer enable (write $0A to enable, see Start+$42)",
+    "  $2000-$3FFF  ROM bank select",
+    "  $4000-$5FFF  RAM bank select",
+    "  $6000-$7FFF  RTC latch (write 1)"
+  ],
+  "0x0148": [
+    "ROM size code $05 = 1 MiB = 64 banks of 16 KiB."
+  ],
+  "0x0149": [
+    "RAM size code $02 = 8 KiB of cartridge RAM at $A000-$BFFF."
+  ],
+  "0x014A": [
+    "Destination code $01 = overseas (non-Japanese)."
+  ],
+  "0x014B": [
+    "Old licensee code $33 = 'use the new licensee code at $144'."
+  ],
+  "0x014C": [
+    "Mask ROM version 0.  (There is only one known revision of this ROM.)"
+  ],
+  "0x014D": [
+    "Header checksum $6F.  tools/rominfo.py recomputes and verifies it."
+  ],
+  "0x014E": [
+    "Global checksum $834C, also verified by tools/rominfo.py."
+  ],
+  "0x0150": [
+    "=== Reset vector: Start ===",
+    "",
+    "Runs once at power-on.  Two jobs: get the hardware and MBC into a known",
+    "state, then hand over to SystemInit at $01B0.  Note the two `nop`s: they are",
+    "bootstrap padding, not instructions the game ever needs."
+  ],
+  "0x0152": [
+    "Interrupts off for the entire boot sequence."
+  ],
+  "0x0153": [
+    "A still holds what the boot ROM left there: $11 on a CGB, $01 on a DMG.",
+    "That value is the game's only CGB detection test, so it is stashed in WRAM",
+    "at $DFF7 - above the $C000-$DCFF block that SystemInit later clears, so it",
+    "survives.  (Verified in an emulator: $DFF7 reads $11 after boot.)"
+  ],
+  "0x0157": [
+    "Select RAM bank 0 in the $4000 window and map ROM bank 1 into $4000-$7FFF.",
+    "MBC3 cannot map bank 0 into the switchable window; 'bank 0' is always the",
+    "fixed bank at $0000-$3FFF."
+  ],
+  "0x0160": [
+    "Stack pointer $DFEF - 16 bytes below the top of WRAM.  Everything above",
+    "that ($DFF0-$DFFF) is left alone, and SystemInit reloads the same value."
+  ],
+  "0x0163": [
+    "Clear HRAM $FF80-$FFFE (127 bytes)."
+  ],
+  "0x016C": [
+    "Clear $DD00-$DDFE (255 bytes) - the start of the second WRAM block."
+  ],
+  "0x0175": [
+    "Copy the 10-byte OAM-DMA routine from $2250 to $FF80.  This is why HRAM was",
+    "cleared first: $FF80 must be owned by the DMA routine from now on.",
+    "(Verified in an emulator: $FF80 = 3E C0 E0 46 3E 28 3D 20 FD C9.)"
+  ],
+  "0x0178": [
+    "Blank the palettes: BGP ($FF47), OBP0 ($FF48), OBP1 ($FF49) all zero, so",
+    "the screen is white rather than garbage."
+  ],
+  "0x0181": [
+    "SoundInit ($2527): NR52 on, then NR51/NR50 = $77 (all channels to both outputs)."
+  ],
+  "0x0184": [
+    "$FF8D = 2.  This byte is the 'VBlank handler is busy / frame counter' flag."
+  ],
+  "0x0188": [
+    "Wait for VBlank, then turn the LCD off (no-op if it is already off)."
+  ],
+  "0x018B": [
+    "SCX = SCY = 0."
+  ],
+  "0x0190": [
+    "MBC3: write $0A to $0000 to enable cartridge RAM.  Everything from here to",
+    "$01A1 is save-file handling."
+  ],
+  "0x0195": [
+    "MBC3: write 1 to $6000 to latch the real-time clock registers."
+  ],
+  "0x019A": [
+    "$DD00 = 0 (address inside the block that was just cleared)."
+  ],
+  "0x019E": [
+    "BootButtonCheck ($2430): pulses P1 and waits ~$1B58 iterations, then looks",
+    "at P1 again.  Returns carry set if the button combination is held - the",
+    "usual 'hold a combo at boot to wipe the save' pattern."
+  ],
+  "0x01A1": [
+    "Carry clear = no combo, skip the handler.  Carry set = a sound effect is",
+    "played (far call to $780B in bank 7) before continuing."
+  ],
+  "0x01A3": [
+    "push hl / push af around the far call: JumpFar only preserves BC, so any",
+    "caller that cares about HL or AF has to save them itself.  This is the",
+    "project's standard far-call idiom:",
+    "    ld l, <low> / ld h, <high> / ld a, <bank> / call JumpFar"
+  ],
+  "0x01B0": [
+    "=== SystemInit ===",
+    "",
+    "Second half of the boot: wipes RAM and VRAM, re-arms the DMA routine, then",
+    "picks the CGB or DMG path.  On the CGB this is also where VRAM bank 1 (the",
+    "attribute map) gets cleared.",
+    "",
+    "Interrupts are off again here, and IE = 0 so nothing can fire during the wipe."
+  ],
+  "0x01B5": [
+    "Stack pointer reloaded to the same $DFEF used by Start."
+  ],
+  "0x01B8": [
+    "Clear HRAM again (this also wipes the DMA routine, reinstalled at $01DF)."
+  ],
+  "0x01C1": [
+    "$FF8D = 2."
+  ],
+  "0x01C5": [
+    "Wait for VBlank and switch the LCD off before touching VRAM."
+  ],
+  "0x01CD": [
+    "Clear VRAM $8000-$9FFE (BC = $1FFF)."
+  ],
+  "0x01D6": [
+    "Clear WRAM $C000-$DCFF (BC = $1CFF).  Note this does *not* touch $DD00-$DFFF."
+  ],
+  "0x01DF": [
+    "Reinstall the OAM-DMA routine at $FF80."
+  ],
+  "0x01E3": [
+    "RAM bank 0 again."
+  ],
+  "0x01E6": [
+    "Read back the boot-ROM byte stashed at $0154 and compare with $11.",
+    "  $11 -> CGB:  $C0BB = 1, $C0BC = 0",
+    "  else -> DMG:  $C0BB = 0, $C0BC = $2A",
+    "$C0BB is the game's 'is CGB' flag; $C0BC looks like a per-platform sound or",
+    "timing offset (it is added to the sound command at $028D)."
+  ],
+  "0x01F7": [
+    "Jump over the DMG branch (the CGB path continues at $0202)."
+  ],
+  "0x01F9": [
+    "DMG path."
+  ],
+  "0x0202": [
+    "$C0A7 = $20: the sound/BGM command the game starts with.  $C0A7 is read by",
+    "SoundCommand_Call ($0061) every frame, so this is effectively 'current BGM'."
+  ],
+  "0x0207": [
+    "Wait for VBlank and turn the LCD off."
+  ],
+  "0x020A": [
+    "Far call to $2527 (bank 0) - the sound initialisation routine - with AF and",
+    "HL saved by hand around it."
+  ],
+  "0x0217": [
+    "=== MainLoop ===",
+    "",
+    "One iteration per frame:",
+    "  1. disable interrupts, wait for VBlank, switch the LCD off",
+    "  2. run the frame's work (bank 7 calls, sound, VRAM updates)",
+    "  3. switch the LCD back on and re-enable interrupts",
+    "  4. spin until the VBlank handler signals a frame has completed",
+    "",
+    "Doing the work with the LCD off is why this game can write VRAM freely;",
+    "it also means the visuals are one frame behind the logic."
+  ],
+  "0x0228": [
+    "Far call to $787A in bank 7 - a bank-0 window we have not disassembled yet.",
+    "Recording it here so the seed set for bank 7 starts from a known reference."
+  ],
+  "0x0236": [
+    "$FF97 = 0."
+  ],
+  "0x0238": [
+    "Clear the CGB attribute map (VRAM bank 1) and the tile map - see $0278."
+  ],
+  "0x0248": [
+    "$C0A6 = 0.  This is the handshake that closes main-loop iteration: the",
+    "VBlank handler sets it, and the loop at $026D waits for it to become",
+    "non-zero before starting the next frame."
+  ],
+  "0x0259": [
+    "Far call to $79CD in bank 7."
+  ],
+  "0x0266": [
+    "Play the pending sound command (see $0061)."
+  ],
+  "0x0269": [
+    "LCDOn ($2273): writes the LCDC shadow at $C0A2 to $FF40."
+  ],
+  "0x026C": [
+    "Interrupts back on for the new frame."
+  ],
+  "0x026D": [
+    "Spin here until the VBlank handler sets $C0A6.  Two `or a` in a row: the",
+    "second one is redundant (left over from a compiler pattern or hand edit)."
+  ],
+  "0x0275": [
+    "Next frame."
+  ],
+  "0x0278": [
+    "If $C0BB (is-CGB) is non-zero: select VRAM bank 1 ($FF4F = 1), fill",
+    "$9800-$9BFF with the byte at $FFA4 (0 here) so the whole attribute map is",
+    "blank, then select VRAM bank 0 again."
+  ],
+  "0x028D": [
+    "Dispatch a sound command: A = $C0A7 + $C0BC, then `rst $08`.  On the CGB",
+    "$C0BC is 0; on the DMG it is $2A, which selects a different table entry."
+  ],
+  "0x04C7": [
+    "=== VBlank_Handler ===",
+    "",
+    "Runs with the LCD on.  It sets LCDC bit 1 (8x16 sprites - the game keeps",
+    "16-pixel-tall sprites for the whole run), then decides whether this frame's",
+    "VBlank still needs servicing ($FF8D == 0) or whether the main loop already",
+    "took over ($FF8D != 0 -> $0561)."
+  ],
+  "0x04CB": [
+    "LCDC bit 1 = 1: OBJ size 8x16.  This is the one place the game turns 16-pixel",
+    "sprites on, which is a useful confirmation that all sprite tile indices are",
+    "even-numbered pairs."
+  ],
+  "0x04DA": [
+    "`call $FF80` = run the OAM-DMA routine that was copied into HRAM at boot",
+    "(source $C000, 160 bytes).  Because it lives in HRAM it can be called from",
+    "inside interrupt handlers."
+  ],
+  "0x0DA9": [
+    "VRAM access window wait: polls LY ($FF44) and branches on 8 specific",
+    "scanlines ($66-$6B).  Called immediately before each 16-byte tile copy at",
+    "$3F98, so this is the 'is it safe to touch VRAM yet' delay."
+  ],
+  "0x0ECE": [
+    "Sound/music entry point reachable from the sound command table (entries",
+    "1-5 all point here).  Calls SoundInit then branches on the state bytes at",
+    "$B8A0 and $B884."
+  ],
+  "0x2160": [
+    "=== TableJump (RST $00 target) ===",
+    "",
+    "HL = (return address) + 2*A, then HL = [HL], jump to HL.",
+    "Used as `rst $00` + inline `dw` table; A selects the entry."
+  ],
+  "0x216C": [
+    "=== FarCallDispatch (RST $08 target) ===",
+    "",
+    "Far call through an inline table of 3-byte entries (lo, hi, bank) indexed by",
+    "A, using its own return address as the table base:",
+    "    call SomeRoutine",
+    "    rst  $08                 ; A = index",
+    "    db   <lo>, <hi>, <bank>  ; entry 0",
+    "    db   ...                 ; entry 1, ...",
+    "",
+    "The callee returns to the byte right after its 3-byte entry, because the",
+    "return address on the stack is the start of the table, not the end of it.",
+    "That is the whole trick: the frame return address is popped and used as a",
+    "base pointer, so callers never need a separate table symbol."
+  ],
+  "0x217F": [
+    "=== JumpFar(HL = address, A = bank) ===",
+    "",
+    "The workhorse far call.  It reads the currently mapped bank back out of",
+    "$4000 - every switchable bank in this ROM starts with its own bank number,",
+    "which is a ROM-wide convention we verified across all 63 banks - saves it,",
+    "maps bank A into $4000-$7FFF, jumps to HL, and restores the old bank on",
+    "return.",
+    "",
+    "Contract: preserves the previous bank and BC; clobbers everything the callee",
+    "clobbers.  Callers that need AF or HL saved push them first (see $01A3)."
+  ],
+  "0x2194": [
+    "`jp hl` - the actual transfer inside JumpFar; the callee's ret returns into JumpFar's epilogue."
+  ],
+  "0x2195": [
+    "=== ReadJoypad ===",
+    "",
+    "Called from the VBlank handler, so the input state is refreshed once per",
+    "frame.  Two modes:",
+    "  * $CBF1 != 0: replay mode - read the next byte from a buffered recording",
+    "    instead of the hardware.  ROM bank comes from $CBF5, RAM bank from",
+    "    $CBF4, base address from $CBF2/$CBF3, 16-bit cursor from $CBEE/$CBEF.",
+    "    The current ROM bank is stashed in $FFA5 and restored at $21CF.",
+    "  * $CBF1 = 0: poll P1 - write $20 for the d-pad, $10 for the buttons,",
+    "    and combine the two nibbles.",
+    "If $CBF0 != 0 the sampled byte is also written into cart RAM at $A000 +",
+    "cursor, i.e. this game contains an input recorder (attract-mode demos or",
+    "a debugging aid).",
+    "",
+    "The result feeds SetJoypadState ($222F), which computes the",
+    "held/newly-pressed/previous triple the rest of the game reads from",
+    "$FF8A/$FF8B/$FF8C."
+  ],
+  "0x222F": [
+    "Derive the input triple from the freshly sampled state C:",
+    "  $FF8A = current state",
+    "  $FF8B = newly pressed  (state AND NOT previous)",
+    "  $FF8C = previous state",
+    "then deselect both P1 groups ($30)."
+  ],
+  "0x2242": [
+    "InstallHRAMRoutines: copy 10 bytes from $2250 to $FF80-$FF89.",
+    "Called from both boot paths, and again after HRAM is cleared."
+  ],
+  "0x2250": [
+    "The 10 bytes copied to $FF80 - the OAM-DMA routine:",
+    "    ld a, $C0        ; source $C000",
+    "    ldh ($FF46), a   ; start DMA",
+    "    ld a, $28        ; short delay so the caller cannot",
+    "    dec a            ; write to OAM too soon",
+    "    jr  nz, -3",
+    "    ret"
+  ],
+  "0x225A": [
+    "=== WaitVBlank_LCDOff ===",
+    "",
+    "If the LCD is already off, return immediately.  Otherwise disable the VBlank",
+    "interrupt (IE bit 0), wait for LY = $91 (the first line of VBlank), clear",
+    "LCDC bit 7 to switch the LCD off, then restore IE.",
+    "Disabling the interrupt first is what makes the swap race-free."
+  ],
+  "0x2273": [
+    "LCDOn: write the LCDC shadow at $C0A2 to $FF40.  The shadow is maintained elsewhere (not in bank 0 code traced so far)."
+  ],
+  "0x2279": [
+    "A second 9-byte routine stored in ROM: STAT = 0, then IE = the value in",
+    "$C0A0.  Looks like the counterpart of WaitVBlank_LCDOff's IE juggling, but",
+    "nothing traced so far copies it anywhere - open question."
+  ],
+  "0x2282": [
+    "=== MemClear(HL = destination, BC = count) ===",
+    "",
+    "Writes BC zero bytes forward from HL.  The single most-called routine in",
+    "bank 0: the boot code uses it for HRAM, WRAM and VRAM."
+  ],
+  "0x228A": [
+    "Clear the 1024 bytes of tile map at $9800-$9BFF (fills downwards from",
+    "$9BFF).  Byte 0 is the blank tile."
+  ],
+  "0x229E": [
+    "Same 1024-byte fill, but with the byte at $FFA4 instead of zero.  Called",
+    "with VRAM bank 1 selected and $FFA4 = 0, i.e. 'blank the CGB attribute map'."
+  ],
+  "0x23E9": [
+    "Pulse P1: reads the byte at HL (a mask of which P1 groups to strobe) and",
+    "writes 0/$30 to each selected group.  Used by the boot button check."
+  ],
+  "0x2424": [
+    "Busy-wait loop: 7000 iterations of 3 nops.  About 30 ms at 4 MHz - long enough for the P1 lines to settle."
+  ],
+  "0x2430": [
+    "=== BootButtonCheck ===",
+    "",
+    "Strobes the joypad, waits, then reads P1 back.  Sets carry if the button",
+    "combination described by the mask table at $24A1 is held.  Called once from",
+    "Start ($019E)."
+  ],
+  "0x2486": [
+    "A second check with a different mask; carry set if that combination is",
+    "held.  Start only acts on the result, so which combination wipes the save",
+    "is a detail for a later pass."
+  ],
+  "0x2527": [
+    "=== SoundInit ===",
+    "",
+    "NR52 = $80 (sound on), NR25/NR51 = $77 (all four channels routed to both",
+    "outputs), NR50 = $77 (max volume), and clears the six-byte driver state at",
+    "$D300-$D305."
+  ],
+  "0x25CE": [
+    "=== SoundPlay(A = sound id) ===",
+    "",
+    "Loads a 4-byte record for sound A from ROM bank $1E ($4001 + 4*A) and copies",
+    "it into the driver's channel slots at $D300.  $FF is an empty slot.",
+    "",
+    "OPEN QUESTION: the three entry points immediately before this ($25C5/$25C8/",
+    "$25CB) are each just `call $25CE`, and execution does cascade through all",
+    "three before falling into the body at $25D1 - verified in an emulator, the",
+    "call does reach this routine four times per outer call.  The stack discipline",
+    "looks unbalanced on paper, yet the game returns to the caller correctly and",
+    "keeps running.  Needs a closer look before we touch this routine."
+  ],
+  "0x3F6C": [
+    "CopyTile_Bank: same as CopyTile but maps ROM bank D first, so tiles can live",
+    "in any bank."
+  ],
+  "0x3F7C": [
+    "=== CopyTile(A, E, HL, C) ===",
+    "",
+    "Copies one 16-byte 2bpp tile from ROM to VRAM:",
+    "  source = (HL | C) + A*16",
+    "  dest   = $8000 + E*16",
+    "with a WaitVRAMWindow call before every byte."
+  ],
+  "0x3FBA": [
+    "The block $3FBA-$3FE5 is a set of one-shot sound wrappers generated from a",
+    "single shape: `ld a, <sound id>` then jump to the common tail at $3FDC,",
+    "which calls SoundPlay and returns.  The sound command table at $0066 points",
+    "here."
+  ]
+}
