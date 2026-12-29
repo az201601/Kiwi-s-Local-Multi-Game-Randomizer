@@ -4478,7 +4478,7 @@ loc_6421:
   6430: B7          OR A
   6431: 28 15       JR Z, $6448	; JR Z +21
   6433: 21 01 64    LD HL, $6401
-  6436: 11 A0 C7    LD DE, $C7A0
+  6436: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   6439: 06 20       LD B, $20
   643B: CD F8 22    CALL $22F8
   643E: FA AD C7    LD A, ($C7AD)
@@ -4488,7 +4488,7 @@ loc_6421:
   6447: C9          RET
 loc_6448:
   6448: 21 E1 63    LD HL, $63E1
-  644B: 11 A0 C7    LD DE, $C7A0
+  644B: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   644E: 06 20       LD B, $20
   6450: CD F8 22    CALL $22F8
   6453: FA AD C7    LD A, ($C7AD)
@@ -4801,7 +4801,7 @@ loc_66CB:
   66E4: 3C          INC A
   66E5: 3C          INC A
   66E6: EA 0A C6    LD ($C60A), A
-  66E9: 21 A6 C7    LD HL, $C7A6
+  66E9: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   66EC: 01 02 00    LD BC, $0002	; SC
   66EF: CD CE 0C    CALL $0CCE
   66F2: 21 8E CB    LD HL, $CB8E
@@ -4826,7 +4826,7 @@ loc_670A:
   6718: 21 06 C6    LD HL, $C606	; player_x
   671B: 01 FE FF    LD BC, $FFFE
   671E: CD CE 0C    CALL $0CCE
-  6721: 21 A6 C7    LD HL, $C7A6
+  6721: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   6724: 01 FE FF    LD BC, $FFFE
   6727: CD CE 0C    CALL $0CCE
   672A: 21 8E CB    LD HL, $CB8E

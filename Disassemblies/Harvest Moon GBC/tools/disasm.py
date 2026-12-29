@@ -601,6 +601,7 @@ SRAM_NAMES: dict[int, str] = {
     0xB9B3: "interact1_state",
     0xB9BF: "interact2_state",
     0xB9CB: "interact3_state",
+    0xB8DB: "obj_behavior",    # bank08 steering: chooses behavior branch (tentative)
     0xB8EC: "global_gate",     # read in 21 banks, almost never written
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
@@ -657,6 +658,11 @@ RAM_NAMES: dict[int, str] = {
     0xC807: "camera_x_hi",
     0xC808: "camera_y",        # 16-bit
     0xC809: "camera_y_hi",
+    0xC7A0: "obj_target_active", # object-AI scratch: 0 = no steering target
+    0xC7A6: "obj_target_x",    # 16-bit steering target X (bank08 $5A38)
+    0xC7A7: "obj_target_x_hi",
+    0xC7A8: "obj_target_y",
+    0xC7A9: "obj_target_y_hi",
     0xC90F: "stamina_return_mode", # collapse path: copied into $CB50 (tentative)
     0xC910: "stamina_b",       # armed $05/$01/$00 alongside stamina_hours (tentative)
     0xC911: "stamina_hours",   # work-hours left today; init $18/$13; 0 = collapse (tentative)
@@ -802,6 +808,7 @@ BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
 BANK_SYMBOLS: dict[int, dict[int, str]] = {
     1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
     35: {0x4001: "slot_screen_init"},  # paired mode hosting the 4-slot timers
+    8: {0x5A38: "obj_type05_follow"},   # steering toward $C7A6/$C7A8 target
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
         0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
         0x4464: "compute_day_elapsed", 0x46E4: "season_event_step",

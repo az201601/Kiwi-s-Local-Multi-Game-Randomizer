@@ -3819,6 +3819,7 @@ loc_59D2:
   5A18: DB $00, $01, $02, $03, $03, $00, $01, $02, $00, $01, $03, $02, $02, $01, $00, $03 ; ................
   5A28: DB $00, $01, $00, $01, $01, $00, $01, $00, $00, $00, $01, $01, $00, $01, $01, $00 ; ................
 
+obj_type05_follow:
   5A38: FA A0 C7    LD A, ($C7A0)
   5A3B: B7          OR A
   5A3C: C8          RET Z
@@ -3951,7 +3952,7 @@ loc_5AC4:
   5B1F: FA 83 CB    LD A, ($CB83)
   5B22: B7          OR A
   5B23: C2 1F 5E    JP NZ, $5E1F
-  5B26: 21 A6 C7    LD HL, $C7A6
+  5B26: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   5B29: FA AC C7    LD A, ($C7AC)
   5B2C: 4F          LD C, A
   5B2D: 06 00       LD B, $00	; P1
@@ -3969,7 +3970,7 @@ loc_5B33:
   5B4B: FA 83 CB    LD A, ($CB83)
   5B4E: B7          OR A
   5B4F: C2 1F 5E    JP NZ, $5E1F
-  5B52: 21 A8 C7    LD HL, $C7A8
+  5B52: 21 A8 C7    LD HL, $C7A8	; obj_target_y
   5B55: FA AC C7    LD A, ($C7AC)
   5B58: 4F          LD C, A
   5B59: 06 00       LD B, $00	; P1
@@ -4485,7 +4486,7 @@ loc_5F29:
   5F81: FA 83 CB    LD A, ($CB83)
   5F84: B7          OR A
   5F85: C2 1F 5E    JP NZ, $5E1F
-  5F88: 21 A6 C7    LD HL, $C7A6
+  5F88: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   5F8B: FA AC C7    LD A, ($C7AC)
   5F8E: 4F          LD C, A
   5F8F: 06 00       LD B, $00	; P1
@@ -4503,7 +4504,7 @@ loc_5F95:
   5FAD: FA 83 CB    LD A, ($CB83)
   5FB0: B7          OR A
   5FB1: C2 1F 5E    JP NZ, $5E1F
-  5FB4: 21 A8 C7    LD HL, $C7A8
+  5FB4: 21 A8 C7    LD HL, $C7A8	; obj_target_y
   5FB7: FA AC C7    LD A, ($C7AC)
   5FBA: 4F          LD C, A
   5FBB: 06 00       LD B, $00	; P1

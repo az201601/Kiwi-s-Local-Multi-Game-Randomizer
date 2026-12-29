@@ -337,6 +337,15 @@ handlers wait on `$CB4E`/`$CB4F` (and `$CB56`/`$CB52`) before doing work.
 `camera_x`/`camera_y` (16-bit, `$C806-$C809`) = player position minus
 `$60`, written by the bank-33 screen builder (`$5522`).
 
+## Object AI (bank 8)
+
+Bank 8 is the object-AI bank — its routines are the targets of the
+`object_type_dispatch` table (`$2DA7`). `obj_type05_follow` (`$5A38`)
+checks `obj_target_active` (`$C7A0`), picks a behavior branch from
+`obj_behavior` (`$B8DB`), and steers toward a 16-bit target
+`$C7A6/$C7A8` (X/Y) relative to the player position — the dog/horse
+class of movement.
+
 All handlers start with `save_slot_time_sram` (`$0D90`) and clear
 `$CB5A`/`$CB5B` — `$CB5A/$CB5B` is a per-mode "skip frame" pair set by some
 transitions.
@@ -386,6 +395,7 @@ transitions.
       `$BA08-$BA0D`).
 * [x] Stamina/collapse system outlined (`$C90F-$C912`, `$B88D`) and the
       mode-transition convention (`$CB4F`/`$CB50`).
+* [x] Bank 8 identified as object-AI bank (steering toward `$C7A6/$C7A8`).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal
