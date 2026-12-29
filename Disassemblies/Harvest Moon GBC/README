@@ -248,8 +248,15 @@ Other identified routines outside bank 0:
 
 | Bank | Address | Name | Notes |
 |---|---|---|---|
+| 2 | `$4001` | `farm_screen_init` | mode-2 (farm) screen setup: loads font from bank `$11` to VRAM, builds HUD tilemap at `$9800+`, caches time into `$CBDD-$CBE1`, latches RTC |
+| 2 | `$41DC` | `copy_tile_block` | copies a small tile block to a `$9800+` tilemap address |
 | 2 | `$42B8` | `draw_date_hud` | weekday = (season*30 + day) / 7; writes 4 tiles from the table at `$42EE` |
+| 2 | `$4464` | `compute_day_elapsed` | tentative: computes elapsed-work value into `$CBE4/$CBE5`; init adds it to `$BA10` |
 | 5 | `$58C3` etc. | walk animations | one entry per direction, called via bank 1 wrappers `$69CA`+ |
+
+Bank 2 is the farm/map gameplay mode. Its init accumulates the day's elapsed
+value into `$BA10` (16-bit, in the save image) and refreshes the date/time HUD
+tiles directly at `$9863`/`$9865`/`$986B`/`$986F`.
 
 All handlers start with `save_slot_time_sram` (`$0D90`) and clear
 `$CB5A`/`$CB5B` — `$CB5A/$CB5B` is a per-mode "skip frame" pair set by some

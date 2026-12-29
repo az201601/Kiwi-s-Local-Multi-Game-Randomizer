@@ -113,7 +113,7 @@
   4109: E5          PUSH HL
   410A: 44          LD B, H
   410B: 4D          LD C, L
-  410C: 21 10 BA    LD HL, $BA10
+  410C: 21 10 BA    LD HL, $BA10	; ba10_worktime
   410F: CD CE 0C    CALL $0CCE
   4112: E1          POP HL
   4113: E5          PUSH HL

@@ -7,6 +7,7 @@
 ; data $4000-$4000 (1 bytes)
   4000: DB $02                                             ; .
 
+farm_screen_init:
   4001: F3          DI
   4002: FA 92 CB    LD A, ($CB92)
   4005: FE FF       CP $FF	; IE
@@ -113,7 +114,7 @@
   4109: E5          PUSH HL
   410A: 44          LD B, H
   410B: 4D          LD C, L
-  410C: 21 10 BA    LD HL, $BA10
+  410C: 21 10 BA    LD HL, $BA10	; ba10_worktime
   410F: CD CE 0C    CALL $0CCE
   4112: E1          POP HL
   4113: E5          PUSH HL
@@ -203,7 +204,7 @@ loc_4170:
   41D5: EA 4C BA    LD ($BA4C), A
   41D8: EA 4D BA    LD ($BA4D), A
   41DB: C9          RET
-loc_41DC:
+copy_tile_block:
   41DC: 06 12       LD B, $12
 loc_41DE:
   41DE: 2A          LD A, (HL+)
@@ -537,7 +538,7 @@ loc_442E:
   445E: 3E 63       LD A, $63
   4460: EA 85 B8    LD ($B885), A
   4463: C9          RET
-loc_4464:
+compute_day_elapsed:
   4464: FA DD CB    LD A, ($CBDD)
   4467: 47          LD B, A
   4468: FA 85 B8    LD A, ($B885)

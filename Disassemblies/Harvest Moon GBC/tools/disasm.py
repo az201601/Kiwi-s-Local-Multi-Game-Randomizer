@@ -588,6 +588,7 @@ SRAM_NAMES: dict[int, str] = {
     0xB91A: "day_data_1a",
     0xBA40: "ba40_flag",
     0xBA41: "ba41_flag",
+    0xBA10: "ba10_worktime",   # 16-bit accumulated day-elapsed (bank2 init adds)
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
@@ -759,7 +760,9 @@ BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
 # Symbols for non-zero banks (mode-dispatch handlers etc.)
 BANK_SYMBOLS: dict[int, dict[int, str]] = {
     1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
-    2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud"},
+    2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
+        0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
+        0x4464: "compute_day_elapsed"},
     3: {0x4128: "mode03_handler"},
     4: {0x4121: "mode04_handler"},
     5: {0x40C8: "mode05_handler"},
