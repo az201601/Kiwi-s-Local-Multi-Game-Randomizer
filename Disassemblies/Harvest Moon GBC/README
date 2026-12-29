@@ -189,8 +189,22 @@ and checks collision flags `$CB38/$CB3A`; bank 5 (`$58C3`, `$5965`, `$5A0B`,
 
 Hot WRAM (most-referenced absolute addresses across all banks):
 `$C912`, `$C60D`, `$C606`, `$C60A`, `$C60B`, `$C608`, `$CB32`, `$CC17`,
-`$C90E`, `$C64A`, `$C64B`. `$CC17` is heavily used by bank 61
-(text/script engine).
+`$C90E`, `$C64A`, `$C64B`.
+
+### Variable map highlights (via `tools/varmap.py`)
+
+* `$CC16-$CC2A` — menu/dialog state block: `$CC16` state, `$CC17` cursor
+  (index ×8 into the bank-3 page table at `$4380`; wraps at 4).
+* `$B90C-$B90E` — current-map geometry in the save image: width in tiles and
+  a 16-bit offset (bank 1 `$5A83` computes `width × tile + offset`).
+* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (48 reads / 6
+  writes each, banks 3/16/35/48) plus a parallel 12-byte-stride set
+  (`$B9A7/$B9B3/$B9BF/$B9CB`) — semantics TBD (animal/crop/NPC records?).
+* `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
+* `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
+  likely a tilemap/DMA scratch pair.
+* `$B8EC` — read in 21 banks, written almost never: a global gate flag.
+* `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
 
 ## Game object / sprite system
 
@@ -275,6 +289,8 @@ transitions.
 * [x] SRAM addressing model confirmed (direct access, no copy step) and
       RTC-reset path found (`$0CD5`).
 * [x] Player position block (`$C606-$C60D`) and walk-probe routine found.
+* [x] Variable-reference map tool (`tools/varmap.py`) for systematic
+      read/write analysis of candidate variables.
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

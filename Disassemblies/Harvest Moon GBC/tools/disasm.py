@@ -592,6 +592,9 @@ SRAM_NAMES: dict[int, str] = {
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
     0xB8FB: "cycle_idx",
+    0xB90C: "map_width",       # map geometry triplet: width tiles (see bank01 $5A83)
+    0xB90D: "map_off_hi",      # 16-bit offset used with map_width
+    0xB90E: "map_off_lo",
     0xB949: "b949_rec0",       # records at stride $16: $B949/$B95F/$B975/$B98B
     0xB95F: "b949_rec1",
     0xB975: "b949_rec2",
@@ -648,6 +651,11 @@ RAM_NAMES: dict[int, str] = {
     0xCBF4: "cbf4",
     0xCBF5: "cbf5",
     0xCC1B: "cc1b",
+    0xCC16: "menu_state",
+    0xCC17: "menu_cursor",     # selection index (x8 into page table bank03 $4380)
+    0xCC18: "menu_field_18",
+    0xCC19: "menu_field_19",
+    0xCC1A: "menu_field_1a",
     0xDD00: "dd00",
     0xD397: "sound_mask",
     0xD3A0: "sound_key_lo",
