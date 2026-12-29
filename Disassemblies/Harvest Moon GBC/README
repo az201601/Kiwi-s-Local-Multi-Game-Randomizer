@@ -198,8 +198,10 @@ Hot WRAM (most-referenced absolute addresses across all banks):
 * `$B90C-$B90E` — current-map geometry in the save image: width in tiles and
   a 16-bit offset (bank 1 `$5A83` computes `width × tile + offset`).
 * `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (banks 3/16/35/48):
-  the timed 4-slot processor (see its section below); parallel 12-byte-stride
-  set `$B9A7/$B9B3/$B9BF/$B9CB` (banks 3/4/35/36) still TBD.
+  the timed 4-slot processor (see its section below).
+* `$B9A7/$B9B3/$B9BF/$B9CB` — four 12-byte-stride records (banks 3/4/35/36):
+  state of four interactable map objects, paired with object-pool records
+  20-23 (see "Interactable objects" below).
 * `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
 * `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
   likely a tilemap/DMA scratch pair.
@@ -276,6 +278,18 @@ e.g. `$499E`: `$CC24 = (hram $AA)`, `$CC25 = $4C`. Byte 0 of the record
 selects a 4-way type; semantics are tentative — candidates are the four
 processing machines (cheese/butter/yarn/incubator) or hothouse plots.
 
+## Interactable objects (banks 4/36, save records `$B9A7-$B9D6`)
+
+A parallel set of **four 12-byte-stride records** — `$B9A7` / `$B9B3` /
+`$B9BF` / `$B9CB` — pairs with object-pool records **20-23**
+(`$C880-$C8FF`; X at `+6`, Y at `+8`). Bank 4's `obj_hitbox_check` (`$4752`)
+builds a bounding box around the player (`$C606` X ± 8, `$C608` Y ± 10) and
+tests each record: byte 0 `$01`/`$FF` = inactive, otherwise the object's
+pool-record coordinates are compared against the box; a hit sets the
+"player near" flag (`obj_near_flag_set` `$4889`, `$A4 = $01`, slot index in
+HRAM `$AA`, record state echoed to `$A9`). These are the map objects the
+player can walk up to and interact with.
+
 Other identified routines outside bank 0:
 
 | Bank | Address | Name | Notes |
@@ -338,6 +352,8 @@ transitions.
 * [x] Mode handlers named for banks 14/15/16/29 (indices `$08`-`$12`, `$1C`).
 * [x] Timed 4-slot processor identified (round-robin `$CB62`, records
       `$B949/$B95F/$B975/$B98B`, countdown `$CC24/$CC25`, event `$BA1D-$BA1F`).
+* [x] Interactable-object records identified (`$B9A7` set, pool records
+      20-23, hitbox check in bank 4).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

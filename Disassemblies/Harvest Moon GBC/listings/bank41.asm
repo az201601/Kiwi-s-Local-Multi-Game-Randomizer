@@ -1937,7 +1937,7 @@ loc_58D5:
   5AE7: 4F          LD C, A
   5AE8: 7C          LD A, H
   5AE9: 47          LD B, A
-  5AEA: 21 A7 B9    LD HL, $B9A7
+  5AEA: 21 A7 B9    LD HL, $B9A7	; interact0_state
   5AED: 1E 00       LD E, $00	; P1
   5AEF: 79          LD A, C
   5AF0: 85          ADD A, L
@@ -2006,7 +2006,7 @@ loc_58D5:
   5B55: FA A5 B9    LD A, ($B9A5)
   5B58: A7          AND A
   5B59: CA AC 5B    JP Z, $5BAC
-  5B5C: 21 A7 B9    LD HL, $B9A7
+  5B5C: 21 A7 B9    LD HL, $B9A7	; interact0_state
   5B5F: 0E 00       LD C, $00	; P1
   5B61: 7E          LD A, (HL)
   5B62: FE FF       CP $FF	; IE
@@ -2780,7 +2780,7 @@ loc_663D:
   6781: 0E 25       LD C, $25
   6783: 11 00 98    LD DE, $9800
   6786: CD A0 31    CALL $31A0
-  6789: 21 A7 B9    LD HL, $B9A7
+  6789: 21 A7 B9    LD HL, $B9A7	; interact0_state
   678C: 0E 0C       LD C, $0C
   678E: CD D6 65    CALL $65D6
   6791: 3E 83       LD A, $83

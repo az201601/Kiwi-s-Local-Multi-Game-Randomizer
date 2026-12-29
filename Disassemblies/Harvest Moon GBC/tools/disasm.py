@@ -597,6 +597,11 @@ SRAM_NAMES: dict[int, str] = {
     0xB944: "b944_flag",
     0xB9A1: "b9a1_state",      # hi/lo nibbles drive mode-3 branch selection
     0xB9A2: "b9a2_state",
+    0xB9A7: "interact0_state", # 12-byte-stride records; byte0 $01/$FF = inactive
+    0xB9B3: "interact1_state",
+    0xB9BF: "interact2_state",
+    0xB9CB: "interact3_state",
+    0xB8EC: "global_gate",     # read in 21 banks, almost never written
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
@@ -781,7 +786,8 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
         0x4195: "slot0_step", 0x41D1: "slot1_step",
         0x420D: "slot2_step", 0x4249: "slot3_step",
         0x6702: "slot_timer_tick", 0x68E6: "slot_finish"},
-    4: {0x4121: "mode04_handler"},
+    4: {0x4121: "mode04_handler", 0x4752: "obj_hitbox_check",
+        0x4889: "obj_near_flag_set"},
     5: {0x40C8: "mode05_handler"},
     6: {0x40B9: "mode06_handler", 0x40C5: "mode06_body"},
     9: {0x40C6: "mode13_handler", 0x40D2: "mode13_body"},

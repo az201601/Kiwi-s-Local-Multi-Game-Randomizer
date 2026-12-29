@@ -146,7 +146,7 @@
 loc_4152:
   4152: 3E 00       LD A, $00	; P1
   4154: EA 1F CC    LD ($CC1F), A
-  4157: 21 A7 B9    LD HL, $B9A7
+  4157: 21 A7 B9    LD HL, $B9A7	; interact0_state
   415A: 11 28 BA    LD DE, $BA28
   415D: 3E 0C       LD A, $0C
   415F: 47          LD B, A
@@ -157,7 +157,7 @@ loc_4152:
   416B: CD F8 22    CALL $22F8
   416E: CD D2 63    CALL $63D2
   4171: 21 28 BA    LD HL, $BA28
-  4174: 11 A7 B9    LD DE, $B9A7
+  4174: 11 A7 B9    LD DE, $B9A7	; interact0_state
   4177: 3E 0C       LD A, $0C
   4179: 47          LD B, A
   417A: CD F8 22    CALL $22F8
@@ -170,7 +170,7 @@ loc_4152:
 loc_418D:
   418D: 3E 01       LD A, $01	; SB
   418F: EA 1F CC    LD ($CC1F), A
-  4192: 21 B3 B9    LD HL, $B9B3
+  4192: 21 B3 B9    LD HL, $B9B3	; interact1_state
   4195: 11 28 BA    LD DE, $BA28
   4198: 3E 0C       LD A, $0C
   419A: 47          LD B, A
@@ -181,7 +181,7 @@ loc_418D:
   41A6: CD F8 22    CALL $22F8
   41A9: CD D2 63    CALL $63D2
   41AC: 21 28 BA    LD HL, $BA28
-  41AF: 11 B3 B9    LD DE, $B9B3
+  41AF: 11 B3 B9    LD DE, $B9B3	; interact1_state
   41B2: 3E 0C       LD A, $0C
   41B4: 47          LD B, A
   41B5: CD F8 22    CALL $22F8
@@ -195,7 +195,7 @@ loc_418D:
 loc_41C9:
   41C9: 3E 02       LD A, $02	; SC
   41CB: EA 1F CC    LD ($CC1F), A
-  41CE: 21 BF B9    LD HL, $B9BF
+  41CE: 21 BF B9    LD HL, $B9BF	; interact2_state
   41D1: 11 28 BA    LD DE, $BA28
   41D4: 3E 0C       LD A, $0C
   41D6: 47          LD B, A
@@ -206,7 +206,7 @@ loc_41C9:
   41E2: CD F8 22    CALL $22F8
   41E5: CD D2 63    CALL $63D2
   41E8: 21 28 BA    LD HL, $BA28
-  41EB: 11 BF B9    LD DE, $B9BF
+  41EB: 11 BF B9    LD DE, $B9BF	; interact2_state
   41EE: 3E 0C       LD A, $0C
   41F0: 47          LD B, A
   41F1: CD F8 22    CALL $22F8
@@ -219,7 +219,7 @@ loc_41C9:
 loc_4204:
   4204: 3E 03       LD A, $03
   4206: EA 1F CC    LD ($CC1F), A
-  4209: 21 CB B9    LD HL, $B9CB
+  4209: 21 CB B9    LD HL, $B9CB	; interact3_state
   420C: 11 28 BA    LD DE, $BA28
   420F: 3E 0C       LD A, $0C
   4211: 47          LD B, A
@@ -230,7 +230,7 @@ loc_4204:
   421D: CD F8 22    CALL $22F8
   4220: CD D2 63    CALL $63D2
   4223: 21 28 BA    LD HL, $BA28
-  4226: 11 CB B9    LD DE, $B9CB
+  4226: 11 CB B9    LD DE, $B9CB	; interact3_state
   4229: 3E 0C       LD A, $0C
   422B: 47          LD B, A
   422C: CD F8 22    CALL $22F8
