@@ -29,7 +29,9 @@ Disassemblies/Harvest Moon GBC/
 ├── tools/
 │   ├── gb_rom.py        ← header/bank parsing + checksum verification
 │   ├── sm83.py          ← SM83/LR35902 instruction decoder (main + CB tables)
-│   └── disasm.py        ← recursive-traversal disassembler + listing generator
+│   ├── disasm.py        ← recursive-traversal disassembler + listing generator
+│   ├── varmap.py        ← per-address read/write reference map from the listings
+│   └── ptrscan.py       ← 16-bit pointer-table scanner for the listings
 └── listings/
     ├── bank00.asm       ← $0000-$3FFF (fixed bank: vectors, header, engine)
     ├── bank01.asm … bank63.asm
@@ -227,7 +229,8 @@ table cluster (`$4499`, `$45E5` with 56, `$491D`, `$589A`, …), bank 15/47
 mirror pairs of 15-entry tables, bank 61 `$4C14` (25 entries) and
 `$6E2A` (15), bank 2/34 `$42EE`+ mirrors, and the (page, entry) pair
 table at bank 61 `$4CB1` with 20-byte-stride records at `$CD9F+`.
-Full list reproducible from the scan script in the session notes.
+Full list reproducible with `tools/ptrscan.py` (96 tables at default
+sensitivity).
 * `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
 
 ## Game object / sprite system
