@@ -1,1 +1,130 @@
+# Harvest Moon GBC — Disassembly
 
+Offline, stdlib-only disassembly of **Harvest Moon GB (USA) (SGB Enhanced).gbc**,
+created to support the local Archipelago-like randomizer. Everything here is
+generated from the ROM in the repository root; no network access is required.
+
+## ROM facts
+
+| Field | Value |
+|---|---|
+| File | `Harvest Moon GB (USA) (SGB Enhanced).gbc` |
+| Size | 1,048,576 bytes (1 MiB = 64 × 16 KiB banks) |
+| Title | `HARVEST-MOON GB` |
+| Manufacturer | `E9` |
+| CGB flag | `$80` (CGB enhanced, also runs on DMG/SGB) |
+| SGB flag | `$03` |
+| Cartridge | `$10` = MBC3 + RAM + BATTERY |
+| ROM size | `$05` = 1 MiB |
+| RAM size | `$02` = 8 KiB |
+| Header checksum | `$6F` (verified) |
+| Global checksum | `$834C` |
+| Entry | `$0100`: `NOP; JP $0150` |
+
+## Layout
+
+```
+Disassemblies/Harvest Moon GBC/
+├── README.md            ← this file
+├── tools/
+│   ├── gb_rom.py        ← header/bank parsing + checksum verification
+│   ├── sm83.py          ← SM83/LR35902 instruction decoder (main + CB tables)
+│   └── disasm.py        ← recursive-traversal disassembler + listing generator
+└── listings/
+    ├── bank00.asm       ← $0000-$3FFF (fixed bank: vectors, header, engine)
+    ├── bank01.asm … bank63.asm
+    └── (only banks reachable through the game's far-call tables are emitted)
+```
+
+Regenerate everything:
+
+```bash
+python3 Disassemblies/Harvest Moon\ GBC/tools/disasm.py \
+    "Harvest Moon GB (USA) (SGB Enhanced).gbc" \
+    --all --outdir "Disassemblies/Harvest Moon GBC/listings"
+```
+
+## CPU / memory model
+
+* CPU: SM83 / LR35902 (Sharp GB CPU, Z80-like but not Z80).
+* `$0000-$3FFF` — bank 0, always mapped.
+* `$4000-$7FFF` — switchable 16 KiB window; bank selected through MBC3 `$2100`.
+* `$A000-$BFFF` — cart RAM (8 KiB), not part of the ROM image.
+* Listing addresses are CPU addresses. Each bank file covers its own window
+  (`$0000-$3FFF` for bank 0, `$4000-$7FFF` for every other bank).
+
+## Banked-call convention (important)
+
+The game does **not** use `CALL`/`JP` for cross-bank control transfer. It uses
+two `RST` trampolines whose inline data tables sit immediately after the `RST`
+instruction (the CPU return address points at the table):
+
+* **`RST $00`** → `$2160`: jump through a table of **2-byte** addresses
+  (`addr lo, addr hi`). Used for local/intra-bank dispatch.
+* **`RST $08`** → `$216C`: call through a table of **3-byte** entries
+  (`addr lo, addr hi, bank`). This is the far-call: it switches bank, jumps,
+  then restores the previous bank on return.
+* **`$217F` (`far_call`)**: generic trampoline — `A` = bank, `HL` = address;
+  switches `$2100`, jumps, restores the caller's bank.
+
+The disassembler understands all three and follows the tables, which is how a
+single seed (the reset vector) reaches code in 29 of the 64 banks.
+
+## What is annotated
+
+* Reset / interrupt vectors (`$0000`-`$0060`), header (`$0100`-`$014F`).
+* Auto-generated labels (`loc_XXXX`) for every jump/call target.
+* Curated names for the engine routines discovered so far (see
+  `BANK0_SYMBOLS` in `tools/disasm.py`).
+* Hardware registers (`LCDC`, `BGP`, `IF`, `IE`, MBC3 registers, …) and
+  inferred game RAM/HRAM names.
+* RST dispatch tables rendered entry-by-entry with their targets and banks.
+* **Code islands**: regions the control-flow trace cannot reach (entered only
+  through function pointers stored in RAM) are found by a clean-sweep heuristic
+  and marked `; --- code island ---`. Treat those as provisional.
+
+## Boot path (bank 0, `$0150`)
+
+1. `DI`, clear `$DFF7`, reset MBC3 (`$4000`=0, `$2000`=1), `SP=$DFEF`.
+2. Clear `$FF80-$FFFF` and `$DD00-$DDFF`, SGB-reset the Palettes/PI
+   (`$2242`), clear palette/OAM regs.
+3. `sound_init` (`$2527`), set `$8D` (vblank counter) = 2, wait for VBlank.
+4. Clear VRAM `$8000-$9FFF` and WRAM `$C000-$DBFF`.
+5. Read `$DFF7`; if it equals `$11`, set `($C0BB)=1`, `($C0BC)=0`, else
+   `($C0BB)=0`, `($C0BC)=$2A` — this selects the boot mode / entry index.
+6. `far_call` bank 7 `$780B` (SGB palette/packet setup) and others.
+7. `boot_dispatch` (`$0278`): `A = ($C0A7)+($C0BC)`, then `RST $08` through
+   the 84-entry far-call table at `$0297` — this is the real mode dispatcher.
+8. Finally `EI` and idle-loop on `($C0A6)`; the VBlank handler (`$04C7`) drives
+   the game.
+
+## Interrupt handlers
+
+| Vector | Address | Purpose |
+|---|---|---|
+| `$0040` | `$04C7` | VBlank — main game tick |
+| `$0048` | `$3311` | STAT / LCD |
+| `$0050` | `$33F9` | Timer (reloads `TIMA`/`TAC`) |
+| `$0058` | `$3408` | Serial (calls far bank `$1F` `$67A7`) |
+| `$0060` | `$0060` | Joypad (`RETI` only; manual polling at `$0061`) |
+
+## Progress
+
+* [x] ROM header parsed and checksums verified.
+* [x] Full SM83 instruction decoder (all 256 main opcodes + all 256 CB opcodes;
+      invalid DMG opcodes render as `DB`).
+* [x] Recursive-traversal disassembler with RST far-call table following.
+* [x] Multi-bank trace across all reachable banks (29 banks, ~79k instructions).
+* [x] Code-island recovery for indirectly-reached routines.
+* [ ] Full named symbol table (currently only bank-0 engine routines are named).
+* [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
+* [ ] Gameplay-relevant structures: inventory, money, calendar, shipping bin,
+      animal state, etc.
+
+## Conventions
+
+* Hex is uppercase: `$0100`, `$FF80`.
+* `LDH ($47), A` is written with parentheses around the 8-bit port address.
+* JR targets show the resolved absolute address with the signed offset in a
+  trailing comment (`JR NZ, $0509  ; JR NZ +9`).
+* Comments after a second tab are annotations, never part of the instruction.

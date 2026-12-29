@@ -1,0 +1,721 @@
+#!/usr/bin/env python3
+"""
+Recursive-traversal SM83 disassembler for Harvest Moon GBC — stdlib only, offline.
+
+Unlike a linear sweep (which desyncs the moment it hits a data table), this
+traces control flow from known entry points (reset vectors, interrupt vectors,
+RST dispatch tables) and marks only bytes that are actually executed as code.
+Everything else is emitted as data (DB rows), so the listing is always in sync.
+
+Bank model
+----------
+  bank 0      : $0000-$3FFF  (fixed)
+  bank N (N>0): $4000-$7FFF  (switchable window)
+
+A 16-bit jump/call target below $4000 is bank 0. A target in $4000-$7FFF is
+the *currently mapped* bank: inside bank N it is bank N; inside bank 0 it is
+ambiguous and is recorded as an external "window" reference.
+
+RST $00 / RST $08
+-----------------
+These are the game's banked-call conventions:
+  RST $00 -> $2160 : jump through an inline table of 2-byte addresses
+  RST $08 -> $216C : call through an inline table of 3-byte entries (addr lo,
+                     addr hi, bank). The table sits immediately after the RST
+                     instruction (the CPU return address points at it).
+Both tables are parsed and every entry is followed, which is how this tool
+reaches code living in other banks.
+
+Usage:
+    python3 disasm.py <rom> --bank 0 --out listing.asm
+    python3 disasm.py <rom> --bank 0            # prints to stdout
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+from collections import deque
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from sm83 import BANK_SIZE, disassemble_one, Instruction  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# ROM access
+# ---------------------------------------------------------------------------
+
+class Rom:
+    def __init__(self, data: bytes):
+        self.data = data
+        self.size = len(data)
+        self.num_banks = max(1, len(data) // BANK_SIZE)
+
+    def read_byte(self, bank: int, addr: int) -> int:
+        if bank == 0:
+            if not (0x0000 <= addr <= 0x3FFF):
+                raise IndexError(f"bank 0 addr ${addr:04X}")
+            off = addr
+        else:
+            if not (0x4000 <= addr <= 0x7FFF):
+                raise IndexError(f"bank {bank} addr ${addr:04X}")
+            off = bank * BANK_SIZE + (addr - 0x4000)
+        if off >= self.size:
+            raise IndexError(f"read past ROM: bank {bank} ${addr:04X}")
+        return self.data[off]
+
+    def read(self, bank: int, addr: int, n: int) -> bytes:
+        return bytes(self.read_byte(bank, addr + i) for i in range(n))
+
+    def window(self, bank: int, addr: int, n: int = 4) -> bytes:
+        """Read up to n bytes, stopping at the end of the region."""
+        out = bytearray()
+        for i in range(n):
+            try:
+                out.append(self.read_byte(bank, addr + i))
+            except IndexError:
+                break
+        return bytes(out)
+
+    def region_bounds(self, bank: int) -> tuple[int, int]:
+        return (0x0000, 0x3FFF) if bank == 0 else (0x4000, 0x7FFF)
+
+
+# ---------------------------------------------------------------------------
+# Target parsing
+# ---------------------------------------------------------------------------
+
+def parse_target(ins: Instruction) -> int | None:
+    """Extract a 16-bit absolute target from a JP/CALL/JR operand string."""
+    ops = ins.operands
+    # strip condition prefix ("NZ, $1234")
+    if "," in ops:
+        ops = ops.split(",", 1)[1].strip()
+    ops = ops.strip()
+    if ops.startswith("$"):
+        try:
+            return int(ops[1:], 16)
+        except ValueError:
+            return None
+    return None
+
+
+def parse_jr_offset(ins: Instruction) -> int | None:
+    ops = ins.operands
+    if "," in ops:
+        ops = ops.split(",", 1)[1].strip()
+    if ops.startswith("$"):
+        try:
+            return int(ops[1:], 16)
+        except ValueError:
+            return None
+    return None
+
+
+def bank_of_target(bank: int, target: int) -> int | None:
+    """Bank for a 16-bit target. None = switchable window, ambiguous from bank 0."""
+    if target < 0x4000:
+        return 0
+    if target <= 0x7FFF:
+        return bank if bank != 0 else None
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Traversal
+# ---------------------------------------------------------------------------
+
+class TraceResult:
+    def __init__(self):
+        self.code: dict[int, Instruction] = {}     # addr -> Instruction (per bank)
+        self.labels: set[int] = set()              # addresses that are jump/call targets
+        # (from_bank, from_addr, target_bank, target); target_bank None = switchable window
+        self.extern: list[tuple[int, int, int | None, int]] = []
+        self.tables: list[tuple[int, int, str]] = []  # (addr, count, kind) data tables
+        self.island_addrs: set[int] = set()           # addrs found by code-island detection
+
+
+def _table_entries(rom: Rom, bank: int, addr: int, size: int, limit: int = 0x200):
+    """Read consecutive table entries of `size` bytes.
+
+    Stops at $FF fill, at the region end, or at the first entry that cannot be
+    valid (address outside $0000-$7FFF, or bank >= ROM bank count). That last
+    check is what keeps a dispatch table from swallowing the code after it.
+    """
+    entries = []
+    a = addr
+    for _ in range(limit):
+        try:
+            raw = rom.read(bank, a, size)
+        except IndexError:
+            break
+        if len(raw) < size:
+            break
+        if raw == b"\xFF" * size:
+            break
+        if size == 3:
+            tgt = raw[0] | (raw[1] << 8)
+            tb = raw[2]
+            if tgt >= 0x8000 or tb >= rom.num_banks:
+                break
+        elif size == 2:
+            tgt = raw[0] | (raw[1] << 8)
+            # RST $00 tables are intra-bank jump tables; a target far from the
+            # table means we have run off the end into following code.
+            if tgt >= 0x8000 or abs(tgt - addr) > 0x2000:
+                break
+        entries.append((a, raw))
+        a += size
+    return entries
+
+
+def trace(rom: Rom, bank: int, seeds: list[int], max_ins: int = 200000) -> TraceResult:
+    res = TraceResult()
+    lo, hi = rom.region_bounds(bank)
+    seen: set[int] = set()
+    queue: deque[int] = deque(seeds)
+    # avoid seeding outside region
+    queue = deque(a for a in seeds if lo <= a <= hi)
+
+    while queue and len(res.code) < max_ins:
+        addr = queue.popleft()
+        if addr in seen:
+            continue
+        if not (lo <= addr <= hi):
+            continue
+        seen.add(addr)
+        try:
+            window = rom.window(bank, addr, 4)
+            ins = disassemble_one(window, 0, addr)
+        except (IndexError, ValueError):
+            continue
+        res.code[addr] = ins
+        nxt = addr + ins.length
+        mn = ins.mnemonic
+        ops = ins.operands
+
+        def enqueue(target_bank: int | None, target: int):
+            if target_bank is None:
+                # $4000-$7FFF target from bank 0: the mapped bank is unknown
+                res.extern.append((bank, addr, None, target))
+                return
+            if target_bank == bank:
+                if lo <= target <= hi:
+                    res.labels.add(target)
+                    queue.append(target)
+            else:
+                res.extern.append((bank, addr, target_bank, target))
+
+        if mn == "RST" and ops in ("$00", "$08"):
+            # inline dispatch table immediately after the RST
+            tbl_addr = nxt
+            if ops == "$00":
+                entries = _table_entries(rom, bank, tbl_addr, 2)
+                kind = "RST00_jump_table"
+                for off, raw in entries:
+                    tgt = raw[0] | (raw[1] << 8)
+                    enqueue(bank_of_target(bank, tgt), tgt)
+            else:
+                entries = _table_entries(rom, bank, tbl_addr, 3)
+                kind = "RST08_call_table"
+                for off, raw in entries:
+                    tgt = raw[0] | (raw[1] << 8)
+                    tbank = raw[2]
+                    if tbank >= rom.num_banks:
+                        continue
+                    enqueue(tbank, tgt)
+            if entries:
+                res.tables.append((tbl_addr, len(entries), kind))
+                # mark table bytes as data: they are not executed
+                end = entries[-1][0] + (2 if ops == "$00" else 3)
+                for d in range(tbl_addr, end):
+                    res.code.pop(d, None)
+            # RST routines do not fall through
+            continue
+
+        if mn == "JP":
+            if ops == "(HL)":
+                continue
+            tgt = parse_target(ins)
+            if tgt is None:
+                continue
+            enqueue(bank_of_target(bank, tgt), tgt)
+            if ops.startswith("NZ") or ops.startswith("Z") or ops.startswith("NC") or ops.startswith("C"):
+                queue.append(nxt)  # conditional: fall through
+            continue  # unconditional JP: no fall-through
+
+        if mn == "JR":
+            # operands hold the resolved absolute target; the raw byte is the
+            # signed offset from the next instruction.
+            if len(ins.raw) < 2:
+                continue
+            rel = ins.raw[1]
+            rel = rel - 256 if rel >= 128 else rel
+            dest = (nxt + rel) & 0xFFFF
+            enqueue(bank_of_target(bank, dest), dest)
+            if ops.startswith("NZ") or ops.startswith("Z") or ops.startswith("NC") or ops.startswith("C"):
+                queue.append(nxt)  # conditional: fall through
+            # unconditional JR: no fall-through
+            continue
+
+        if mn == "CALL":
+            tgt = parse_target(ins)
+            if tgt is not None:
+                enqueue(bank_of_target(bank, tgt), tgt)
+            queue.append(nxt)
+            continue
+
+        if mn in ("RET", "RETI"):
+            continue
+
+        if mn in ("HALT", "STOP"):
+            queue.append(nxt)
+            continue
+
+        # default: fall through
+        queue.append(nxt)
+
+    return res
+
+
+def _try_sweep(rom: Rom, bank: int, start: int, end: int):
+    """Linear-sweep a region; return (instructions, tables) only if it decodes
+    cleanly (no invalid opcodes, exact coverage, ends on a control transfer).
+
+    Inline RST $00 / RST $08 dispatch tables are skipped as data (not decoded
+    as code) and reported, so code after a table stays in sync.
+    """
+    ins_list: list[Instruction] = []
+    tables: list[tuple[int, int, str]] = []
+    a = start
+    while a < end:
+        try:
+            ins = disassemble_one(rom.window(bank, a, 4), 0, a)
+        except (IndexError, ValueError):
+            return None
+        if ins.mnemonic == "DB":
+            return None
+        ins_list.append(ins)
+        if ins.mnemonic == "RST" and ins.operands in ("$00", "$08"):
+            size = 2 if ins.operands == "$00" else 3
+            tbl_addr = a + ins.length
+            entries = _table_entries(rom, bank, tbl_addr, size)
+            if entries:
+                kind = "RST00_jump_table" if size == 2 else "RST08_call_table"
+                tables.append((tbl_addr, len(entries), kind))
+                a = entries[-1][0] + size
+                continue
+        a += ins.length
+    if a != end or not ins_list:
+        return None
+    if ins_list[-1].mnemonic not in ("RET", "RETI", "JP", "JR", "HALT", "STOP"):
+        return None
+    return ins_list, tables
+
+
+def find_islands(rom: Rom, bank: int, code: dict[int, Instruction]):
+    """Find untraced regions that decode as clean code (reached only via
+    indirect calls / function pointers, so the recursive trace cannot see them).
+
+    Returns (islands, tables): islands maps addr -> Instruction; tables is a
+    list of (addr, count, kind) for dispatch tables found inside islands.
+    """
+    lo, hi = rom.region_bounds(bank)
+    islands: dict[int, Instruction] = {}
+    tables: list[tuple[int, int, str]] = []
+    a = lo
+    while a <= hi:
+        if a in code:
+            a += 1
+            continue
+        s = a
+        while a <= hi and a not in code:
+            a += 1
+        e = a
+        if e - s >= 8:
+            swept = _try_sweep(rom, bank, s, e)
+            if swept:
+                ins_list, tbls = swept
+                for ins in ins_list:
+                    islands[ins.addr] = ins
+                tables.extend(tbls)
+    return islands, tables
+
+
+def trace_all(rom: Rom, bank0_seeds: list[int], max_rounds: int = 60):
+    """Iterate per-bank traces until the cross-bank call graph stops growing.
+
+    Returns (results, seeds): results[bank] = TraceResult, seeds[bank] = seed list.
+    """
+    seeds: dict[int, list[int]] = {b: [] for b in range(rom.num_banks)}
+    seeds[0] = list(bank0_seeds)
+    results: dict[int, TraceResult] = {}
+    for _ in range(max_rounds):
+        changed = False
+        for bank in range(rom.num_banks):
+            if not seeds[bank]:
+                continue
+            res = trace(rom, bank, seeds[bank])
+            results[bank] = res
+            for fb, fa, tb, t in res.extern:
+                if tb is not None and tb != fb and t not in seeds[tb]:
+                    seeds[tb].append(t)
+                    changed = True
+        if not changed:
+            break
+    for bank in range(rom.num_banks):
+        if bank not in results and seeds[bank]:
+            results[bank] = trace(rom, bank, seeds[bank])
+    # code islands: regions the control-flow trace cannot reach
+    for bank, res in results.items():
+        islands, itables = find_islands(rom, bank, res.code)
+        res.island_addrs = set(islands.keys())
+        for a, ins in islands.items():
+            res.code[a] = ins
+        res.tables.extend(itables)
+    return results, seeds
+
+
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
+
+def render(rom: Rom, bank: int, res: TraceResult, symbols: dict[int, str],
+           header_note: str = "", data_hints: dict[int, tuple[int, str]] | None = None,
+           hw_names: dict[int, str] | None = None) -> str:
+    lo, hi = rom.region_bounds(bank)
+    code = res.code
+    labels = res.labels
+    data_hints = data_hints or {}
+    hw_names = hw_names or {}
+    out: list[str] = []
+
+    out.append("; " + "=" * 74)
+    out.append(f"; Bank {bank}  (${lo:04X}-${hi:04X})")
+    if header_note:
+        out.append(f"; {header_note}")
+    out.append("; Generated by disasm.py (recursive traversal) — do not edit by hand.")
+    out.append("; " + "=" * 74)
+    out.append("")
+
+    # group code addresses into runs so we can label block boundaries
+    addr = lo
+    prev_island = False
+    while addr <= hi:
+        if addr in code:
+            ins = code[addr]
+            is_isl = addr in res.island_addrs
+            if is_isl and not prev_island:
+                out.append("; --- code island (reached via indirect/function-pointer call) ---")
+            prev_island = is_isl
+            label = symbols.get(addr, "")
+            if not label and addr in labels:
+                label = f"loc_{addr:04X}"
+            if label:
+                out.append(f"{label}:")
+            line = f"  {ins.addr:04X}: {ins.bytes_str():<11} {ins.text}"
+            if ins.comment:
+                line += f"\t; {ins.comment}"
+            # annotate absolute LD targets with hardware register names
+            line = _annotate_hw(line, ins, hw_names)
+            out.append(line)
+            addr += ins.length
+        else:
+            # data run: gather consecutive bytes
+            start = addr
+            while addr <= hi and addr not in code:
+                addr += 1
+            end = addr  # exclusive
+            if start in data_hints:
+                size, kind = data_hints[start]
+                end = min(hi + 1, start + size)
+                out.extend(_render_table(rom, bank, start, size, kind, symbols, labels))
+                addr = end
+                out.append("")
+                continue
+            out.append(f"; data ${start:04X}-${end-1:04X} ({end-start} bytes)")
+            for row in range(start, end, 16):
+                chunk = rom.read(bank, row, min(16, end - row))
+                hexs = ", ".join(f"${b:02X}" for b in chunk)
+                asc = "".join(chr(b) if 32 <= b < 127 else "." for b in chunk)
+                out.append(f"  {row:04X}: DB {hexs:<47} ; {asc}")
+            out.append("")
+            prev_island = False
+    return "\n".join(out) + "\n"
+
+
+def _annotate_hw(line: str, ins: Instruction, hw_names: dict[int, str]) -> str:
+    """Append `; <name>` when an instruction touches a known hardware address."""
+    if not hw_names:
+        return line
+    ops = ins.operands
+    if "$" not in ops:
+        return line
+    # absolute address operands
+    for token in ops.replace(",", " ").split():
+        if token.startswith("$"):
+            try:
+                v = int(token[1:], 16)
+            except ValueError:
+                continue
+            name = hw_names.get(v)
+            if name:
+                return line + f"\t; {name}"
+    return line
+
+
+def _render_table(rom: Rom, bank: int, start: int, size: int, kind: str,
+                  symbols: dict[int, str], labels: set[int]) -> list[str]:
+    """Render a recognised data table (RST dispatch, jump table, etc.)."""
+    lines: list[str] = []
+    n = size
+    if kind == "rst08":
+        count = n // 3
+        lines.append(f"; RST $08 banked-call table @ ${start:04X} ({count} entries: addr lo, addr hi, bank)")
+        for i in range(count):
+            a = start + i * 3
+            raw = rom.read(bank, a, 3)
+            if len(raw) < 3:
+                break
+            tgt = raw[0] | (raw[1] << 8)
+            tb = raw[2]
+            nm = symbols.get(tgt)
+            extra = f"  ; {nm}" if nm else ""
+            lines.append(f"  {a:04X}: DB ${raw[0]:02X}, ${raw[1]:02X}, ${raw[2]:02X}"
+                         f"   ; [{i:02X}] -> ${tgt:04X} bank {tb}{extra}")
+    elif kind == "rst00":
+        count = n // 2
+        lines.append(f"; RST $00 jump table @ ${start:04X} ({count} entries: addr lo, addr hi)")
+        for i in range(count):
+            a = start + i * 2
+            raw = rom.read(bank, a, 2)
+            if len(raw) < 2:
+                break
+            tgt = raw[0] | (raw[1] << 8)
+            nm = symbols.get(tgt)
+            extra = f"  ; {nm}" if nm else ""
+            lines.append(f"  {a:04X}: DB ${raw[0]:02X}, ${raw[1]:02X}"
+                         f"   ; [{i:02X}] -> ${tgt:04X}{extra}")
+    else:
+        lines.append(f"; {kind} @ ${start:04X} ({n} bytes)")
+        for i in range(0, n, 16):
+            chunk = rom.read(bank, start + i, min(16, n - i))
+            hexs = ", ".join(f"${b:02X}" for b in chunk)
+            asc = "".join(chr(b) if 32 <= b < 127 else "." for b in chunk)
+            lines.append(f"  {start+i:04X}: DB {hexs:<47} ; {asc}")
+    return lines
+
+
+# ---------------------------------------------------------------------------
+# Curated symbols (bank 0)
+# ---------------------------------------------------------------------------
+
+# Well-established hardware registers (Pan Docs names).
+HW_NAMES: dict[int, str] = {
+    0x0000: "P1",
+    0x0001: "SB",
+    0x0002: "SC",
+    0x0004: "DIV",
+    0x0005: "TIMA",
+    0x0006: "TMA",
+    0x0007: "TAC",
+    0x000F: "IF",
+    0x0040: "LCDC",
+    0x0041: "STAT",
+    0x0042: "SCY",
+    0x0043: "SCX",
+    0x0044: "LY",
+    0x0045: "LYC",
+    0x0046: "DMA",
+    0x0047: "BGP",
+    0x0048: "OBP0",
+    0x0049: "OBP1",
+    0x004A: "WY",
+    0x004B: "WX",
+    0x00FF: "IE",
+    0x4000: "MBC3_bank_lo",
+    0x2000: "MBC3_ram_enable",
+    0x2100: "MBC3_bank_hi",
+    0x6000: "MBC3_ram_bank",
+}
+
+# Game-specific HRAM ($FF80-$FFFE) usage inferred from bank 0. Names are
+# descriptive guesses, not yet verified against a datacube/symbol file.
+HRAM_NAMES: dict[int, str] = {
+    0x008A: "joy_state",
+    0x008B: "joy_pressed",
+    0x008C: "joy_prev",
+    0x008D: "vblank_count",
+    0x0095: "hram_95",
+    0x0096: "hram_96",
+    0x0097: "hram_97",
+    0x0099: "hram_99",
+    0x009A: "hram_9a",
+    0x00A4: "far_bank",
+    0x00A5: "far_bank_save",
+    0x00F0: "hram_f0",
+    0x00F1: "hram_f1",
+    0x00F2: "hram_f2",
+    0x00F3: "hram_f3",
+    0x00F4: "hram_f4",
+    0x00F5: "hram_f5",
+}
+
+# Game-specific WRAM ($C000-$DFFF) names observed in bank 0.
+RAM_NAMES: dict[int, str] = {
+    0xC0A0: "wram_c0a0",
+    0xC0A2: "wram_c0a2",
+    0xC0A6: "boot_done",
+    0xC0A7: "far_index",
+    0xC0A8: "frame_lo",
+    0xC0A9: "frame_hi",
+    0xC0BA: "tick",
+    0xC0BB: "boot_flag",
+    0xC0BC: "boot_arg",
+    0xC500: "tile_stream_buf",
+    0xCB4C: "cb4c",
+    0xCB52: "cb52",
+    0xCB53: "cb53",
+    0xCB54: "cb54",
+    0xCB55: "cb55",
+    0xCB56: "cb56",
+    0xCB57: "cb57",
+    0xCB58: "cb58",
+    0xCB5D: "cb5d",
+    0xCB5E: "cb5e",
+    0xCB5F: "cb5f",
+    0xCB75: "cb75",
+    0xCBEE: "cbee",
+    0xCBEF: "cbef",
+    0xCBF0: "cbf0",
+    0xCBF1: "cbf1",
+    0xCBF2: "cbf2",
+    0xCBF3: "cbf3",
+    0xCBF4: "cbf4",
+    0xCBF5: "cbf5",
+    0xCC1B: "cc1b",
+    0xDD00: "dd00",
+    0xD397: "sound_mask",
+    0xD3A0: "sound_key_lo",
+    0xD3A1: "sound_key_hi",
+    0xD3A2: "sound_key_state",
+    0xD3A3: "sound_seq",
+    0xD3A4: "sound_bank?",
+    0xD39D: "sound_idx",
+    0xD39E: "sound_cur",
+    0xDFF7: "boot_magic",
+}
+
+# Merge hardware + game HRAM/WRAM names for annotation.
+ALL_HW_NAMES = {**HW_NAMES, **HRAM_NAMES, **RAM_NAMES}
+
+BANK0_SYMBOLS: dict[int, str] = {
+    0x0000: "rst_00",       # RST $00 vector -> $2160 jump-table dispatcher
+    0x0008: "rst_08",       # RST $08 vector -> $216C call-table dispatcher
+    0x0010: "rst_10",
+    0x0018: "rst_18",
+    0x0020: "rst_20",
+    0x0028: "rst_28",
+    0x0030: "rst_30",
+    0x0038: "rst_38",       # HL += A helper
+    0x0040: "vblank",       # VBlank interrupt
+    0x0048: "stat",         # STAT interrupt
+    0x0050: "timer",        # Timer interrupt
+    0x0058: "serial",       # Serial interrupt
+    0x0060: "joypad",       # Joypad interrupt
+    0x0061: "joypad_read",  # manual joypad read (called from boot)
+    0x0100: "header_entry",
+    0x0150: "entry",
+    0x0278: "boot_dispatch",
+    0x2160: "rst00_dispatch",   # jump via inline 2-byte table
+    0x216C: "rst08_dispatch",   # call via inline 3-byte (addr,bank) table
+    0x217F: "far_call",         # bank-switch trampoline: A=bank, HL=addr
+    0x2194: "far_call_jump",
+    0x2195: "read_joypad",
+    0x2242: "sgb_write",
+    0x225A: "wait_vbl",
+    0x2273: "set_lcdc",
+    0x2279: "set_ie",
+    0x2282: "memset",           # HL=ptr, BC=len, fills with 0
+    0x228A: "clear_wram_9BFF",
+    0x229E: "clear_wram_9FFF",
+    0x22AD: "decode_tile_stream",
+    0x22D9: "tile_stream_done",
+    0x22F8: "copy_mem",
+    0x22FF: "copy_mem_bc",
+    0x2308: "copy_mem_bank",
+    0x231D: "copy_mem_bank2",
+    0x2334: "copy_mem_rle",
+    0x23E9: "sgb_send_packets",
+    0x2424: "delay",
+    0x2430: "sgb_detect",
+    0x2527: "sound_init",
+    0x2569: "sound_set",
+    0x263A: "sound_update",
+    0x25C5: "sound_far",
+    0x25CE: "sound_load",
+}
+
+
+BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
+               0x0040, 0x0048, 0x0050, 0x0058, 0x0060, 0x0061, 0x0100, 0x0150]
+
+
+def render_bank(rom: Rom, bank: int, res: TraceResult, syms: dict[int, str],
+                out_path: str | None) -> str:
+    data_hints: dict[int, tuple[int, str]] = {}
+    for tbl_addr, count, kind in res.tables:
+        if kind == "RST08_call_table":
+            data_hints[tbl_addr] = (count * 3, "rst08")
+        elif kind == "RST00_jump_table":
+            data_hints[tbl_addr] = (count * 2, "rst00")
+    text = render(rom, bank, res, syms,
+                  header_note="recursive traversal from reset/interrupt vectors and far-call tables",
+                  data_hints=data_hints, hw_names=ALL_HW_NAMES)
+    if out_path:
+        pathlib.Path(out_path).write_text(text)
+    return text
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("rom")
+    ap.add_argument("--bank", type=lambda s: int(s, 0), default=0)
+    ap.add_argument("--all", action="store_true", help="trace every bank reachable via far calls")
+    ap.add_argument("--outdir", default=None, help="directory for per-bank listings with --all")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args()
+
+    rom = Rom(pathlib.Path(args.rom).read_bytes())
+
+    if args.all:
+        results, seeds = trace_all(rom, BANK0_SEEDS)
+        outdir = pathlib.Path(args.outdir) if args.outdir else pathlib.Path(".")
+        outdir.mkdir(parents=True, exist_ok=True)
+        total = 0
+        for bank in sorted(results):
+            res = results[bank]
+            syms = BANK0_SYMBOLS if bank == 0 else {}
+            path = outdir / f"bank{bank:02d}.asm"
+            render_bank(rom, bank, res, syms, str(path))
+            total += len(res.code)
+            print(f"bank {bank:02d}: {len(res.code):5d} ins  {len(res.labels):4d} labels  "
+                  f"{len(res.extern):4d} extern  -> {path}")
+        print(f"total: {total} instructions across {len(results)} banks")
+        return
+
+    lo, hi = rom.region_bounds(args.bank)
+    seeds = BANK0_SEEDS if args.bank == 0 else [lo]
+    res = trace(rom, args.bank, seeds)
+    syms = BANK0_SYMBOLS if args.bank == 0 else {}
+    text = render_bank(rom, args.bank, res, syms, args.out)
+    if args.out:
+        print(f"wrote {args.out}: {len(res.code)} instructions, "
+              f"{len(res.labels)} labels, {len(res.extern)} external refs")
+    else:
+        sys.stdout.write(text)
+
+
+if __name__ == "__main__":
+    main()
