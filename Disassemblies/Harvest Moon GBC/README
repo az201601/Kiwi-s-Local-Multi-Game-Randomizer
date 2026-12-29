@@ -29,7 +29,9 @@ Disassemblies/Harvest Moon GBC/
 ├── tools/
 │   ├── gb_rom.py        ← header/bank parsing + checksum verification
 │   ├── sm83.py          ← SM83/LR35902 instruction decoder (main + CB tables)
-│   └── disasm.py        ← recursive-traversal disassembler + listing generator
+│   ├── disasm.py        ← recursive-traversal disassembler + listing generator
+│   ├── varmap.py        ← per-address read/write reference map from the listings
+│   └── ptrscan.py       ← 16-bit pointer-table scanner for the listings
 └── listings/
     ├── bank00.asm       ← $0000-$3FFF (fixed bank: vectors, header, engine)
     ├── bank01.asm … bank63.asm
@@ -197,13 +199,38 @@ Hot WRAM (most-referenced absolute addresses across all banks):
   (index ×8 into the bank-3 page table at `$4380`; wraps at 4).
 * `$B90C-$B90E` — current-map geometry in the save image: width in tiles and
   a 16-bit offset (bank 1 `$5A83` computes `width × tile + offset`).
-* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (48 reads / 6
-  writes each, banks 3/16/35/48) plus a parallel 12-byte-stride set
-  (`$B9A7/$B9B3/$B9BF/$B9CB`) — semantics TBD (animal/crop/NPC records?).
+* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (banks 3/16/35/48):
+  the timed 4-slot processor (see its section below).
+* `$B9A7/$B9B3/$B9BF/$B9CB` — four 12-byte-stride records (banks 3/4/35/36):
+  state of four interactable map objects, paired with object-pool records
+  20-23 (see "Interactable objects" below).
 * `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
 * `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
   likely a tilemap/DMA scratch pair.
+* `$B8A0-$B8A2` (with `$B89F`) — seasonal-event scheduler days: an event
+  fires when `time_day == scheduled` (`$80` = idle). Bank 2
+  `season_event_step` (`$46E4`) arms/fires them and writes result flags to
+  the save image (`$BA08-$BA0A`, `$BA0C/$BA0D` bit flags, which farm mode
+  bit-tests at `$430A`).
+* `$B8EA`/`$B8EB` — game phase / final deadline: bank 2
+  `final_phase_check` (`$44F7`) switches to phase `$02` once the deadline
+  passes (final evaluation), gated by year (`$B885`) == 0.
+* `$CBE4/$CBE5` — 16-bit deadline counter in **game-hours**: decremented by
+  `time_catchup_newyear` (`$4464`) on load catch-up (which also handles the
+  winter-30 6:00 year boundary) and by `day_tick_reset6` (`$44D5`) each
+  day rollover (resets `time_hour` to 6).
 * `$B8EC` — read in 21 banks, written almost never: a global gate flag.
+
+### Pointer tables (16-bit, in-bank)
+
+The varmap companion scan found the major pointer arrays; notable:
+bank 3 `$4E2D` (43 entries, `$4E83-$5143`), bank 18's dialog/cutscene
+table cluster (`$4499`, `$45E5` with 56, `$491D`, `$589A`, …), bank 15/47
+mirror pairs of 15-entry tables, bank 61 `$4C14` (25 entries) and
+`$6E2A` (15), bank 2/34 `$42EE`+ mirrors, and the (page, entry) pair
+table at bank 61 `$4CB1` with 20-byte-stride records at `$CD9F+`.
+Full list reproducible with `tools/ptrscan.py` (96 tables at default
+sensitivity).
 * `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
 
 ## Game object / sprite system
@@ -242,7 +269,51 @@ base offset:
 | `$0F` | 15 | `$6480` | |
 | `$10`-`$12` | 29 | `$40A4`, `$4458`, `$47E2` | |
 | `$13`-`$1B` | 9 | `$40C6` (`mode13_handler`) … `$5733` | guard on `$CB4E/$CB4F`; body `$40D2` calls `frame_input_tick` |
-| `$1C`/`$1D` | 29 | `$533D` | |
+| `$08`-`$0C` | 14 | `$4140`, `$55DB`, `$5BED`, `$6296`, `$6792` | same skeleton as the farm modes (`$3CF8`, `$2D67`, `$36F4`) |
+| `$0D`/`$0E` | 16 | `$5067`, `$507B` | shorter: one mode call + object pool + scene step |
+| `$0F` | 15 | `$6480` | tests `($CCB7) & $18`, then `($CC27)` menu state |
+| `$10`-`$12` | 29 | `$40A4`, `$4458`, `$47E2` | shared `mode29_common` (`$4113`, an LCDC/VRAM wait); mode 12/`$1C` run `($CD69)` RST $00 state machines |
+| `$1C` | 29 | `$533D` | same shape as `$12` plus `frame_input_tick` |
+
+## Timed 4-slot processor (banks 3/35, save records `$B949-$B9A0`)
+
+Bank 3's `mode03_handler` ends in `slot_dispatch` (`$4186`):
+`A = ($CB62); RST $00` into four `slotN_step` handlers — a **round-robin
+slot system**, one slot processed per frame (`$CB62` = 0-3, advanced by each
+step). Each slot N pairs:
+
+* a **22-byte record in the save image**: `$B949` / `$B95F` / `$B975` /
+  `$B98B` (stride `$16`), and
+* a **32-byte object-pool record**: `$C800` / `$C820` / `$C840` / `$C860`
+  (i.e. pool records 16-19).
+
+`slotN_step` swaps the pair out through scratch `$BA12` (save image) and
+`$CC2A` (WRAM) around a call to `slot_timer_tick` (`$6702`), then swaps them
+back — so the timer always sees slot N's record at a fixed address.
+
+`slot_timer_tick` maintains one active countdown: `$CC24` = active slot
+(`$FF` = idle), `$CC25` = countdown. When it reaches zero, `slot_finish`
+(`$68E6`) switches on the record's **byte 0 = type id (0-3)**, selects an
+entry from the bank-0 RST $08 table at `$1888` (offsets 1/7/13/22, stride 6),
+and writes an event triple into the save image: `$BA1D` = event id
+(`$01`/`$06`), `$BA1E` = `$3C`, `$BA1F` = `$00`.
+
+Timers are armed in bank 35 (paired screen, `slot_screen_init` `$4001`),
+e.g. `$499E`: `$CC24 = (hram $AA)`, `$CC25 = $4C`. Byte 0 of the record
+selects a 4-way type; semantics are tentative — candidates are the four
+processing machines (cheese/butter/yarn/incubator) or hothouse plots.
+
+## Interactable objects (banks 4/36, save records `$B9A7-$B9D6`)
+
+A parallel set of **four 12-byte-stride records** — `$B9A7` / `$B9B3` /
+`$B9BF` / `$B9CB` — pairs with object-pool records **20-23**
+(`$C880-$C8FF`; X at `+6`, Y at `+8`). Bank 4's `obj_hitbox_check` (`$4752`)
+builds a bounding box around the player (`$C606` X ± 8, `$C608` Y ± 10) and
+tests each record: byte 0 `$01`/`$FF` = inactive, otherwise the object's
+pool-record coordinates are compared against the box; a hit sets the
+"player near" flag (`obj_near_flag_set` `$4889`, `$A4 = $01`, slot index in
+HRAM `$AA`, record state echoed to `$A9`). These are the map objects the
+player can walk up to and interact with.
 
 Other identified routines outside bank 0:
 
@@ -252,11 +323,112 @@ Other identified routines outside bank 0:
 | 2 | `$41DC` | `copy_tile_block` | copies a small tile block to a `$9800+` tilemap address |
 | 2 | `$42B8` | `draw_date_hud` | weekday = (season*30 + day) / 7; writes 4 tiles from the table at `$42EE` |
 | 2 | `$4464` | `compute_day_elapsed` | tentative: computes elapsed-work value into `$CBE4/$CBE5`; init adds it to `$BA10` |
+| 3 | `$4186` | `slot_dispatch` | round-robin dispatch of the 4 slot handlers (see above) |
+| 3 | `$4195`+ | `slot0_step`-`slot3_step` | one 22-byte save record + one object-pool record per slot |
+| 3 | `$6702` | `slot_timer_tick` | active-slot countdown (`$CC24`/`$CC25`) |
+| 3 | `$68E6` | `slot_finish` | fires the completion event into `$BA1D-$BA1F` |
+| 35 | `$4001` | `slot_screen_init` | paired screen init; arms/resets the slot system |
 | 5 | `$58C3` etc. | walk animations | one entry per direction, called via bank 1 wrappers `$69CA`+ |
 
 Bank 2 is the farm/map gameplay mode. Its init accumulates the day's elapsed
 value into `$BA10` (16-bit, in the save image) and refreshes the date/time HUD
 tiles directly at `$9863`/`$9865`/`$986B`/`$986F`.
+
+## Stamina / collapse system
+
+`stamina_hours` (`$C911`, init `$18` = 24 or `$13` = 19) is decremented
+over the day (bank 1 `$4224`); when it reaches zero the game forces the
+collapse cutscene: `($CB50) = ($C90F) + ($C0A7)` selects the next mode and
+`$CB4F = $1D` flags the transition (bank 1 `$42AE`). The `$C90F-$C912`
+quartet is armed from several init paths (`$4340`, `$4A81`, bank 2
+`$5306`). `$B88D` = `stamina_class` (`$01` tired / `$11` ok) gates the
+same machinery. Note the quartet's last byte, `$C912`, is also the
+top-level `scene_state` id used by effect flows (values `$08`, `$10`,
+`$3C`, `$40`, `$60` …) — it is a shared multi-purpose state byte, so exact
+per-byte semantics remain tentative.
+
+## Mode-transition convention
+
+`scene_transition` (`$CB4F`) = `$1D` while a mode change runs;
+`mode_override` (`$CB50`) holds the next-mode delta; the `$CB5A`/`$CB5B`
+pair is the per-mode skip-frame flag cleared by every handler. Screen
+handlers wait on `$CB4E`/`$CB4F` (and `$CB56`/`$CB52`) before doing work.
+
+## Camera
+
+`camera_x`/`camera_y` (16-bit, `$C806-$C809`) = player position minus
+`$60`, written by the bank-33 screen builder (`$5522`).
+
+## Random numbers and random event days
+
+* `rng_mix_9c` (`$0B0E`, every VBlank): `$FF9C = $FF9C*5 + $11`.
+* `rng_draw_9c` (`$0B1D`): `$FF9C = sbox[$FF9C] + (frame_count | 1)` — the
+  real draw step.
+* `rng_sbox_ff9d` (`$0B37`): `$FF9D = sbox[$FF9D]` — a **256-byte
+  permutation table at `$0B46-$0C45`**. Race-day scheduling draws from
+  `$FF9D`. For the randomizer: seed/replay `$FF9C`, `$FF9D` and the frame
+  counter for determinism.
+* `arm_random_event_days` (bank 2 `$5C27`): on day 27 sets
+  `race_day_b` (`$B8A2`) = RNG/10; on day 28 sets `race_day_a`
+  (`$B8A1`) = `race_day` mirror (`$BA4C`) = RNG/30 (+1 if equal) — the
+  randomly scheduled contest days each season.
+
+## Scheduled daily requests (`$CB90`, bank 1 `$7821`/`$78E7`)
+
+`daily_schedule_arm` (bank 1 `$7821-$78E6`) watches the SRAM clock and arms
+`daily_request` (`$CB90`) at fixed hours — id 1 at hour 12, 2 at 18, 3 and
+4 later, 5 when the clock rolls over. `daily_request_run` (`$78E7`) executes
+a pending request once the scene is idle (`$C912 == 0`, `$C90D == 0`):
+
+* **Requests 1/2** far-call bank 2 `consume_random_counter` (`$5FC1`):
+  picks one of six counters `$B8C5-$B8CC` (init 10 each) via the shuffle
+  table `$5FAE[($FF9C) & $0F]`, decrements it (no-op `$CB8D = $FF` if it is
+  already 0), and records the id in `$CB8D`. Back in bank 1 (`$7919`): a
+  sound plays and — for odd counter ids 1/3/5 — the clamped stat
+  `$B8ED` gains +30/20 via `stat_gain_event` (`$1AFE`).
+* **Requests 4/5** (`$798F`/`$79BE`) run the dawn/dusk screen transitions:
+  `$6E7F`, reset the `$C80C-$C813` block, `scene_state = $40/$0A`,
+  `$1658(0)`.
+
+The counter/stat pair `$B8C5-$B8CC` / `$B8ED-$B8EE` (current clamped to max)
+with an 11-entry per-level table `$1ABA[$B904*4]` consumed by
+`stat_spend_level` (`$19F7`) is structurally a use-counter progression
+system — exact gameplay semantics TBD (tool mastery, animal care, or
+greenhouse-style mechanic).
+
+## New-game save defaults (bank 61 `new_game_init_save` `$51D9`)
+
+Resets the RTC, **memsets the entire SRAM `$A000-$BFFF` to zero**, then
+seeds defaults (this is the authoritative list of save variables):
+
+| SRAM | Default | Meaning |
+|---|---|---|
+| `$B882`/`$B883` | 6 / `$FF` | time_hour / time_day (unset) |
+| `$B892`, `$B89B` | `$80` | TBD flags |
+| `$B8A1`/`$B8A2` | `$FF` | race days idle |
+| `$B8A0` | 0 | event slot |
+| `$BA4C`/`$BA4D` | `$80` | race-day mirror / paired byte |
+| `$B8C5-$B8C7`, `$B8CA`/`$B8CB` | 10 | TBD counters |
+| `$B8CC` | 0 | TBD flag |
+| `$B8EB` | `$80` | no final deadline |
+| `$B8ED`/`$B8EE` | 100 | TBD (quality/affection-like stat) |
+| `$B8EF`/`$B8F0`/`$B8F1` | `$F4`/1/0 | TBD |
+| `$B8F8-$B8FA` | `$FF` | cycle table idle |
+| `$B8FB` | 2 | cycle index |
+| `$B901`/`$B903` | 0, `$B902` = `$16` | TBD triple |
+| `$B904`/`$B906`/`$B907` | 0/1/0 | TBD flags |
+| `$C910` | `$0A` | stamina_b |
+| `$B924-$B927` | `$50 $83 $AF $27` | season/weather gfx indices |
+| `$BA43` | 2 | state (keeps stamina_class low) |
+
+## Object AI (bank 8)
+
+Bank 8 is the object-AI bank — its routines are the targets of the
+`object_type_dispatch` table (`$2DA7`). `obj_type05_follow` (`$5A38`)
+checks `obj_target_active` (`$C7A0`), picks a behavior branch from
+`obj_behavior` (`$B8DB`), and steers toward a 16-bit target
+`$C7A6/$C7A8` (X/Y) relative to the player position — the dog/horse
+class of movement.
 
 All handlers start with `save_slot_time_sram` (`$0D90`) and clear
 `$CB5A`/`$CB5B` — `$CB5A/$CB5B` is a per-mode "skip frame" pair set by some
@@ -298,6 +470,24 @@ transitions.
 * [x] Player position block (`$C606-$C60D`) and walk-probe routine found.
 * [x] Variable-reference map tool (`tools/varmap.py`) for systematic
       read/write analysis of candidate variables.
+* [x] Mode handlers named for banks 14/15/16/29 (indices `$08`-`$12`, `$1C`).
+* [x] Timed 4-slot processor identified (round-robin `$CB62`, records
+      `$B949/$B95F/$B975/$B98B`, countdown `$CC24/$CC25`, event `$BA1D-$BA1F`).
+* [x] Interactable-object records identified (`$B9A7` set, pool records
+      20-23, hitbox check in bank 4).
+* [x] Seasonal-event scheduler found (`$B8A0-$B8A2` scheduled days, flags
+      `$BA08-$BA0D`).
+* [x] Stamina/collapse system outlined (`$C90F-$C912`, `$B88D`) and the
+      mode-transition convention (`$CB4F`/`$CB50`).
+* [x] Bank 8 identified as object-AI bank (steering toward `$C7A6/$C7A8`).
+* [x] Day-rollover/deadline system mapped (`$CBE4/$CBE5` game-hour counter,
+      final phase `$B8EA/$B8EB`), pointer-table inventory started.
+* [x] RNG system identified (`$FF9C` LCG mixing + `$FF9D` 256-byte s-box)
+      and random contest-day scheduling.
+* [x] New-game save initializer found (bank 61 `$51D9`) with the full
+      defaults table.
+* [x] Scheduled daily-request system decoded (`$CB90`, fixed-hour arming,
+      random counter consumption `$B8C5-$B8CC`, stat `$B8ED/$B8EE`).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

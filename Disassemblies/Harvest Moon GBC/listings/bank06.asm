@@ -1390,7 +1390,7 @@ loc_4FD7:
   55FB: 18 09       JR $5606	; JR +9
 loc_55FD:
   55FD: FA 0D C6    LD A, ($C60D)
-  5600: C6 A9       ADD A, $A9
+  5600: C6 A9       ADD A, $A9	; obj_record_id
   5602: CD 1D 15    CALL $151D
   5605: C9          RET
 loc_5606:
@@ -1551,7 +1551,7 @@ loc_56C5:
   573F: CD 1D 15    CALL $151D
   5742: C9          RET
   5743: FA 0D C6    LD A, ($C60D)
-  5746: C6 A9       ADD A, $A9
+  5746: C6 A9       ADD A, $A9	; obj_record_id
   5748: CD 1D 15    CALL $151D
   574B: C9          RET
   574C: FA 0D C6    LD A, ($C60D)

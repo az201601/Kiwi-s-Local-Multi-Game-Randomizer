@@ -673,6 +673,7 @@
   647B: AF          XOR A
   647C: EA 12 C9    LD ($C912), A
   647F: C9          RET
+mode0F_handler:
   6480: CD 90 0D    CALL $0D90
   6483: AF          XOR A
   6484: EA 5A CB    LD ($CB5A), A
@@ -703,7 +704,7 @@ loc_64B0:
   64BE: CD 7F 21    CALL $217F
   64C1: C9          RET
 loc_64C2:
-  64C2: 21 12 C9    LD HL, $C912
+  64C2: 21 12 C9    LD HL, $C912	; scene_state
   64C5: 7E          LD A, (HL)
   64C6: B7          OR A
   64C7: C8          RET Z

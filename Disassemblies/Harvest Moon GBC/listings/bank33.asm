@@ -264,7 +264,7 @@ loc_4221:
   424D: 0E E0       LD C, $E0
   424F: CD 5E 19    CALL $195E
   4252: CD A9 0D    CALL $0DA9
-  4255: 3E A9       LD A, $A9
+  4255: 3E A9       LD A, $A9	; obj_record_id
   4257: 22          LD (HL+), A
   4258: 77          LD (HL), A
   4259: 3E 1F       LD A, $1F
@@ -275,7 +275,7 @@ loc_4221:
   4260: 67          LD H, A
   4261: CD 9A 19    CALL $199A
   4264: CD A9 0D    CALL $0DA9
-  4267: 3E A9       LD A, $A9
+  4267: 3E A9       LD A, $A9	; obj_record_id
   4269: 22          LD (HL+), A
   426A: 77          LD (HL), A
   426B: 3E 1F       LD A, $1F
@@ -286,7 +286,7 @@ loc_4221:
   4272: 67          LD H, A
   4273: CD 9A 19    CALL $199A
   4276: CD A9 0D    CALL $0DA9
-  4279: 3E A9       LD A, $A9
+  4279: 3E A9       LD A, $A9	; obj_record_id
   427B: 22          LD (HL+), A
   427C: 77          LD (HL), A
   427D: E1          POP HL
@@ -5506,7 +5506,7 @@ loc_6AF7:
   6AF7: F0 9C       LDH A, ($9C)
   6AF9: E6 01       AND $01	; SB
   6AFB: 28 0B       JR Z, $6B08	; JR Z +11
-  6AFD: 3E 9D       LD A, $9D
+  6AFD: 3E 9D       LD A, $9D	; rng_state
   6AFF: CD 1D 15    CALL $151D
   6B02: 3E 4E       LD A, $4E
   6B04: EA 7C CB    LD ($CB7C), A
@@ -7240,7 +7240,7 @@ loc_767B:
   768A: C9          RET
 loc_768B:
   768B: CD 12 6D    CALL $6D12
-  768E: 21 06 C8    LD HL, $C806
+  768E: 21 06 C8    LD HL, $C806	; camera_x
   7691: 01 04 00    LD BC, $0004	; DIV
   7694: CD CE 0C    CALL $0CCE
   7697: FA 0D C8    LD A, ($C80D)

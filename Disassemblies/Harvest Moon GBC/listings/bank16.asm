@@ -925,6 +925,7 @@ loc_4FBE:
   5060: EA A6 CC    LD ($CCA6), A
   5063: EA A7 CC    LD ($CCA7), A
   5066: C9          RET
+mode0D_handler:
   5067: CD 90 0D    CALL $0D90
   506A: AF          XOR A
   506B: EA 5A CB    LD ($CB5A), A
@@ -933,6 +934,7 @@ loc_4FBE:
   5074: CD 67 2D    CALL $2D67
   5077: CD F4 36    CALL $36F4
   507A: C9          RET
+mode0E_handler:
   507B: AF          XOR A
   507C: EA 5A CB    LD ($CB5A), A
   507F: EA 5B CB    LD ($CB5B), A
@@ -1313,7 +1315,7 @@ loc_5301:
 loc_5306:
   5306: 06 00       LD B, $00	; P1
   5308: 0E 04       LD C, $04	; DIV
-  530A: 21 A7 B9    LD HL, $B9A7
+  530A: 21 A7 B9    LD HL, $B9A7	; interact0_state
 loc_530D:
   530D: 7E          LD A, (HL)
   530E: FE FF       CP $FF	; IE
@@ -1689,7 +1691,7 @@ loc_55C0:
   55C9: EA 4A BA    LD ($BA4A), A
   55CC: 06 00       LD B, $00	; P1
   55CE: 0E 04       LD C, $04	; DIV
-  55D0: 21 A7 B9    LD HL, $B9A7
+  55D0: 21 A7 B9    LD HL, $B9A7	; interact0_state
 loc_55D3:
   55D3: 7E          LD A, (HL)
   55D4: FE FF       CP $FF	; IE

@@ -695,7 +695,7 @@ loc_64A4:
   64B2: CD 7F 21    CALL $217F
   64B5: C9          RET
 loc_64B6:
-  64B6: 21 12 C9    LD HL, $C912
+  64B6: 21 12 C9    LD HL, $C912	; scene_state
   64B9: 7E          LD A, (HL)
   64BA: B7          OR A
   64BB: C8          RET Z

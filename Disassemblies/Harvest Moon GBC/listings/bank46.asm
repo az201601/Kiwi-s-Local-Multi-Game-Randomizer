@@ -4550,7 +4550,7 @@ loc_646F:
   646F: AF          XOR A
   6470: EA 0E C9    LD ($C90E), A
   6473: FA 06 C6    LD A, ($C606)
-  6476: FE A9       CP $A9
+  6476: FE A9       CP $A9	; obj_record_id
   6478: 30 1B       JR NC, $6495	; JR NC +27
   647A: FA 07 C6    LD A, ($C607)
   647D: FE 00       CP $00	; P1

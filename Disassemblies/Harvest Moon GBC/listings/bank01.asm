@@ -122,7 +122,7 @@ loc_4103:
   4112: CD A0 31    CALL $31A0
   4115: E5          PUSH HL
   4116: F5          PUSH AF
-  4117: 2E 9D       LD L, $9D
+  4117: 2E 9D       LD L, $9D	; rng_state
   4119: 26 6B       LD H, $6B
   411B: 3E 20       LD A, $20
   411D: CD 7F 21    CALL $217F
@@ -280,7 +280,7 @@ loc_423D:
   426A: 0E E0       LD C, $E0
   426C: CD 5E 19    CALL $195E
   426F: CD A9 0D    CALL $0DA9
-  4272: 3E A9       LD A, $A9
+  4272: 3E A9       LD A, $A9	; obj_record_id
   4274: CD B5 1F    CALL $1FB5
   4277: 22          LD (HL+), A
   4278: CD B5 1F    CALL $1FB5
@@ -293,7 +293,7 @@ loc_423D:
   4283: 67          LD H, A
   4284: CD 9A 19    CALL $199A
   4287: CD A9 0D    CALL $0DA9
-  428A: 3E A9       LD A, $A9
+  428A: 3E A9       LD A, $A9	; obj_record_id
   428C: CD B5 1F    CALL $1FB5
   428F: 22          LD (HL+), A
   4290: CD B5 1F    CALL $1FB5
@@ -306,7 +306,7 @@ loc_423D:
   429B: 67          LD H, A
   429C: CD 9A 19    CALL $199A
   429F: CD A9 0D    CALL $0DA9
-  42A2: 3E A9       LD A, $A9
+  42A2: 3E A9       LD A, $A9	; obj_record_id
   42A4: CD B5 1F    CALL $1FB5
   42A7: 22          LD (HL+), A
   42A8: CD B5 1F    CALL $1FB5
@@ -5675,7 +5675,7 @@ loc_6C64:
   6C64: F0 9C       LDH A, ($9C)
   6C66: E6 01       AND $01	; SB
   6C68: 28 0B       JR Z, $6C75	; JR Z +11
-  6C6A: 3E 9D       LD A, $9D
+  6C6A: 3E 9D       LD A, $9D	; rng_state
   6C6C: CD 1D 15    CALL $151D
   6C6F: 3E 4E       LD A, $4E
   6C71: EA 7C CB    LD ($CB7C), A
@@ -7324,7 +7324,7 @@ loc_779B:
   77AA: C9          RET
 loc_77AB:
   77AB: CD 7F 6E    CALL $6E7F
-  77AE: 21 06 C8    LD HL, $C806
+  77AE: 21 06 C8    LD HL, $C806	; camera_x
   77B1: 01 04 00    LD BC, $0004	; DIV
   77B4: CD CE 0C    CALL $0CCE
   77B7: FA 0D C8    LD A, ($C80D)
@@ -7378,7 +7378,7 @@ loc_77FF:
   781A: EA EE CB    LD ($CBEE), A
   781D: EA EF CB    LD ($CBEF), A
   7820: C9          RET
-loc_7821:
+daily_schedule_arm:
   7821: FA 82 B8    LD A, ($B882)
   7824: FE 0C       CP $0C
   7826: C0          RET NZ
@@ -7477,7 +7477,7 @@ loc_78BE:
   78E1: 3E 05       LD A, $05	; TIMA
   78E3: EA 90 CB    LD ($CB90), A
   78E6: C9          RET
-loc_78E7:
+daily_request_run:
   78E7: FA 12 C9    LD A, ($C912)
   78EA: B7          OR A
   78EB: C0          RET NZ
@@ -7603,7 +7603,7 @@ loc_79BE:
   79E7: 3E 00       LD A, $00	; P1
   79E9: CD 58 16    CALL $1658
   79EC: C9          RET
-loc_79ED:
+menu_dispatch_79ed:
   79ED: FA 8C B8    LD A, ($B88C)
   79F0: B7          OR A
   79F1: C8          RET Z

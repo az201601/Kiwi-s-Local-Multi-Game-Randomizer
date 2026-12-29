@@ -538,7 +538,7 @@ loc_442E:
   445E: 3E 63       LD A, $63
   4460: EA 85 B8    LD ($B885), A
   4463: C9          RET
-compute_day_elapsed:
+time_catchup_newyear:
   4464: FA DD CB    LD A, ($CBDD)
   4467: 47          LD B, A
   4468: FA 85 B8    LD A, ($B885)
@@ -596,7 +596,7 @@ loc_4482:
   44CE: EA 81 B8    LD ($B881), A
   44D1: EA 80 B8    LD ($B880), A
   44D4: C9          RET
-loc_44D5:
+day_tick_reset6:
   44D5: FA 82 B8    LD A, ($B882)
   44D8: D6 06       SUB $06	; TMA
   44DA: 47          LD B, A
@@ -612,7 +612,7 @@ loc_44D5:
   44F0: EA 81 B8    LD ($B881), A
   44F3: EA 80 B8    LD ($B880), A
   44F6: C9          RET
-loc_44F7:
+final_phase_check:
   44F7: FA 9C B8    LD A, ($B89C)
   44FA: FE 01       CP $01	; SB
   44FC: 28 08       JR Z, $4506	; JR Z +8
@@ -645,7 +645,7 @@ loc_4528:
   452D: 3E 80       LD A, $80
   452F: EA EB B8    LD ($B8EB), A
   4532: C9          RET
-loc_4533:
+newyear_stamina_reset:
   4533: FA 84 B8    LD A, ($B884)
   4536: FE 03       CP $03
   4538: C0          RET NZ
@@ -888,7 +888,7 @@ loc_46BB:
   46DF: FE 00       CP $00	; P1
   46E1: C8          RET Z
   46E2: 18 0C       JR $46F0	; JR +12
-loc_46E4:
+season_event_step:
   46E4: FA 84 B8    LD A, ($B884)
   46E7: FE 00       CP $00	; P1
   46E9: 28 12       JR Z, $46FD	; JR Z +18
@@ -934,7 +934,7 @@ loc_4729:
   473C: 3E 80       LD A, $80
   473E: EA A2 B8    LD ($B8A2), A
   4741: C9          RET
-loc_4742:
+season_event_step2:
   4742: FA 84 B8    LD A, ($B884)
   4745: FE 02       CP $02	; SC
   4747: 28 7A       JR Z, $47C3	; JR Z +122
@@ -1153,7 +1153,7 @@ loc_48D1:
   48DF: C9          RET
 loc_48E0:
   48E0: 7C          LD A, H
-  48E1: FE A9       CP $A9
+  48E1: FE A9       CP $A9	; obj_record_id
   48E3: 30 09       JR NC, $48EE	; JR NC +9
   48E5: FE A8       CP $A8	; mul_scratch_a8
   48E7: 38 08       JR C, $48F1	; JR C +8
@@ -2618,7 +2618,7 @@ loc_5315:
   533E: DB $00, $00, $00, $00, $00, $00, $00, $00, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
   534E: DB $FF, $FF, $FF, $FF, $FF, $00, $00, $00          ; ........
 
-loc_5356:
+fade_update:
   5356: FA 73 CB    LD A, ($CB73)
   5359: B7          OR A
   535A: C8          RET Z
@@ -3391,7 +3391,7 @@ loc_58EA:
   590E: AF          XOR A
   590F: EA 11 C9    LD ($C911), A
   5912: C9          RET
-loc_5913:
+farm_interact_dispatch:
   5913: FA 4F CB    LD A, ($CB4F)
   5916: B7          OR A
   5917: C0          RET NZ
@@ -3750,7 +3750,7 @@ loc_5C20:
   5C22: EA A0 B8    LD ($B8A0), A
   5C25: E1          POP HL
   5C26: C9          RET
-loc_5C27:
+arm_random_event_days:
   5C27: FA 84 B8    LD A, ($B884)
   5C2A: B7          OR A
   5C2B: C0          RET NZ
@@ -3825,7 +3825,7 @@ loc_5C69:
   5E31: DB $08, $40, $09, $41, $0A, $42, $0B, $43, $18, $50, $19, $51, $1A, $52, $1B, $53 ; .@.A.B.C.P.Q.R.S
   5E41: DB $58, $40, $59, $41, $5A, $42, $5B, $43, $68, $50, $69, $51, $6A, $52, $6B, $53 ; X@YAZB[ChPiQjRkS
 
-loc_5E51:
+grass_variant_step:
   5E51: FA 76 CB    LD A, ($CB76)
   5E54: B7          OR A
   5E55: C8          RET Z
@@ -4037,7 +4037,7 @@ loc_5FA8:
   5FAE: DB $00, $01, $02, $03, $04, $05, $00, $01, $02, $03, $04, $05, $00, $01, $02, $03 ; ................
   5FBE: DB $04, $05, $00                                   ; ...
 
-loc_5FC1:
+consume_random_counter:
   5FC1: F0 9C       LDH A, ($9C)
   5FC3: E6 0F       AND $0F	; IF
   5FC5: 21 AE 5F    LD HL, $5FAE
@@ -4478,7 +4478,7 @@ loc_6421:
   6430: B7          OR A
   6431: 28 15       JR Z, $6448	; JR Z +21
   6433: 21 01 64    LD HL, $6401
-  6436: 11 A0 C7    LD DE, $C7A0
+  6436: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   6439: 06 20       LD B, $20
   643B: CD F8 22    CALL $22F8
   643E: FA AD C7    LD A, ($C7AD)
@@ -4488,7 +4488,7 @@ loc_6421:
   6447: C9          RET
 loc_6448:
   6448: 21 E1 63    LD HL, $63E1
-  644B: 11 A0 C7    LD DE, $C7A0
+  644B: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   644E: 06 20       LD B, $20
   6450: CD F8 22    CALL $22F8
   6453: FA AD C7    LD A, ($C7AD)
@@ -4801,7 +4801,7 @@ loc_66CB:
   66E4: 3C          INC A
   66E5: 3C          INC A
   66E6: EA 0A C6    LD ($C60A), A
-  66E9: 21 A6 C7    LD HL, $C7A6
+  66E9: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   66EC: 01 02 00    LD BC, $0002	; SC
   66EF: CD CE 0C    CALL $0CCE
   66F2: 21 8E CB    LD HL, $CB8E
@@ -4826,7 +4826,7 @@ loc_670A:
   6718: 21 06 C6    LD HL, $C606	; player_x
   671B: 01 FE FF    LD BC, $FFFE
   671E: CD CE 0C    CALL $0CCE
-  6721: 21 A6 C7    LD HL, $C7A6
+  6721: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   6724: 01 FE FF    LD BC, $FFFE
   6727: CD CE 0C    CALL $0CCE
   672A: 21 8E CB    LD HL, $CB8E
