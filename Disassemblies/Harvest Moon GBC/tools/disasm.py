@@ -606,6 +606,15 @@ SRAM_NAMES: dict[int, str] = {
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
     0xB8FB: "cycle_idx",
+    0xB89F: "event_day_a",     # seasonal-event scheduled days (see bank02 $46E4)
+    0xB8A0: "event_day_b",
+    0xB8A1: "event_day_c",
+    0xB8A2: "event_day_d",     # $80 = idle; event fires when time_day == value
+    0xBA08: "event_flag_08",
+    0xBA09: "event_flag_09",
+    0xBA0A: "event_flag_0a",
+    0xBA0C: "event_flag_0c",   # bit7/bit6 tested by farm mode
+    0xBA0D: "event_flag_0d",   # bit0 set by the day-9 event
     0xB90C: "map_width",       # map geometry triplet: width tiles (see bank01 $5A83)
     0xB90D: "map_off_hi",      # 16-bit offset used with map_width
     0xB90E: "map_off_lo",
@@ -780,7 +789,8 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
     35: {0x4001: "slot_screen_init"},  # paired mode hosting the 4-slot timers
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
         0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
-        0x4464: "compute_day_elapsed"},
+        0x4464: "compute_day_elapsed", 0x46E4: "season_event_step",
+        0x4742: "season_event_step2"},
     3: {0x4128: "mode03_handler",
         0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
         0x4195: "slot0_step", 0x41D1: "slot1_step",

@@ -888,7 +888,7 @@ loc_46BB:
   46DF: FE 00       CP $00	; P1
   46E1: C8          RET Z
   46E2: 18 0C       JR $46F0	; JR +12
-loc_46E4:
+season_event_step:
   46E4: FA 84 B8    LD A, ($B884)
   46E7: FE 00       CP $00	; P1
   46E9: 28 12       JR Z, $46FD	; JR Z +18
@@ -934,7 +934,7 @@ loc_4729:
   473C: 3E 80       LD A, $80
   473E: EA A2 B8    LD ($B8A2), A
   4741: C9          RET
-loc_4742:
+season_event_step2:
   4742: FA 84 B8    LD A, ($B884)
   4745: FE 02       CP $02	; SC
   4747: 28 7A       JR Z, $47C3	; JR Z +122

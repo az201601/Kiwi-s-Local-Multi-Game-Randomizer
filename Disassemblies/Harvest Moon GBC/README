@@ -205,6 +205,11 @@ Hot WRAM (most-referenced absolute addresses across all banks):
 * `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
 * `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
   likely a tilemap/DMA scratch pair.
+* `$B8A0-$B8A2` (with `$B89F`) — seasonal-event scheduler days: an event
+  fires when `time_day == scheduled` (`$80` = idle). Bank 2
+  `season_event_step` (`$46E4`) arms/fires them and writes result flags to
+  the save image (`$BA08-$BA0A`, `$BA0C/$BA0D` bit flags, which farm mode
+  bit-tests at `$430A`).
 * `$B8EC` — read in 21 banks, written almost never: a global gate flag.
 * `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
 
@@ -354,6 +359,8 @@ transitions.
       `$B949/$B95F/$B975/$B98B`, countdown `$CC24/$CC25`, event `$BA1D-$BA1F`).
 * [x] Interactable-object records identified (`$B9A7` set, pool records
       20-23, hitbox check in bank 4).
+* [x] Seasonal-event scheduler found (`$B8A0-$B8A2` scheduled days, flags
+      `$BA08-$BA0D`).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal
