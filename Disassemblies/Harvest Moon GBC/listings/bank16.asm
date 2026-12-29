@@ -925,6 +925,7 @@ loc_4FBE:
   5060: EA A6 CC    LD ($CCA6), A
   5063: EA A7 CC    LD ($CCA7), A
   5066: C9          RET
+mode0D_handler:
   5067: CD 90 0D    CALL $0D90
   506A: AF          XOR A
   506B: EA 5A CB    LD ($CB5A), A
@@ -933,6 +934,7 @@ loc_4FBE:
   5074: CD 67 2D    CALL $2D67
   5077: CD F4 36    CALL $36F4
   507A: C9          RET
+mode0E_handler:
   507B: AF          XOR A
   507C: EA 5A CB    LD ($CB5A), A
   507F: EA 5B CB    LD ($CB5B), A

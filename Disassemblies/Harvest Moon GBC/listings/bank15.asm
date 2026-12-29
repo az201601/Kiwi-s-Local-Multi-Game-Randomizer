@@ -673,6 +673,7 @@
   647B: AF          XOR A
   647C: EA 12 C9    LD ($C912), A
   647F: C9          RET
+mode0F_handler:
   6480: CD 90 0D    CALL $0D90
   6483: AF          XOR A
   6484: EA 5A CB    LD ($CB5A), A

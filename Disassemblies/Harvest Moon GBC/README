@@ -197,9 +197,9 @@ Hot WRAM (most-referenced absolute addresses across all banks):
   (index ×8 into the bank-3 page table at `$4380`; wraps at 4).
 * `$B90C-$B90E` — current-map geometry in the save image: width in tiles and
   a 16-bit offset (bank 1 `$5A83` computes `width × tile + offset`).
-* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (48 reads / 6
-  writes each, banks 3/16/35/48) plus a parallel 12-byte-stride set
-  (`$B9A7/$B9B3/$B9BF/$B9CB`) — semantics TBD (animal/crop/NPC records?).
+* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (banks 3/16/35/48):
+  the timed 4-slot processor (see its section below); parallel 12-byte-stride
+  set `$B9A7/$B9B3/$B9BF/$B9CB` (banks 3/4/35/36) still TBD.
 * `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
 * `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
   likely a tilemap/DMA scratch pair.
@@ -242,7 +242,39 @@ base offset:
 | `$0F` | 15 | `$6480` | |
 | `$10`-`$12` | 29 | `$40A4`, `$4458`, `$47E2` | |
 | `$13`-`$1B` | 9 | `$40C6` (`mode13_handler`) … `$5733` | guard on `$CB4E/$CB4F`; body `$40D2` calls `frame_input_tick` |
-| `$1C`/`$1D` | 29 | `$533D` | |
+| `$08`-`$0C` | 14 | `$4140`, `$55DB`, `$5BED`, `$6296`, `$6792` | same skeleton as the farm modes (`$3CF8`, `$2D67`, `$36F4`) |
+| `$0D`/`$0E` | 16 | `$5067`, `$507B` | shorter: one mode call + object pool + scene step |
+| `$0F` | 15 | `$6480` | tests `($CCB7) & $18`, then `($CC27)` menu state |
+| `$10`-`$12` | 29 | `$40A4`, `$4458`, `$47E2` | shared `mode29_common` (`$4113`, an LCDC/VRAM wait); mode 12/`$1C` run `($CD69)` RST $00 state machines |
+| `$1C` | 29 | `$533D` | same shape as `$12` plus `frame_input_tick` |
+
+## Timed 4-slot processor (banks 3/35, save records `$B949-$B9A0`)
+
+Bank 3's `mode03_handler` ends in `slot_dispatch` (`$4186`):
+`A = ($CB62); RST $00` into four `slotN_step` handlers — a **round-robin
+slot system**, one slot processed per frame (`$CB62` = 0-3, advanced by each
+step). Each slot N pairs:
+
+* a **22-byte record in the save image**: `$B949` / `$B95F` / `$B975` /
+  `$B98B` (stride `$16`), and
+* a **32-byte object-pool record**: `$C800` / `$C820` / `$C840` / `$C860`
+  (i.e. pool records 16-19).
+
+`slotN_step` swaps the pair out through scratch `$BA12` (save image) and
+`$CC2A` (WRAM) around a call to `slot_timer_tick` (`$6702`), then swaps them
+back — so the timer always sees slot N's record at a fixed address.
+
+`slot_timer_tick` maintains one active countdown: `$CC24` = active slot
+(`$FF` = idle), `$CC25` = countdown. When it reaches zero, `slot_finish`
+(`$68E6`) switches on the record's **byte 0 = type id (0-3)**, selects an
+entry from the bank-0 RST $08 table at `$1888` (offsets 1/7/13/22, stride 6),
+and writes an event triple into the save image: `$BA1D` = event id
+(`$01`/`$06`), `$BA1E` = `$3C`, `$BA1F` = `$00`.
+
+Timers are armed in bank 35 (paired screen, `slot_screen_init` `$4001`),
+e.g. `$499E`: `$CC24 = (hram $AA)`, `$CC25 = $4C`. Byte 0 of the record
+selects a 4-way type; semantics are tentative — candidates are the four
+processing machines (cheese/butter/yarn/incubator) or hothouse plots.
 
 Other identified routines outside bank 0:
 
@@ -252,6 +284,11 @@ Other identified routines outside bank 0:
 | 2 | `$41DC` | `copy_tile_block` | copies a small tile block to a `$9800+` tilemap address |
 | 2 | `$42B8` | `draw_date_hud` | weekday = (season*30 + day) / 7; writes 4 tiles from the table at `$42EE` |
 | 2 | `$4464` | `compute_day_elapsed` | tentative: computes elapsed-work value into `$CBE4/$CBE5`; init adds it to `$BA10` |
+| 3 | `$4186` | `slot_dispatch` | round-robin dispatch of the 4 slot handlers (see above) |
+| 3 | `$4195`+ | `slot0_step`-`slot3_step` | one 22-byte save record + one object-pool record per slot |
+| 3 | `$6702` | `slot_timer_tick` | active-slot countdown (`$CC24`/`$CC25`) |
+| 3 | `$68E6` | `slot_finish` | fires the completion event into `$BA1D-$BA1F` |
+| 35 | `$4001` | `slot_screen_init` | paired screen init; arms/resets the slot system |
 | 5 | `$58C3` etc. | walk animations | one entry per direction, called via bank 1 wrappers `$69CA`+ |
 
 Bank 2 is the farm/map gameplay mode. Its init accumulates the day's elapsed
@@ -298,6 +335,9 @@ transitions.
 * [x] Player position block (`$C606-$C60D`) and walk-probe routine found.
 * [x] Variable-reference map tool (`tools/varmap.py`) for systematic
       read/write analysis of candidate variables.
+* [x] Mode handlers named for banks 14/15/16/29 (indices `$08`-`$12`, `$1C`).
+* [x] Timed 4-slot processor identified (round-robin `$CB62`, records
+      `$B949/$B95F/$B975/$B98B`, countdown `$CC24/$CC25`, event `$BA1D-$BA1F`).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

@@ -589,6 +589,14 @@ SRAM_NAMES: dict[int, str] = {
     0xBA40: "ba40_flag",
     0xBA41: "ba41_flag",
     0xBA10: "ba10_worktime",   # 16-bit accumulated day-elapsed (bank2 init adds)
+    0xBA12: "channel_scratch", # 22-byte swap area; scratch[0] = slot type id 0-3
+    0xBA1D: "timer_event_id",  # written when a slot countdown expires ($01/$06)
+    0xBA1E: "timer_event_p1",  # param, armed as $3C
+    0xBA1F: "timer_event_p2",
+    0xB943: "b943_flag",
+    0xB944: "b944_flag",
+    0xB9A1: "b9a1_state",      # hi/lo nibbles drive mode-3 branch selection
+    0xB9A2: "b9a2_state",
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
@@ -630,6 +638,10 @@ RAM_NAMES: dict[int, str] = {
     0xC600: "object_pool",     # 24 records x 32 bytes
     0xCB59: "obj_field_0e",
     0xCB4B: "obj_field_10",
+    0xCB62: "timer_slot_index", # round-robin 0-3: which 22-byte slot runs this frame
+    0xCC2A: "slot_swap_scratch", # 32-byte swap target for object-pool records
+    0xCC24: "active_slot",      # $FF = idle; else index of slot with running timer
+    0xCC25: "slot_countdown",   # decremented by slot_timer_tick; 0 = finished
     0xC500: "tile_stream_buf",
     0xCB4C: "cb4c",
     0xCB52: "cb52",
@@ -760,14 +772,27 @@ BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
 # Symbols for non-zero banks (mode-dispatch handlers etc.)
 BANK_SYMBOLS: dict[int, dict[int, str]] = {
     1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
+    35: {0x4001: "slot_screen_init"},  # paired mode hosting the 4-slot timers
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
         0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
         0x4464: "compute_day_elapsed"},
-    3: {0x4128: "mode03_handler"},
+    3: {0x4128: "mode03_handler",
+        0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
+        0x4195: "slot0_step", 0x41D1: "slot1_step",
+        0x420D: "slot2_step", 0x4249: "slot3_step",
+        0x6702: "slot_timer_tick", 0x68E6: "slot_finish"},
     4: {0x4121: "mode04_handler"},
     5: {0x40C8: "mode05_handler"},
     6: {0x40B9: "mode06_handler", 0x40C5: "mode06_body"},
     9: {0x40C6: "mode13_handler", 0x40D2: "mode13_body"},
+    14: {0x4140: "mode08_handler", 0x55DB: "mode09_handler",
+         0x5BED: "mode0A_handler", 0x6296: "mode0B_handler",
+         0x6792: "mode0C_handler"},
+    15: {0x6480: "mode0F_handler"},
+    16: {0x5067: "mode0D_handler", 0x507B: "mode0E_handler"},
+    29: {0x40A4: "mode10_handler", 0x4458: "mode11_handler",
+         0x47E2: "mode12_handler", 0x533D: "mode1C_handler",
+         0x4113: "mode29_common"},
 }
 
 
