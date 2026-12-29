@@ -1380,6 +1380,7 @@ rng_update_9c:
   0B33: E0 9C       LDH ($9C), A
   0B35: F1          POP AF
   0B36: C9          RET
+rng_sbox_step:
   0B37: 21 46 0B    LD HL, $0B46
   0B3A: F0 9D       LDH A, ($9D)
   0B3C: 85          ADD A, L

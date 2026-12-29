@@ -2271,7 +2271,7 @@ loc_519A:
   51D4: EA 4F CB    LD ($CB4F), A
   51D7: C9          RET
   51D8: C9          RET
-loc_51D9:
+new_game_init_save:
   51D9: F3          DI
   51DA: CD D5 0C    CALL $0CD5
   51DD: F3          DI

@@ -357,6 +357,43 @@ handlers wait on `$CB4E`/`$CB4F` (and `$CB56`/`$CB52`) before doing work.
 `camera_x`/`camera_y` (16-bit, `$C806-$C809`) = player position minus
 `$60`, written by the bank-33 screen builder (`$5522`).
 
+## Random numbers and random event days
+
+* `rng_update_9c` (`$0B0E`): `$FF9C = $FF9C*5 + $11` (per-frame mixing).
+* `rng_sbox_step` (`$0B37`): `$FF9D = rng_table[($FF9D)]` — a **256-byte
+  permutation table at `$0B46-$0C45`**. Event scheduling (race days) draws
+  from `$FF9D` after stepping this table. For the randomizer: seed/replay
+  both bytes and the table for determinism.
+* `arm_random_event_days` (bank 2 `$5C27`): on day 27 sets
+  `race_day_b` (`$B8A2`) = RNG/10; on day 28 sets `race_day_a`
+  (`$B8A1`) = `race_day` mirror (`$BA4C`) = RNG/30 (+1 if equal) — the
+  randomly scheduled contest days each season.
+
+## New-game save defaults (bank 61 `new_game_init_save` `$51D9`)
+
+Resets the RTC, **memsets the entire SRAM `$A000-$BFFF` to zero**, then
+seeds defaults (this is the authoritative list of save variables):
+
+| SRAM | Default | Meaning |
+|---|---|---|
+| `$B882`/`$B883` | 6 / `$FF` | time_hour / time_day (unset) |
+| `$B892`, `$B89B` | `$80` | TBD flags |
+| `$B8A1`/`$B8A2` | `$FF` | race days idle |
+| `$B8A0` | 0 | event slot |
+| `$BA4C`/`$BA4D` | `$80` | race-day mirror / paired byte |
+| `$B8C5-$B8C7`, `$B8CA`/`$B8CB` | 10 | TBD counters |
+| `$B8CC` | 0 | TBD flag |
+| `$B8EB` | `$80` | no final deadline |
+| `$B8ED`/`$B8EE` | 100 | TBD (quality/affection-like stat) |
+| `$B8EF`/`$B8F0`/`$B8F1` | `$F4`/1/0 | TBD |
+| `$B8F8-$B8FA` | `$FF` | cycle table idle |
+| `$B8FB` | 2 | cycle index |
+| `$B901`/`$B903` | 0, `$B902` = `$16` | TBD triple |
+| `$B904`/`$B906`/`$B907` | 0/1/0 | TBD flags |
+| `$C910` | `$0A` | stamina_b |
+| `$B924-$B927` | `$50 $83 $AF $27` | season/weather gfx indices |
+| `$BA43` | 2 | state (keeps stamina_class low) |
+
 ## Object AI (bank 8)
 
 Bank 8 is the object-AI bank — its routines are the targets of the
@@ -418,6 +455,10 @@ transitions.
 * [x] Bank 8 identified as object-AI bank (steering toward `$C7A6/$C7A8`).
 * [x] Day-rollover/deadline system mapped (`$CBE4/$CBE5` game-hour counter,
       final phase `$B8EA/$B8EB`), pointer-table inventory started.
+* [x] RNG system identified (`$FF9C` LCG mixing + `$FF9D` 256-byte s-box)
+      and random contest-day scheduling.
+* [x] New-game save initializer found (bank 61 `$51D9`) with the full
+      defaults table.
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

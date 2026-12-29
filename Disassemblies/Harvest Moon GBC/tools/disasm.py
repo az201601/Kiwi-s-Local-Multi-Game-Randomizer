@@ -554,6 +554,7 @@ HRAM_NAMES: dict[int, str] = {
     0x0096: "hram_96",
     0x0097: "hram_97",
     0x0099: "oam_write_index",
+    0x009D: "rng_state",       # indexed through the 256-byte s-box at $0B46
     0x009A: "hram_9a",
     0x009B: "oam_attr_flags",
     0x00A4: "far_bank",
@@ -607,6 +608,8 @@ SRAM_NAMES: dict[int, str] = {
     0xB8DB: "obj_behavior",    # bank08 steering: chooses behavior branch (tentative)
     0xB8EA: "game_phase",      # $2 = final evaluation phase (bank2 $4528)
     0xB8EB: "final_deadline",  # final-phase deadline day; $80 = none
+    0xB8A1: "race_day_a",      # random event day armed at day 28 (RNG/30, bank2 $5C54)
+    0xB8A2: "race_day_b",      # random event day armed at day 27 (RNG/10, bank2 $5C3E)
     0xB89C: "b89c_flag",       # gates stamina/final checks (bank2 $44F7)
     0xB8EC: "global_gate",     # read in 21 banks, almost never written
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
@@ -803,6 +806,7 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x36F4: "scene_state_step",     # tentative: runs state from banked table $3421
     0x3CF8: "dialog_frame_update",  # tentative: $CB52/$CB56/$CB57 dialog state
     0x0C46: "mul_step_8x16",
+    0x0B37: "rng_sbox_step",        # $FF9D = rng_table[$FF9D]
     0x0C98: "mul_16x16",
     0x0CBB: "add_16_hl",
     0x0CCE: "add_bc_hl16",          # 16-bit add used to move player position
@@ -826,6 +830,7 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
         0x44F7: "final_phase_check", 0x4533: "newyear_stamina_reset",
         0x46E4: "season_event_step",
         0x4742: "season_event_step2", 0x5356: "fade_update",
+        0x5C27: "arm_random_event_days",
         0x5913: "farm_interact_dispatch", 0x5E51: "grass_variant_step"},
     3: {0x4128: "mode03_handler",
         0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
@@ -845,6 +850,7 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
     29: {0x40A4: "mode10_handler", 0x4458: "mode11_handler",
          0x47E2: "mode12_handler", 0x533D: "mode1C_handler",
          0x4113: "mode29_common"},
+    61: {0x51D9: "new_game_init_save", 0x4C88: "shop_slot_lookup"},
 }
 
 

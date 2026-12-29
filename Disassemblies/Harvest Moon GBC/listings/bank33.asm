@@ -5506,7 +5506,7 @@ loc_6AF7:
   6AF7: F0 9C       LDH A, ($9C)
   6AF9: E6 01       AND $01	; SB
   6AFB: 28 0B       JR Z, $6B08	; JR Z +11
-  6AFD: 3E 9D       LD A, $9D
+  6AFD: 3E 9D       LD A, $9D	; rng_state
   6AFF: CD 1D 15    CALL $151D
   6B02: 3E 4E       LD A, $4E
   6B04: EA 7C CB    LD ($CB7C), A

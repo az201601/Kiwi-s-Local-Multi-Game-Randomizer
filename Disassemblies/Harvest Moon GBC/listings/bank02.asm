@@ -3750,7 +3750,7 @@ loc_5C20:
   5C22: EA A0 B8    LD ($B8A0), A
   5C25: E1          POP HL
   5C26: C9          RET
-loc_5C27:
+arm_random_event_days:
   5C27: FA 84 B8    LD A, ($B884)
   5C2A: B7          OR A
   5C2B: C0          RET NZ

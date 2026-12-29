@@ -122,7 +122,7 @@ loc_4103:
   4112: CD A0 31    CALL $31A0
   4115: E5          PUSH HL
   4116: F5          PUSH AF
-  4117: 2E 9D       LD L, $9D
+  4117: 2E 9D       LD L, $9D	; rng_state
   4119: 26 6B       LD H, $6B
   411B: 3E 20       LD A, $20
   411D: CD 7F 21    CALL $217F
@@ -5675,7 +5675,7 @@ loc_6C64:
   6C64: F0 9C       LDH A, ($9C)
   6C66: E6 01       AND $01	; SB
   6C68: 28 0B       JR Z, $6C75	; JR Z +11
-  6C6A: 3E 9D       LD A, $9D
+  6C6A: 3E 9D       LD A, $9D	; rng_state
   6C6C: CD 1D 15    CALL $151D
   6C6F: 3E 4E       LD A, $4E
   6C71: EA 7C CB    LD ($CB7C), A
