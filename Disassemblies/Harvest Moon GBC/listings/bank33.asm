@@ -7240,7 +7240,7 @@ loc_767B:
   768A: C9          RET
 loc_768B:
   768B: CD 12 6D    CALL $6D12
-  768E: 21 06 C8    LD HL, $C806
+  768E: 21 06 C8    LD HL, $C806	; camera_x
   7691: 01 04 00    LD BC, $0004	; DIV
   7694: CD CE 0C    CALL $0CCE
   7697: FA 0D C8    LD A, ($C80D)

@@ -314,6 +314,29 @@ Bank 2 is the farm/map gameplay mode. Its init accumulates the day's elapsed
 value into `$BA10` (16-bit, in the save image) and refreshes the date/time HUD
 tiles directly at `$9863`/`$9865`/`$986B`/`$986F`.
 
+## Stamina / collapse system
+
+The most-referenced variable in the game, `$C912`, is part of the stamina
+system. `stamina_hours` (`$C911`, init `$18` = 24 or `$13` = 19) is
+decremented over the day (bank 1 `$4224`); when it reaches zero the game
+forces the collapse cutscene: `($CB50) = ($C90F) + ($C0A7)` selects the
+next mode and `$CB4F = $1D` flags the transition (bank 1 `$42AE`). The
+`$C90F-$C912` quartet is armed from several init paths (`$4340`, `$4A81`,
+bank 2 `$5306`). `$B88D` = `stamina_class` (`$01` tired / `$11` ok) gates
+the same machinery. Exact per-byte semantics are still tentative.
+
+## Mode-transition convention
+
+`scene_transition` (`$CB4F`) = `$1D` while a mode change runs;
+`mode_override` (`$CB50`) holds the next-mode delta; the `$CB5A`/`$CB5B`
+pair is the per-mode skip-frame flag cleared by every handler. Screen
+handlers wait on `$CB4E`/`$CB4F` (and `$CB56`/`$CB52`) before doing work.
+
+## Camera
+
+`camera_x`/`camera_y` (16-bit, `$C806-$C809`) = player position minus
+`$60`, written by the bank-33 screen builder (`$5522`).
+
 All handlers start with `save_slot_time_sram` (`$0D90`) and clear
 `$CB5A`/`$CB5B` — `$CB5A/$CB5B` is a per-mode "skip frame" pair set by some
 transitions.
@@ -361,6 +384,8 @@ transitions.
       20-23, hitbox check in bank 4).
 * [x] Seasonal-event scheduler found (`$B8A0-$B8A2` scheduled days, flags
       `$BA08-$BA0D`).
+* [x] Stamina/collapse system outlined (`$C90F-$C912`, `$B88D`) and the
+      mode-transition convention (`$CB4F`/`$CB50`).
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

@@ -7324,7 +7324,7 @@ loc_779B:
   77AA: C9          RET
 loc_77AB:
   77AB: CD 7F 6E    CALL $6E7F
-  77AE: 21 06 C8    LD HL, $C806
+  77AE: 21 06 C8    LD HL, $C806	; camera_x
   77B1: 01 04 00    LD BC, $0004	; DIV
   77B4: CD CE 0C    CALL $0CCE
   77B7: FA 0D C8    LD A, ($C80D)

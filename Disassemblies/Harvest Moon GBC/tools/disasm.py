@@ -606,6 +606,10 @@ SRAM_NAMES: dict[int, str] = {
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
     0xB8FB: "cycle_idx",
+    0xB88C: "b88c_flag",       # selects movement/option variant (bank33 $452B)
+    0xB88D: "stamina_class",   # $01 tired / $11 ok; drives stamina system (tentative)
+    0xB8EA: "stamina_gate",    # checked with stamina_class at map-mode start (tentative)
+    0xBA43: "ba43_state",      # ==2 keeps stamina_class low (tentative)
     0xB89F: "event_day_a",     # seasonal-event scheduled days (see bank02 $46E4)
     0xB8A0: "event_day_b",
     0xB8A1: "event_day_c",
@@ -649,9 +653,20 @@ RAM_NAMES: dict[int, str] = {
     0xC60A: "player_scr_x",
     0xC60B: "player_scr_y",
     0xC60D: "player_facing",
+    0xC806: "camera_x",        # 16-bit: player_x - $60 (bank33 $5522)
+    0xC807: "camera_x_hi",
+    0xC808: "camera_y",        # 16-bit
+    0xC809: "camera_y_hi",
+    0xC90F: "stamina_return_mode", # collapse path: copied into $CB50 (tentative)
+    0xC910: "stamina_b",       # armed $05/$01/$00 alongside stamina_hours (tentative)
+    0xC911: "stamina_hours",   # work-hours left today; init $18/$13; 0 = collapse (tentative)
+    0xC912: "stamina_state",   # most-referenced var; $01 collapse pending (tentative)
     0xC600: "object_pool",     # 24 records x 32 bytes
     0xCB59: "obj_field_0e",
     0xCB4B: "obj_field_10",
+    0xCB4E: "cb4e_gate",
+    0xCB4F: "scene_transition", # $1D while a mode change is in progress (tentative)
+    0xCB50: "mode_override",    # next mode delta written by collapse/event paths (tentative)
     0xCB62: "timer_slot_index", # round-robin 0-3: which 22-byte slot runs this frame
     0xCC2A: "slot_swap_scratch", # 32-byte swap target for object-pool records
     0xCC24: "active_slot",      # $FF = idle; else index of slot with running timer

@@ -7265,7 +7265,7 @@ loc_7684:
   7697: EA 00 C8    LD ($C800), A
   769A: 18 27       JR $76C3	; JR +39
 loc_769C:
-  769C: 21 06 C8    LD HL, $C806
+  769C: 21 06 C8    LD HL, $C806	; camera_x
   769F: 3E 38       LD A, $38
   76A1: 22          LD (HL+), A
   76A2: 3E 00       LD A, $00	; P1

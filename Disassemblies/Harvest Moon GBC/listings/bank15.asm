@@ -704,7 +704,7 @@ loc_64B0:
   64BE: CD 7F 21    CALL $217F
   64C1: C9          RET
 loc_64C2:
-  64C2: 21 12 C9    LD HL, $C912
+  64C2: 21 12 C9    LD HL, $C912	; stamina_state
   64C5: 7E          LD A, (HL)
   64C6: B7          OR A
   64C7: C8          RET Z
