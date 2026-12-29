@@ -137,9 +137,9 @@ loc_4102:
   4109: 28 24       JR Z, $412F	; JR Z +36
   410B: E6 01       AND $01	; SB
   410D: C0          RET NZ
-  410E: 21 0A C6    LD HL, $C60A
+  410E: 21 0A C6    LD HL, $C60A	; player_scr_x
   4111: 35          DEC (HL)
-  4112: 21 06 C6    LD HL, $C606
+  4112: 21 06 C6    LD HL, $C606	; player_x
   4115: 35          DEC (HL)
   4116: 21 00 C8    LD HL, $C800
   4119: 3E 0A       LD A, $0A
@@ -376,9 +376,9 @@ loc_4297:
   42AA: CD 58 16    CALL $1658
   42AD: C9          RET
 loc_42AE:
-  42AE: 21 0B C6    LD HL, $C60B
+  42AE: 21 0B C6    LD HL, $C60B	; player_scr_y
   42B1: 34          INC (HL)
-  42B2: 21 08 C6    LD HL, $C608
+  42B2: 21 08 C6    LD HL, $C608	; player_y
   42B5: 34          INC (HL)
   42B6: C9          RET
 loc_42B7:
@@ -399,10 +399,10 @@ loc_42CD:
   42D1: 7E          LD A, (HL)
   42D2: FE 40       CP $40	; LCDC
   42D4: 28 1C       JR Z, $42F2	; JR Z +28
-  42D6: 21 0A C6    LD HL, $C60A
+  42D6: 21 0A C6    LD HL, $C60A	; player_scr_x
   42D9: 35          DEC (HL)
   42DA: 35          DEC (HL)
-  42DB: 21 06 C6    LD HL, $C606
+  42DB: 21 06 C6    LD HL, $C606	; player_x
   42DE: 35          DEC (HL)
   42DF: 35          DEC (HL)
   42E0: FA 03 C6    LD A, ($C603)
@@ -459,9 +459,9 @@ loc_4332:
   4339: 28 0C       JR Z, $4347	; JR Z +12
   433B: E6 01       AND $01	; SB
   433D: C0          RET NZ
-  433E: 21 0A C6    LD HL, $C60A
+  433E: 21 0A C6    LD HL, $C60A	; player_scr_x
   4341: 35          DEC (HL)
-  4342: 21 06 C6    LD HL, $C606
+  4342: 21 06 C6    LD HL, $C606	; player_x
   4345: 35          DEC (HL)
   4346: C9          RET
 loc_4347:
@@ -592,9 +592,9 @@ loc_440B:
   4412: CA F2 42    JP Z, $42F2
   4415: E6 01       AND $01	; SB
   4417: C0          RET NZ
-  4418: 21 0A C6    LD HL, $C60A
+  4418: 21 0A C6    LD HL, $C60A	; player_scr_x
   441B: 35          DEC (HL)
-  441C: 21 06 C6    LD HL, $C606
+  441C: 21 06 C6    LD HL, $C606	; player_x
   441F: 35          DEC (HL)
   4420: 21 00 C8    LD HL, $C800
   4423: 3E 0A       LD A, $0A
@@ -649,7 +649,7 @@ loc_446C:
   4471: C9          RET
 loc_4472:
   4472: 21 89 44    LD HL, $4489
-  4475: 11 00 C6    LD DE, $C600
+  4475: 11 00 C6    LD DE, $C600	; object_pool
   4478: 06 10       LD B, $10
   447A: CD F8 22    CALL $22F8
   447D: 21 99 44    LD HL, $4499
@@ -980,7 +980,7 @@ loc_5044:
 loc_5054:
   5054: 06 00       LD B, $00	; P1
   5056: 0E 04       LD C, $04	; DIV
-  5058: 21 49 B9    LD HL, $B949
+  5058: 21 49 B9    LD HL, $B949	; b949_rec0
 loc_505B:
   505B: 7E          LD A, (HL)
   505C: FE FF       CP $FF	; IE
@@ -1003,19 +1003,19 @@ loc_5061:
   5078: CD 52 3F    CALL $3F52
   507B: 3E 03       LD A, $03
   507D: EA A6 CC    LD ($CCA6), A
-  5080: 21 49 B9    LD HL, $B949
+  5080: 21 49 B9    LD HL, $B949	; b949_rec0
   5083: 2A          LD A, (HL+)
   5084: FE FF       CP $FF	; IE
   5086: CC 2C 51    CALL Z, $512C
-  5089: 21 5F B9    LD HL, $B95F
+  5089: 21 5F B9    LD HL, $B95F	; b949_rec1
   508C: 2A          LD A, (HL+)
   508D: FE FF       CP $FF	; IE
   508F: CC 2C 51    CALL Z, $512C
-  5092: 21 75 B9    LD HL, $B975
+  5092: 21 75 B9    LD HL, $B975	; b949_rec2
   5095: 2A          LD A, (HL+)
   5096: FE FF       CP $FF	; IE
   5098: CC 2C 51    CALL Z, $512C
-  509B: 21 8B B9    LD HL, $B98B
+  509B: 21 8B B9    LD HL, $B98B	; b949_rec3
   509E: 2A          LD A, (HL+)
   509F: FE FF       CP $FF	; IE
   50A1: CC 2C 51    CALL Z, $512C
@@ -1257,7 +1257,7 @@ loc_522D:
 loc_523D:
   523D: 06 00       LD B, $00	; P1
   523F: 0E 04       LD C, $04	; DIV
-  5241: 21 49 B9    LD HL, $B949
+  5241: 21 49 B9    LD HL, $B949	; b949_rec0
 loc_5244:
   5244: 7E          LD A, (HL)
   5245: FE FF       CP $FF	; IE

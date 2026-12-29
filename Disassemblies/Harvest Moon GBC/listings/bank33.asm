@@ -130,7 +130,7 @@ loc_40CC:
   411B: 06 20       LD B, $20
   411D: CD F8 22    CALL $22F8
 loc_4120:
-  4120: 3E A8       LD A, $A8
+  4120: 3E A8       LD A, $A8	; mul_scratch_a8
   4122: EA 5C CB    LD ($CB5C), A
   4125: 3E D9       LD A, $D9
   4127: EA 5D CB    LD ($CB5D), A
@@ -858,7 +858,7 @@ loc_46C3:
 loc_46C7:
   46C7: 3E 03       LD A, $03
 loc_46C9:
-  46C9: 21 0D C6    LD HL, $C60D
+  46C9: 21 0D C6    LD HL, $C60D	; player_facing
   46CC: 77          LD (HL), A
   46CD: AF          XOR A
   46CE: EA 30 CB    LD ($CB30), A
@@ -1335,11 +1335,11 @@ loc_4A86:
   4A8F: CA 2D 4B    JP Z, $4B2D
   4A92: FE 02       CP $02	; SC
   4A94: CA 76 4B    JP Z, $4B76
-  4A97: 21 08 C6    LD HL, $C608
+  4A97: 21 08 C6    LD HL, $C608	; player_y
   4A9A: 01 15 00    LD BC, $0015
   4A9D: CD CE 0C    CALL $0CCE
   4AA0: CD 5D 68    CALL $685D
-  4AA3: 21 08 C6    LD HL, $C608
+  4AA3: 21 08 C6    LD HL, $C608	; player_y
   4AA6: 01 EB FF    LD BC, $FFEB
   4AA9: CD CE 0C    CALL $0CCE
   4AAC: FA 38 CB    LD A, ($CB38)
@@ -1348,11 +1348,11 @@ loc_4A86:
   4AB4: FA 3A CB    LD A, ($CB3A)
   4AB7: E6 01       AND $01	; SB
   4AB9: C2 BD 4B    JP NZ, $4BBD
-  4ABC: 21 08 C6    LD HL, $C608
+  4ABC: 21 08 C6    LD HL, $C608	; player_y
   4ABF: 01 08 00    LD BC, $0008
   4AC2: CD CE 0C    CALL $0CCE
   4AC5: CD 5D 68    CALL $685D
-  4AC8: 21 08 C6    LD HL, $C608
+  4AC8: 21 08 C6    LD HL, $C608	; player_y
   4ACB: 01 F8 FF    LD BC, $FFF8
   4ACE: CD CE 0C    CALL $0CCE
   4AD1: FA 38 CB    LD A, ($CB38)
@@ -1363,11 +1363,11 @@ loc_4A86:
   4ADE: C2 BD 4B    JP NZ, $4BBD
   4AE1: C9          RET
 loc_4AE2:
-  4AE2: 21 08 C6    LD HL, $C608
+  4AE2: 21 08 C6    LD HL, $C608	; player_y
   4AE5: 01 EC FF    LD BC, $FFEC
   4AE8: CD CE 0C    CALL $0CCE
   4AEB: CD 66 68    CALL $6866
-  4AEE: 21 08 C6    LD HL, $C608
+  4AEE: 21 08 C6    LD HL, $C608	; player_y
   4AF1: 01 14 00    LD BC, $0014
   4AF4: CD CE 0C    CALL $0CCE
   4AF7: FA 38 CB    LD A, ($CB38)
@@ -1376,11 +1376,11 @@ loc_4AE2:
   4AFF: FA 3A CB    LD A, ($CB3A)
   4B02: E6 01       AND $01	; SB
   4B04: C2 BD 4B    JP NZ, $4BBD
-  4B07: 21 08 C6    LD HL, $C608
+  4B07: 21 08 C6    LD HL, $C608	; player_y
   4B0A: 01 F8 FF    LD BC, $FFF8
   4B0D: CD CE 0C    CALL $0CCE
   4B10: CD 66 68    CALL $6866
-  4B13: 21 08 C6    LD HL, $C608
+  4B13: 21 08 C6    LD HL, $C608	; player_y
   4B16: 01 08 00    LD BC, $0008
   4B19: CD CE 0C    CALL $0CCE
   4B1C: FA 38 CB    LD A, ($CB38)
@@ -1391,11 +1391,11 @@ loc_4AE2:
   4B29: C2 BD 4B    JP NZ, $4BBD
   4B2C: C9          RET
 loc_4B2D:
-  4B2D: 21 06 C6    LD HL, $C606
+  4B2D: 21 06 C6    LD HL, $C606	; player_x
   4B30: 01 14 00    LD BC, $0014
   4B33: CD CE 0C    CALL $0CCE
   4B36: CD 6F 68    CALL $686F
-  4B39: 21 06 C6    LD HL, $C606
+  4B39: 21 06 C6    LD HL, $C606	; player_x
   4B3C: 01 EC FF    LD BC, $FFEC
   4B3F: CD CE 0C    CALL $0CCE
   4B42: FA 38 CB    LD A, ($CB38)
@@ -1404,11 +1404,11 @@ loc_4B2D:
   4B49: FA 3A CB    LD A, ($CB3A)
   4B4C: E6 01       AND $01	; SB
   4B4E: C2 BD 4B    JP NZ, $4BBD
-  4B51: 21 06 C6    LD HL, $C606
+  4B51: 21 06 C6    LD HL, $C606	; player_x
   4B54: 01 08 00    LD BC, $0008
   4B57: CD CE 0C    CALL $0CCE
   4B5A: CD 6F 68    CALL $686F
-  4B5D: 21 06 C6    LD HL, $C606
+  4B5D: 21 06 C6    LD HL, $C606	; player_x
   4B60: 01 F8 FF    LD BC, $FFF8
   4B63: CD CE 0C    CALL $0CCE
   4B66: FA 38 CB    LD A, ($CB38)
@@ -1419,11 +1419,11 @@ loc_4B2D:
   4B72: C2 BD 4B    JP NZ, $4BBD
   4B75: C9          RET
 loc_4B76:
-  4B76: 21 06 C6    LD HL, $C606
+  4B76: 21 06 C6    LD HL, $C606	; player_x
   4B79: 01 EC FF    LD BC, $FFEC
   4B7C: CD CE 0C    CALL $0CCE
   4B7F: CD 78 68    CALL $6878
-  4B82: 21 06 C6    LD HL, $C606
+  4B82: 21 06 C6    LD HL, $C606	; player_x
   4B85: 01 14 00    LD BC, $0014
   4B88: CD CE 0C    CALL $0CCE
   4B8B: FA 38 CB    LD A, ($CB38)
@@ -1432,11 +1432,11 @@ loc_4B76:
   4B92: FA 3A CB    LD A, ($CB3A)
   4B95: E6 01       AND $01	; SB
   4B97: 20 24       JR NZ, $4BBD	; JR NZ +36
-  4B99: 21 06 C6    LD HL, $C606
+  4B99: 21 06 C6    LD HL, $C606	; player_x
   4B9C: 01 F8 FF    LD BC, $FFF8
   4B9F: CD CE 0C    CALL $0CCE
   4BA2: CD 78 68    CALL $6878
-  4BA5: 21 06 C6    LD HL, $C606
+  4BA5: 21 06 C6    LD HL, $C606	; player_x
   4BA8: 01 08 00    LD BC, $0008
   4BAB: CD CE 0C    CALL $0CCE
   4BAE: FA 38 CB    LD A, ($CB38)
@@ -1471,11 +1471,11 @@ loc_4BD6:
   4BE6: FA 89 CB    LD A, ($CB89)
   4BE9: B7          OR A
   4BEA: 20 76       JR NZ, $4C62	; JR NZ +118
-  4BEC: 21 08 C6    LD HL, $C608
+  4BEC: 21 08 C6    LD HL, $C608	; player_y
   4BEF: 01 08 00    LD BC, $0008
   4BF2: CD CE 0C    CALL $0CCE
   4BF5: CD F9 14    CALL $14F9
-  4BF8: 21 08 C6    LD HL, $C608
+  4BF8: 21 08 C6    LD HL, $C608	; player_y
   4BFB: 01 F8 FF    LD BC, $FFF8
   4BFE: CD CE 0C    CALL $0CCE
   4C01: FA 30 CB    LD A, ($CB30)
@@ -1484,11 +1484,11 @@ loc_4BD6:
   4C08: B0          OR B
   4C09: E6 01       AND $01	; SB
   4C0B: 20 55       JR NZ, $4C62	; JR NZ +85
-  4C0D: 21 08 C6    LD HL, $C608
+  4C0D: 21 08 C6    LD HL, $C608	; player_y
   4C10: 01 10 00    LD BC, $0010
   4C13: CD CE 0C    CALL $0CCE
   4C16: CD F9 14    CALL $14F9
-  4C19: 21 08 C6    LD HL, $C608
+  4C19: 21 08 C6    LD HL, $C608	; player_y
   4C1C: 01 F0 FF    LD BC, $FFF0
   4C1F: CD CE 0C    CALL $0CCE
   4C22: FA 30 CB    LD A, ($CB30)
@@ -1497,11 +1497,11 @@ loc_4BD6:
   4C29: B0          OR B
   4C2A: E6 01       AND $01	; SB
   4C2C: 20 34       JR NZ, $4C62	; JR NZ +52
-  4C2E: 21 08 C6    LD HL, $C608
+  4C2E: 21 08 C6    LD HL, $C608	; player_y
   4C31: 01 18 00    LD BC, $0018
   4C34: CD CE 0C    CALL $0CCE
   4C37: CD F9 14    CALL $14F9
-  4C3A: 21 08 C6    LD HL, $C608
+  4C3A: 21 08 C6    LD HL, $C608	; player_y
   4C3D: 01 E8 FF    LD BC, $FFE8
   4C40: CD CE 0C    CALL $0CCE
   4C43: FA 30 CB    LD A, ($CB30)
@@ -1528,11 +1528,11 @@ loc_4C62:
   4C72: FA 89 CB    LD A, ($CB89)
   4C75: B7          OR A
   4C76: C0          RET NZ
-  4C77: 21 08 C6    LD HL, $C608
+  4C77: 21 08 C6    LD HL, $C608	; player_y
   4C7A: 01 F8 FF    LD BC, $FFF8
   4C7D: CD CE 0C    CALL $0CCE
   4C80: CD 02 15    CALL $1502
-  4C83: 21 08 C6    LD HL, $C608
+  4C83: 21 08 C6    LD HL, $C608	; player_y
   4C86: 01 08 00    LD BC, $0008
   4C89: CD CE 0C    CALL $0CCE
   4C8C: FA 30 CB    LD A, ($CB30)
@@ -1541,11 +1541,11 @@ loc_4C62:
   4C93: B0          OR B
   4C94: E6 01       AND $01	; SB
   4C96: C0          RET NZ
-  4C97: 21 08 C6    LD HL, $C608
+  4C97: 21 08 C6    LD HL, $C608	; player_y
   4C9A: 01 F0 FF    LD BC, $FFF0
   4C9D: CD CE 0C    CALL $0CCE
   4CA0: CD 02 15    CALL $1502
-  4CA3: 21 08 C6    LD HL, $C608
+  4CA3: 21 08 C6    LD HL, $C608	; player_y
   4CA6: 01 10 00    LD BC, $0010
   4CA9: CD CE 0C    CALL $0CCE
   4CAC: FA 30 CB    LD A, ($CB30)
@@ -1554,11 +1554,11 @@ loc_4C62:
   4CB3: B0          OR B
   4CB4: E6 01       AND $01	; SB
   4CB6: C0          RET NZ
-  4CB7: 21 08 C6    LD HL, $C608
+  4CB7: 21 08 C6    LD HL, $C608	; player_y
   4CBA: 01 E8 FF    LD BC, $FFE8
   4CBD: CD CE 0C    CALL $0CCE
   4CC0: CD 02 15    CALL $1502
-  4CC3: 21 08 C6    LD HL, $C608
+  4CC3: 21 08 C6    LD HL, $C608	; player_y
   4CC6: 01 18 00    LD BC, $0018
   4CC9: CD CE 0C    CALL $0CCE
   4CCC: FA 30 CB    LD A, ($CB30)
@@ -1585,11 +1585,11 @@ loc_4CE9:
   4CF9: FA 89 CB    LD A, ($CB89)
   4CFC: B7          OR A
   4CFD: 20 73       JR NZ, $4D72	; JR NZ +115
-  4CFF: 21 06 C6    LD HL, $C606
+  4CFF: 21 06 C6    LD HL, $C606	; player_x
   4D02: 01 08 00    LD BC, $0008
   4D05: CD CE 0C    CALL $0CCE
   4D08: CD 14 15    CALL $1514
-  4D0B: 21 06 C6    LD HL, $C606
+  4D0B: 21 06 C6    LD HL, $C606	; player_x
   4D0E: 01 F8 FF    LD BC, $FFF8
   4D11: CD CE 0C    CALL $0CCE
   4D14: FA 30 CB    LD A, ($CB30)
@@ -1598,11 +1598,11 @@ loc_4CE9:
   4D1B: B0          OR B
   4D1C: E6 01       AND $01	; SB
   4D1E: 20 52       JR NZ, $4D72	; JR NZ +82
-  4D20: 21 06 C6    LD HL, $C606
+  4D20: 21 06 C6    LD HL, $C606	; player_x
   4D23: 01 10 00    LD BC, $0010
   4D26: CD CE 0C    CALL $0CCE
   4D29: CD 14 15    CALL $1514
-  4D2C: 21 06 C6    LD HL, $C606
+  4D2C: 21 06 C6    LD HL, $C606	; player_x
   4D2F: 01 F0 FF    LD BC, $FFF0
   4D32: CD CE 0C    CALL $0CCE
   4D35: FA 30 CB    LD A, ($CB30)
@@ -1611,11 +1611,11 @@ loc_4CE9:
   4D3C: B0          OR B
   4D3D: E6 01       AND $01	; SB
   4D3F: 20 31       JR NZ, $4D72	; JR NZ +49
-  4D41: 21 06 C6    LD HL, $C606
+  4D41: 21 06 C6    LD HL, $C606	; player_x
   4D44: 01 18 00    LD BC, $0018
   4D47: CD CE 0C    CALL $0CCE
   4D4A: CD 14 15    CALL $1514
-  4D4D: 21 06 C6    LD HL, $C606
+  4D4D: 21 06 C6    LD HL, $C606	; player_x
   4D50: 01 E8 FF    LD BC, $FFE8
   4D53: CD CE 0C    CALL $0CCE
   4D56: FA 30 CB    LD A, ($CB30)
@@ -1641,11 +1641,11 @@ loc_4D72:
   4D82: FA 89 CB    LD A, ($CB89)
   4D85: B7          OR A
   4D86: C0          RET NZ
-  4D87: 21 06 C6    LD HL, $C606
+  4D87: 21 06 C6    LD HL, $C606	; player_x
   4D8A: 01 F8 FF    LD BC, $FFF8
   4D8D: CD CE 0C    CALL $0CCE
   4D90: CD 0B 15    CALL $150B
-  4D93: 21 06 C6    LD HL, $C606
+  4D93: 21 06 C6    LD HL, $C606	; player_x
   4D96: 01 08 00    LD BC, $0008
   4D99: CD CE 0C    CALL $0CCE
   4D9C: FA 30 CB    LD A, ($CB30)
@@ -1654,11 +1654,11 @@ loc_4D72:
   4DA3: B0          OR B
   4DA4: E6 01       AND $01	; SB
   4DA6: C0          RET NZ
-  4DA7: 21 06 C6    LD HL, $C606
+  4DA7: 21 06 C6    LD HL, $C606	; player_x
   4DAA: 01 F0 FF    LD BC, $FFF0
   4DAD: CD CE 0C    CALL $0CCE
   4DB0: CD 0B 15    CALL $150B
-  4DB3: 21 06 C6    LD HL, $C606
+  4DB3: 21 06 C6    LD HL, $C606	; player_x
   4DB6: 01 10 00    LD BC, $0010
   4DB9: CD CE 0C    CALL $0CCE
   4DBC: FA 30 CB    LD A, ($CB30)
@@ -1667,11 +1667,11 @@ loc_4D72:
   4DC3: B0          OR B
   4DC4: E6 01       AND $01	; SB
   4DC6: C0          RET NZ
-  4DC7: 21 06 C6    LD HL, $C606
+  4DC7: 21 06 C6    LD HL, $C606	; player_x
   4DCA: 01 E8 FF    LD BC, $FFE8
   4DCD: CD CE 0C    CALL $0CCE
   4DD0: CD 0B 15    CALL $150B
-  4DD3: 21 06 C6    LD HL, $C606
+  4DD3: 21 06 C6    LD HL, $C606	; player_x
   4DD6: 01 18 00    LD BC, $0018
   4DD9: CD CE 0C    CALL $0CCE
   4DDC: FA 30 CB    LD A, ($CB30)
@@ -1697,11 +1697,11 @@ loc_4DF7:
   4E07: FA 89 CB    LD A, ($CB89)
   4E0A: B7          OR A
   4E0B: 20 73       JR NZ, $4E80	; JR NZ +115
-  4E0D: 21 06 C6    LD HL, $C606
+  4E0D: 21 06 C6    LD HL, $C606	; player_x
   4E10: 01 F8 FF    LD BC, $FFF8
   4E13: CD CE 0C    CALL $0CCE
   4E16: CD 0B 15    CALL $150B
-  4E19: 21 06 C6    LD HL, $C606
+  4E19: 21 06 C6    LD HL, $C606	; player_x
   4E1C: 01 08 00    LD BC, $0008
   4E1F: CD CE 0C    CALL $0CCE
   4E22: FA 30 CB    LD A, ($CB30)
@@ -1710,11 +1710,11 @@ loc_4DF7:
   4E29: B0          OR B
   4E2A: E6 01       AND $01	; SB
   4E2C: 20 52       JR NZ, $4E80	; JR NZ +82
-  4E2E: 21 06 C6    LD HL, $C606
+  4E2E: 21 06 C6    LD HL, $C606	; player_x
   4E31: 01 F0 FF    LD BC, $FFF0
   4E34: CD CE 0C    CALL $0CCE
   4E37: CD 0B 15    CALL $150B
-  4E3A: 21 06 C6    LD HL, $C606
+  4E3A: 21 06 C6    LD HL, $C606	; player_x
   4E3D: 01 10 00    LD BC, $0010
   4E40: CD CE 0C    CALL $0CCE
   4E43: FA 30 CB    LD A, ($CB30)
@@ -1723,11 +1723,11 @@ loc_4DF7:
   4E4A: B0          OR B
   4E4B: E6 01       AND $01	; SB
   4E4D: 20 31       JR NZ, $4E80	; JR NZ +49
-  4E4F: 21 06 C6    LD HL, $C606
+  4E4F: 21 06 C6    LD HL, $C606	; player_x
   4E52: 01 E8 FF    LD BC, $FFE8
   4E55: CD CE 0C    CALL $0CCE
   4E58: CD 0B 15    CALL $150B
-  4E5B: 21 06 C6    LD HL, $C606
+  4E5B: 21 06 C6    LD HL, $C606	; player_x
   4E5E: 01 18 00    LD BC, $0018
   4E61: CD CE 0C    CALL $0CCE
   4E64: FA 30 CB    LD A, ($CB30)
@@ -1753,11 +1753,11 @@ loc_4E80:
   4E90: FA 89 CB    LD A, ($CB89)
   4E93: B7          OR A
   4E94: C0          RET NZ
-  4E95: 21 06 C6    LD HL, $C606
+  4E95: 21 06 C6    LD HL, $C606	; player_x
   4E98: 01 08 00    LD BC, $0008
   4E9B: CD CE 0C    CALL $0CCE
   4E9E: CD 14 15    CALL $1514
-  4EA1: 21 06 C6    LD HL, $C606
+  4EA1: 21 06 C6    LD HL, $C606	; player_x
   4EA4: 01 F8 FF    LD BC, $FFF8
   4EA7: CD CE 0C    CALL $0CCE
   4EAA: FA 30 CB    LD A, ($CB30)
@@ -1766,11 +1766,11 @@ loc_4E80:
   4EB1: B0          OR B
   4EB2: E6 01       AND $01	; SB
   4EB4: C0          RET NZ
-  4EB5: 21 06 C6    LD HL, $C606
+  4EB5: 21 06 C6    LD HL, $C606	; player_x
   4EB8: 01 10 00    LD BC, $0010
   4EBB: CD CE 0C    CALL $0CCE
   4EBE: CD 14 15    CALL $1514
-  4EC1: 21 06 C6    LD HL, $C606
+  4EC1: 21 06 C6    LD HL, $C606	; player_x
   4EC4: 01 F0 FF    LD BC, $FFF0
   4EC7: CD CE 0C    CALL $0CCE
   4ECA: FA 30 CB    LD A, ($CB30)
@@ -1779,11 +1779,11 @@ loc_4E80:
   4ED1: B0          OR B
   4ED2: E6 01       AND $01	; SB
   4ED4: C0          RET NZ
-  4ED5: 21 06 C6    LD HL, $C606
+  4ED5: 21 06 C6    LD HL, $C606	; player_x
   4ED8: 01 18 00    LD BC, $0018
   4EDB: CD CE 0C    CALL $0CCE
   4EDE: CD 14 15    CALL $1514
-  4EE1: 21 06 C6    LD HL, $C606
+  4EE1: 21 06 C6    LD HL, $C606	; player_x
   4EE4: 01 E8 FF    LD BC, $FFE8
   4EE7: CD CE 0C    CALL $0CCE
   4EEA: FA 30 CB    LD A, ($CB30)
@@ -1843,11 +1843,11 @@ loc_4F51:
   4F64: CA 8E 50    JP Z, $508E
   4F67: C9          RET
 loc_4F68:
-  4F68: 21 06 C6    LD HL, $C606
+  4F68: 21 06 C6    LD HL, $C606	; player_x
   4F6B: 01 F8 FF    LD BC, $FFF8
   4F6E: CD CE 0C    CALL $0CCE
   4F71: CD 0B 15    CALL $150B
-  4F74: 21 06 C6    LD HL, $C606
+  4F74: 21 06 C6    LD HL, $C606	; player_x
   4F77: 01 08 00    LD BC, $0008
   4F7A: CD CE 0C    CALL $0CCE
   4F7D: FA 30 CB    LD A, ($CB30)
@@ -1856,11 +1856,11 @@ loc_4F68:
   4F84: B0          OR B
   4F85: E6 01       AND $01	; SB
   4F87: C0          RET NZ
-  4F88: 21 06 C6    LD HL, $C606
+  4F88: 21 06 C6    LD HL, $C606	; player_x
   4F8B: 01 F2 FF    LD BC, $FFF2
   4F8E: CD CE 0C    CALL $0CCE
   4F91: CD 0B 15    CALL $150B
-  4F94: 21 06 C6    LD HL, $C606
+  4F94: 21 06 C6    LD HL, $C606	; player_x
   4F97: 01 0E 00    LD BC, $000E
   4F9A: CD CE 0C    CALL $0CCE
   4F9D: FA 30 CB    LD A, ($CB30)
@@ -1907,11 +1907,11 @@ loc_4FF6:
   4FFC: CD 3D 16    CALL $163D
   4FFF: C9          RET
 loc_5000:
-  5000: 21 06 C6    LD HL, $C606
+  5000: 21 06 C6    LD HL, $C606	; player_x
   5003: 01 08 00    LD BC, $0008
   5006: CD CE 0C    CALL $0CCE
   5009: CD 14 15    CALL $1514
-  500C: 21 06 C6    LD HL, $C606
+  500C: 21 06 C6    LD HL, $C606	; player_x
   500F: 01 F8 FF    LD BC, $FFF8
   5012: CD CE 0C    CALL $0CCE
   5015: FA 30 CB    LD A, ($CB30)
@@ -1920,11 +1920,11 @@ loc_5000:
   501C: B0          OR B
   501D: E6 01       AND $01	; SB
   501F: C0          RET NZ
-  5020: 21 06 C6    LD HL, $C606
+  5020: 21 06 C6    LD HL, $C606	; player_x
   5023: 01 0E 00    LD BC, $000E
   5026: CD CE 0C    CALL $0CCE
   5029: CD 14 15    CALL $1514
-  502C: 21 06 C6    LD HL, $C606
+  502C: 21 06 C6    LD HL, $C606	; player_x
   502F: 01 F2 FF    LD BC, $FFF2
   5032: CD CE 0C    CALL $0CCE
   5035: FA 30 CB    LD A, ($CB30)
@@ -1965,11 +1965,11 @@ loc_5000:
   508A: CD 3D 16    CALL $163D
   508D: C9          RET
 loc_508E:
-  508E: 21 08 C6    LD HL, $C608
+  508E: 21 08 C6    LD HL, $C608	; player_y
   5091: 01 F8 FF    LD BC, $FFF8
   5094: CD CE 0C    CALL $0CCE
   5097: CD 02 15    CALL $1502
-  509A: 21 08 C6    LD HL, $C608
+  509A: 21 08 C6    LD HL, $C608	; player_y
   509D: 01 08 00    LD BC, $0008
   50A0: CD CE 0C    CALL $0CCE
   50A3: FA 30 CB    LD A, ($CB30)
@@ -1984,11 +1984,11 @@ loc_508E:
   50B5: B0          OR B
   50B6: E6 02       AND $02	; SC
   50B8: C0          RET NZ
-  50B9: 21 08 C6    LD HL, $C608
+  50B9: 21 08 C6    LD HL, $C608	; player_y
   50BC: 01 F2 FF    LD BC, $FFF2
   50BF: CD CE 0C    CALL $0CCE
   50C2: CD 02 15    CALL $1502
-  50C5: 21 08 C6    LD HL, $C608
+  50C5: 21 08 C6    LD HL, $C608	; player_y
   50C8: 01 0E 00    LD BC, $000E
   50CB: CD CE 0C    CALL $0CCE
   50CE: FA 30 CB    LD A, ($CB30)
@@ -2003,11 +2003,11 @@ loc_508E:
   50E0: B0          OR B
   50E1: E6 02       AND $02	; SC
   50E3: C0          RET NZ
-  50E4: 21 08 C6    LD HL, $C608
+  50E4: 21 08 C6    LD HL, $C608	; player_y
   50E7: 01 E8 FF    LD BC, $FFE8
   50EA: CD CE 0C    CALL $0CCE
   50ED: CD 02 15    CALL $1502
-  50F0: 21 08 C6    LD HL, $C608
+  50F0: 21 08 C6    LD HL, $C608	; player_y
   50F3: 01 18 00    LD BC, $0018
   50F6: CD CE 0C    CALL $0CCE
   50F9: FA 30 CB    LD A, ($CB30)
@@ -2054,11 +2054,11 @@ loc_508E:
   5159: CD 3D 16    CALL $163D
   515C: C9          RET
 loc_515D:
-  515D: 21 08 C6    LD HL, $C608
+  515D: 21 08 C6    LD HL, $C608	; player_y
   5160: 01 04 00    LD BC, $0004	; DIV
   5163: CD CE 0C    CALL $0CCE
   5166: CD F9 14    CALL $14F9
-  5169: 21 08 C6    LD HL, $C608
+  5169: 21 08 C6    LD HL, $C608	; player_y
   516C: 01 FC FF    LD BC, $FFFC
   516F: CD CE 0C    CALL $0CCE
   5172: FA 30 CB    LD A, ($CB30)
@@ -2075,11 +2075,11 @@ loc_515D:
   5189: 20 01       JR NZ, $518C	; JR NZ +1
   518B: C9          RET
 loc_518C:
-  518C: 21 08 C6    LD HL, $C608
+  518C: 21 08 C6    LD HL, $C608	; player_y
   518F: 01 08 00    LD BC, $0008
   5192: CD CE 0C    CALL $0CCE
   5195: CD F9 14    CALL $14F9
-  5198: 21 08 C6    LD HL, $C608
+  5198: 21 08 C6    LD HL, $C608	; player_y
   519B: 01 F8 FF    LD BC, $FFF8
   519E: CD CE 0C    CALL $0CCE
   51A1: FA 30 CB    LD A, ($CB30)
@@ -2096,11 +2096,11 @@ loc_518C:
   51B8: 20 01       JR NZ, $51BB	; JR NZ +1
   51BA: C9          RET
 loc_51BB:
-  51BB: 21 08 C6    LD HL, $C608
+  51BB: 21 08 C6    LD HL, $C608	; player_y
   51BE: 01 0E 00    LD BC, $000E
   51C1: CD CE 0C    CALL $0CCE
   51C4: CD F9 14    CALL $14F9
-  51C7: 21 08 C6    LD HL, $C608
+  51C7: 21 08 C6    LD HL, $C608	; player_y
   51CA: 01 F2 FF    LD BC, $FFF2
   51CD: CD CE 0C    CALL $0CCE
   51D0: FA 30 CB    LD A, ($CB30)
@@ -2176,7 +2176,7 @@ loc_5251:
   5270: C2 51 4F    JP NZ, $4F51
 loc_5273:
   5273: FA FB B8    LD A, ($B8FB)
-  5276: 21 F8 B8    LD HL, $B8F8
+  5276: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   5279: 85          ADD A, L
   527A: 6F          LD L, A
   527B: 3E 00       LD A, $00	; P1
@@ -3316,21 +3316,21 @@ loc_5A88:
   5AAC: E1          POP HL
   5AAD: C9          RET
 loc_5AAE:
-  5AAE: 21 06 C6    LD HL, $C606
+  5AAE: 21 06 C6    LD HL, $C606	; player_x
   5AB1: 01 0A 00    LD BC, $000A
   5AB4: CD CE 0C    CALL $0CCE
   5AB7: CD 81 68    CALL $6881
-  5ABA: 21 06 C6    LD HL, $C606
+  5ABA: 21 06 C6    LD HL, $C606	; player_x
   5ABD: 01 F6 FF    LD BC, $FFF6
   5AC0: CD CE 0C    CALL $0CCE
   5AC3: 1A          LD A, (DE)
   5AC4: FE 0E       CP $0E
   5AC6: 28 1D       JR Z, $5AE5	; JR Z +29
-  5AC8: 21 06 C6    LD HL, $C606
+  5AC8: 21 06 C6    LD HL, $C606	; player_x
   5ACB: 01 F6 FF    LD BC, $FFF6
   5ACE: CD CE 0C    CALL $0CCE
   5AD1: CD 81 68    CALL $6881
-  5AD4: 21 06 C6    LD HL, $C606
+  5AD4: 21 06 C6    LD HL, $C606	; player_x
   5AD7: 01 0A 00    LD BC, $000A
   5ADA: CD CE 0C    CALL $0CCE
   5ADD: 1A          LD A, (DE)
@@ -3755,7 +3755,7 @@ loc_5E0B:
   5E21: CD FF 1C    CALL $1CFF
   5E24: C9          RET
 loc_5E25:
-  5E25: 21 F8 B8    LD HL, $B8F8
+  5E25: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   5E28: FA FB B8    LD A, ($B8FB)
   5E2B: 85          ADD A, L
   5E2C: 6F          LD L, A
@@ -3901,7 +3901,7 @@ loc_5F48:
   5F51: C9          RET
 loc_5F52:
   5F52: 78          LD A, B
-  5F53: FE A6       CP $A6
+  5F53: FE A6       CP $A6	; mul_scratch_a6
   5F55: D8          RET C
   5F56: 3E 06       LD A, $06	; TMA
   5F58: EA 45 CB    LD ($CB45), A
@@ -4241,7 +4241,7 @@ loc_61BF:
   61C6: EA 12 C9    LD ($C912), A
   61C9: 3E 5A       LD A, $5A
   61CB: CD D1 16    CALL $16D1
-  61CE: 21 F8 B8    LD HL, $B8F8
+  61CE: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   61D1: FA FB B8    LD A, ($B8FB)
   61D4: 85          ADD A, L
   61D5: 6F          LD L, A
@@ -4318,7 +4318,7 @@ loc_6253:
   625A: CD CE 25    CALL $25CE
   625D: 3E 5A       LD A, $5A
   625F: EA 12 C9    LD ($C912), A
-  6262: 21 F8 B8    LD HL, $B8F8
+  6262: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   6265: FA FB B8    LD A, ($B8FB)
   6268: 85          ADD A, L
   6269: 6F          LD L, A
@@ -4862,7 +4862,7 @@ loc_664B:
   6659: EA 09 C6    LD ($C609), A
   665C: C9          RET
 loc_665D:
-  665D: 21 0B C6    LD HL, $C60B
+  665D: 21 0B C6    LD HL, $C60B	; player_scr_y
   6660: 34          INC (HL)
   6661: 18 E8       JR $664B	; JR -24
 ; data $6663-$6663 (1 bytes)
@@ -4914,7 +4914,7 @@ loc_66A7:
   66B5: EA 09 C6    LD ($C609), A
   66B8: C9          RET
 loc_66B9:
-  66B9: 21 0B C6    LD HL, $C60B
+  66B9: 21 0B C6    LD HL, $C60B	; player_scr_y
   66BC: 35          DEC (HL)
   66BD: 18 E8       JR $66A7	; JR -24
 ; data $66BF-$66BF (1 bytes)
@@ -4977,7 +4977,7 @@ loc_6719:
   6727: EA 07 C6    LD ($C607), A
   672A: C9          RET
 loc_672B:
-  672B: 21 0A C6    LD HL, $C60A
+  672B: 21 0A C6    LD HL, $C60A	; player_scr_x
   672E: 35          DEC (HL)
   672F: 18 E8       JR $6719	; JR -24
 ; data $6731-$6731 (1 bytes)
@@ -5047,7 +5047,7 @@ loc_6798:
   67A6: EA 07 C6    LD ($C607), A
   67A9: C9          RET
 loc_67AA:
-  67AA: 21 0A C6    LD HL, $C60A
+  67AA: 21 0A C6    LD HL, $C60A	; player_scr_x
   67AD: 34          INC (HL)
   67AE: 18 E8       JR $6798	; JR -24
 ; data $67B0-$67B0 (1 bytes)
@@ -5421,7 +5421,7 @@ loc_6A38:
   6A54: C8          RET Z
   6A55: FE 8E       CP $8E
   6A57: C8          RET Z
-  6A58: FE 99       CP $99	; hram_99
+  6A58: FE 99       CP $99	; oam_write_index
   6A5A: 38 05       JR C, $6A61	; JR C +5
   6A5C: FE A1       CP $A1
   6A5E: 30 01       JR NC, $6A61	; JR NC +1
@@ -5476,7 +5476,7 @@ loc_6ABF:
   6ABF: F0 9C       LDH A, ($9C)
   6AC1: E6 01       AND $01	; SB
   6AC3: 28 0B       JR Z, $6AD0	; JR Z +11
-  6AC5: 3E 99       LD A, $99	; hram_99
+  6AC5: 3E 99       LD A, $99	; oam_write_index
   6AC7: CD 1D 15    CALL $151D
   6ACA: 3E 9F       LD A, $9F
   6ACC: EA 7C CB    LD ($CB7C), A
@@ -5491,7 +5491,7 @@ loc_6ADB:
   6ADB: F0 9C       LDH A, ($9C)
   6ADD: E6 01       AND $01	; SB
   6ADF: 28 0B       JR Z, $6AEC	; JR Z +11
-  6AE1: 3E 9B       LD A, $9B
+  6AE1: 3E 9B       LD A, $9B	; oam_attr_flags
   6AE3: CD 1D 15    CALL $151D
   6AE6: 3E 3E       LD A, $3E
   6AE8: EA 7C CB    LD ($CB7C), A
@@ -5604,7 +5604,7 @@ loc_6BAB:
   6BBB: 3E 00       LD A, $00	; P1
   6BBD: 8C          ADC A, H
   6BBE: 67          LD H, A
-  6BBF: 11 00 C6    LD DE, $C600
+  6BBF: 11 00 C6    LD DE, $C600	; object_pool
   6BC2: 06 10       LD B, $10
   6BC4: CD F8 22    CALL $22F8
   6BC7: AF          XOR A

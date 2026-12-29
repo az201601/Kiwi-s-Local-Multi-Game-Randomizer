@@ -253,7 +253,7 @@ loc_41CF:
   41D6: 8C          ADC A, H
   41D7: 67          LD H, A
   41D8: 46          LD B, (HL)
-  41D9: 21 F8 B8    LD HL, $B8F8
+  41D9: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   41DC: FA FB B8    LD A, ($B8FB)
   41DF: FE 02       CP $02	; SC
   41E1: 28 62       JR Z, $4245	; JR Z +98
@@ -651,7 +651,7 @@ loc_44F8:
   44FF: FE 02       CP $02	; SC
   4501: 28 25       JR Z, $4528	; JR Z +37
   4503: 21 3A 45    LD HL, $453A
-  4506: 11 00 C6    LD DE, $C600
+  4506: 11 00 C6    LD DE, $C600	; object_pool
   4509: 06 20       LD B, $20
   450B: CD F8 22    CALL $22F8
   450E: 3E 24       LD A, $24
@@ -661,7 +661,7 @@ loc_44F8:
   4515: C9          RET
 loc_4516:
   4516: 21 5A 45    LD HL, $455A
-  4519: 11 00 C6    LD DE, $C600
+  4519: 11 00 C6    LD DE, $C600	; object_pool
   451C: 06 20       LD B, $20
   451E: CD F8 22    CALL $22F8
   4521: AF          XOR A
@@ -671,7 +671,7 @@ loc_4516:
   4527: C9          RET
 loc_4528:
   4528: 21 7A 45    LD HL, $457A
-  452B: 11 00 C6    LD DE, $C600
+  452B: 11 00 C6    LD DE, $C600	; object_pool
   452E: 06 20       LD B, $20
   4530: CD F8 22    CALL $22F8
   4533: AF          XOR A

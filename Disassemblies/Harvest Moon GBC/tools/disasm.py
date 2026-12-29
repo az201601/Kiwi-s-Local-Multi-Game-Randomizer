@@ -553,10 +553,14 @@ HRAM_NAMES: dict[int, str] = {
     0x0095: "hram_95",
     0x0096: "hram_96",
     0x0097: "hram_97",
-    0x0099: "hram_99",
+    0x0099: "oam_write_index",
     0x009A: "hram_9a",
+    0x009B: "oam_attr_flags",
     0x00A4: "far_bank",
     0x00A5: "far_bank_save",
+    0x00A6: "mul_scratch_a6",
+    0x00A7: "mul_scratch_a7",
+    0x00A8: "mul_scratch_a8",
     0x00F0: "hram_f0",
     0x00F1: "hram_f1",
     0x00F2: "hram_f2",
@@ -583,6 +587,15 @@ SRAM_NAMES: dict[int, str] = {
     0xB919: "day_data_19",
     0xB91A: "day_data_1a",
     0xBA40: "ba40_flag",
+    0xBA41: "ba41_flag",
+    0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
+    0xB8F9: "cycle_tbl_1",
+    0xB8FA: "cycle_tbl_2",
+    0xB8FB: "cycle_idx",
+    0xB949: "b949_rec0",       # records at stride $16: $B949/$B95F/$B975/$B98B
+    0xB95F: "b949_rec1",
+    0xB975: "b949_rec2",
+    0xB98B: "b949_rec3",
     0xBA4F: "season_data_4f",
     0xBA50: "season_data_50",
     0xBA51: "season_data_51",
@@ -593,6 +606,7 @@ SRAM_NAMES: dict[int, str] = {
 
 # Game-specific WRAM ($C000-$DFFF) names observed in bank 0.
 RAM_NAMES: dict[int, str] = {
+    0xC000: "shadow_oam",      # 40 sprites x 4 bytes, DMA'd each VBlank
     0xC0A0: "wram_c0a0",
     0xC0A2: "wram_c0a2",
     0xC0A6: "boot_done",
@@ -602,6 +616,16 @@ RAM_NAMES: dict[int, str] = {
     0xC0BA: "tick",
     0xC0BB: "boot_flag",
     0xC0BC: "boot_arg",
+    0xC606: "player_x",        # 16-bit: $C606/$C607
+    0xC607: "player_x_hi",
+    0xC608: "player_y",        # 16-bit: $C608/$C609
+    0xC609: "player_y_hi",
+    0xC60A: "player_scr_x",
+    0xC60B: "player_scr_y",
+    0xC60D: "player_facing",
+    0xC600: "object_pool",     # 24 records x 32 bytes
+    0xCB59: "obj_field_0e",
+    0xCB4B: "obj_field_10",
     0xC500: "tile_stream_buf",
     0xCB4C: "cb4c",
     0xCB52: "cb52",
@@ -711,6 +735,12 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x33C4: "frame_input_tick",    # countdown $CD26; latch joypad into $CD24
     0x36F4: "scene_state_step",     # tentative: runs state from banked table $3421
     0x3CF8: "dialog_frame_update",  # tentative: $CB52/$CB56/$CB57 dialog state
+    0x0C46: "mul_step_8x16",
+    0x0C98: "mul_16x16",
+    0x0CBB: "add_16_hl",
+    0x0CCE: "add_bc_hl16",          # 16-bit add used to move player position
+    0x0CD5: "rtc_reset",            # clears MBC3 RTC registers ($08-$0C)
+    0x323D: "clear_shadow_oam",     # fills $C000-$C09F with 0
 }
 
 
@@ -720,8 +750,8 @@ BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
 
 # Symbols for non-zero banks (mode-dispatch handlers etc.)
 BANK_SYMBOLS: dict[int, dict[int, str]] = {
-    1: {0x41E2: "mode01_handler"},
-    2: {0x52A0: "mode02_handler"},
+    1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
+    2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud"},
     3: {0x4128: "mode03_handler"},
     4: {0x4121: "mode04_handler"},
     5: {0x40C8: "mode05_handler"},

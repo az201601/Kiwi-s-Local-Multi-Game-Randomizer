@@ -263,7 +263,7 @@ loc_41DF:
   41E6: 8C          ADC A, H
   41E7: 67          LD H, A
   41E8: 46          LD B, (HL)
-  41E9: 21 F8 B8    LD HL, $B8F8
+  41E9: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   41EC: FA FB B8    LD A, ($B8FB)
   41EF: FE 02       CP $02	; SC
   41F1: 28 62       JR Z, $4255	; JR Z +98
@@ -667,7 +667,7 @@ loc_4514:
   451B: FE 02       CP $02	; SC
   451D: 28 25       JR Z, $4544	; JR Z +37
   451F: 21 56 45    LD HL, $4556
-  4522: 11 00 C6    LD DE, $C600
+  4522: 11 00 C6    LD DE, $C600	; object_pool
   4525: 06 20       LD B, $20
   4527: CD F8 22    CALL $22F8
   452A: 3E 24       LD A, $24
@@ -677,7 +677,7 @@ loc_4514:
   4531: C9          RET
 loc_4532:
   4532: 21 76 45    LD HL, $4576
-  4535: 11 00 C6    LD DE, $C600
+  4535: 11 00 C6    LD DE, $C600	; object_pool
   4538: 06 20       LD B, $20
   453A: CD F8 22    CALL $22F8
   453D: AF          XOR A
@@ -687,7 +687,7 @@ loc_4532:
   4543: C9          RET
 loc_4544:
   4544: 21 96 45    LD HL, $4596
-  4547: 11 00 C6    LD DE, $C600
+  4547: 11 00 C6    LD DE, $C600	; object_pool
   454A: 06 20       LD B, $20
   454C: CD F8 22    CALL $22F8
   454F: AF          XOR A
@@ -2415,9 +2415,9 @@ loc_67CC:
   67D3: EA 31 C8    LD ($C831), A
   67D6: FE 5B       CP $5B
   67D8: 28 09       JR Z, $67E3	; JR Z +9
-  67DA: FE 99       CP $99	; hram_99
+  67DA: FE 99       CP $99	; oam_write_index
   67DC: 38 10       JR C, $67EE	; JR C +16
-  67DE: FE 99       CP $99	; hram_99
+  67DE: FE 99       CP $99	; oam_write_index
   67E0: 28 14       JR Z, $67F6	; JR Z +20
   67E2: C9          RET
 loc_67E3:

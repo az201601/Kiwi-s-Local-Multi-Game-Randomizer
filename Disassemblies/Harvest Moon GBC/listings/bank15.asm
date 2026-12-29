@@ -577,7 +577,7 @@
 
   638D: E5          PUSH HL
   638E: F5          PUSH AF
-  638F: 2E 99       LD L, $99	; hram_99
+  638F: 2E 99       LD L, $99	; oam_write_index
   6391: 26 6D       LD H, $6D
   6393: 3E 20       LD A, $20
   6395: CD 7F 21    CALL $217F
@@ -639,7 +639,7 @@
   6429: EA 0C B9    LD ($B90C), A
   642C: CD EF 6A    CALL $6AEF
   642F: CD 34 6C    CALL $6C34
-  6432: 3E A8       LD A, $A8
+  6432: 3E A8       LD A, $A8	; mul_scratch_a8
   6434: EA 5C CB    LD ($CB5C), A
   6437: 3E D9       LD A, $D9
   6439: EA 5D CB    LD ($CB5D), A
@@ -1531,7 +1531,7 @@ loc_6AEF:
   6AF0: E0 93       LDH ($93), A
   6AF2: E0 91       LDH ($91), A
   6AF4: 21 D4 6B    LD HL, $6BD4
-  6AF7: 11 00 C6    LD DE, $C600
+  6AF7: 11 00 C6    LD DE, $C600	; object_pool
   6AFA: 06 10       LD B, $10
   6AFC: CD F8 22    CALL $22F8
   6AFF: 3E 00       LD A, $00	; P1
@@ -1701,7 +1701,7 @@ loc_6C34:
   6CFE: CD 7F 21    CALL $217F
   6D01: 3E 10       LD A, $10
   6D03: EA 5C CB    LD ($CB5C), A
-  6D06: 3E A8       LD A, $A8
+  6D06: 3E A8       LD A, $A8	; mul_scratch_a8
   6D08: EA 5D CB    LD ($CB5D), A
   6D0B: EA 5E CB    LD ($CB5E), A
   6D0E: 3E 1D       LD A, $1D
@@ -1878,7 +1878,7 @@ loc_6E3B:
   6E3C: E0 93       LDH ($93), A
   6E3E: E0 91       LDH ($91), A
   6E40: 21 5F 6E    LD HL, $6E5F
-  6E43: 11 00 C6    LD DE, $C600
+  6E43: 11 00 C6    LD DE, $C600	; object_pool
   6E46: 06 10       LD B, $10
   6E48: CD F8 22    CALL $22F8
   6E4B: 3E 00       LD A, $00	; P1

@@ -153,7 +153,7 @@ loc_412C:
   4131: CA CE 41    JP Z, $41CE
   4134: 3C          INC A
   4135: EA 11 C6    LD ($C611), A
-  4138: 21 0A C6    LD HL, $C60A
+  4138: 21 0A C6    LD HL, $C60A	; player_scr_x
   413B: 01 FF FF    LD BC, $FFFF
   413E: CD CE 0C    CALL $0CCE
   4141: C9          RET
@@ -163,7 +163,7 @@ loc_4142:
   4147: CA E7 41    JP Z, $41E7
   414A: 3C          INC A
   414B: EA 11 C6    LD ($C611), A
-  414E: 21 0A C6    LD HL, $C60A
+  414E: 21 0A C6    LD HL, $C60A	; player_scr_x
   4151: 01 FF FF    LD BC, $FFFF
   4154: CD CE 0C    CALL $0CCE
   4157: FA 0D C9    LD A, ($C90D)
@@ -178,7 +178,7 @@ loc_4161:
   4166: CA F6 41    JP Z, $41F6
   4169: 3C          INC A
   416A: EA 11 C6    LD ($C611), A
-  416D: 21 0A C6    LD HL, $C60A
+  416D: 21 0A C6    LD HL, $C60A	; player_scr_x
   4170: 01 FF FF    LD BC, $FFFF
   4173: CD CE 0C    CALL $0CCE
   4176: C9          RET
@@ -195,7 +195,7 @@ loc_4184:
   4189: CA 1E 42    JP Z, $421E
   418C: 3C          INC A
   418D: EA 11 C6    LD ($C611), A
-  4190: 21 0B C6    LD HL, $C60B
+  4190: 21 0B C6    LD HL, $C60B	; player_scr_y
   4193: 01 01 00    LD BC, $0001	; SB
   4196: CD CE 0C    CALL $0CCE
   4199: C9          RET
@@ -302,7 +302,7 @@ loc_4259:
   4267: C9          RET
 loc_4268:
   4268: 21 7B 42    LD HL, $427B
-  426B: 11 00 C6    LD DE, $C600
+  426B: 11 00 C6    LD DE, $C600	; object_pool
   426E: 06 10       LD B, $10
   4270: CD F8 22    CALL $22F8
   4273: AF          XOR A
@@ -317,7 +317,7 @@ loc_428B:
   428E: 0E 27       LD C, $27
   4290: 11 00 98    LD DE, $9800
   4293: CD A0 31    CALL $31A0
-  4296: 3E A8       LD A, $A8
+  4296: 3E A8       LD A, $A8	; mul_scratch_a8
   4298: EA 5C CB    LD ($CB5C), A
   429B: 3E D9       LD A, $D9
   429D: EA 5D CB    LD ($CB5D), A
@@ -354,7 +354,7 @@ loc_42E1:
   42E4: 0E 27       LD C, $27
   42E6: 11 00 98    LD DE, $9800
   42E9: CD A0 31    CALL $31A0
-  42EC: 3E A8       LD A, $A8
+  42EC: 3E A8       LD A, $A8	; mul_scratch_a8
   42EE: EA 5C CB    LD ($CB5C), A
   42F1: 3E D9       LD A, $D9
   42F3: EA 5D CB    LD ($CB5D), A

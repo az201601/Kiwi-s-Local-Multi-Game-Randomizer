@@ -305,7 +305,7 @@ loc_4237:
   4298: DB $0F, $0C, $34, $38, $0F, $0C, $34, $39, $0F, $0C, $34, $3A, $0F, $0C, $34, $3B ; ..48..49..4:..4;
   42A8: DB $0F, $0C, $34, $3C, $0F, $0C, $34, $3D, $0F, $0C, $35, $34, $0F, $0C, $35, $35 ; ..4<..4=..54..55
 
-loc_42B8:
+draw_date_hud:
   42B8: D5          PUSH DE
   42B9: FA 84 B8    LD A, ($B884)
   42BC: 0E 1E       LD C, $1E
@@ -1154,7 +1154,7 @@ loc_48E0:
   48E0: 7C          LD A, H
   48E1: FE A9       CP $A9
   48E3: 30 09       JR NC, $48EE	; JR NC +9
-  48E5: FE A8       CP $A8
+  48E5: FE A8       CP $A8	; mul_scratch_a8
   48E7: 38 08       JR C, $48F1	; JR C +8
   48E9: 7D          LD A, L
   48EA: FE C1       CP $C1
@@ -2500,7 +2500,7 @@ loc_5211:
   524A: 0E 4F       LD C, $4F
   524C: 3E 01       LD A, $01	; SB
   524E: E2          LD (C), A
-  524F: 16 99       LD D, $99	; hram_99
+  524F: 16 99       LD D, $99	; oam_write_index
   5251: FA 04 B9    LD A, ($B904)
   5254: FE 00       CP $00	; P1
   5256: 28 0C       JR Z, $5264	; JR Z +12
@@ -2672,7 +2672,7 @@ loc_5398:
   53B2: 78          LD A, B
   53B3: 4F          LD C, A
   53B4: 06 FF       LD B, $FF	; IE
-  53B6: 21 06 C6    LD HL, $C606
+  53B6: 21 06 C6    LD HL, $C606	; player_x
   53B9: CD CE 0C    CALL $0CCE
   53BC: C9          RET
 loc_53BD:
@@ -2684,10 +2684,10 @@ loc_53BD:
   53CA: FA 0B C6    LD A, ($C60B)
   53CD: C6 F3       ADD A, $F3	; hram_f3
   53CF: EA 0B C6    LD ($C60B), A
-  53D2: 21 06 C6    LD HL, $C606
+  53D2: 21 06 C6    LD HL, $C606	; player_x
   53D5: 01 FF FF    LD BC, $FFFF
   53D8: CD CE 0C    CALL $0CCE
-  53DB: 21 08 C6    LD HL, $C608
+  53DB: 21 08 C6    LD HL, $C608	; player_y
   53DE: 01 F3 FF    LD BC, $FFF3
   53E1: CD CE 0C    CALL $0CCE
   53E4: C9          RET
@@ -2711,7 +2711,7 @@ loc_53E5:
   53FF: 78          LD A, B
   5400: 4F          LD C, A
   5401: 06 FF       LD B, $FF	; IE
-  5403: 21 06 C6    LD HL, $C606
+  5403: 21 06 C6    LD HL, $C606	; player_x
   5406: CD CE 0C    CALL $0CCE
   5409: C9          RET
 loc_540A:
@@ -3131,11 +3131,11 @@ loc_5750:
   5754: 21 91 FF    LD HL, $FF91
   5757: 34          INC (HL)
 loc_5758:
-  5758: 21 08 C6    LD HL, $C608
+  5758: 21 08 C6    LD HL, $C608	; player_y
   575B: 34          INC (HL)
   575C: C9          RET
 loc_575D:
-  575D: 21 0B C6    LD HL, $C60B
+  575D: 21 0B C6    LD HL, $C60B	; player_scr_y
   5760: 34          INC (HL)
   5761: 18 F5       JR $5758	; JR -11
 ; data $5763-$5763 (1 bytes)
@@ -3180,11 +3180,11 @@ loc_57A4:
   57A8: 21 91 FF    LD HL, $FF91
   57AB: 35          DEC (HL)
 loc_57AC:
-  57AC: 21 08 C6    LD HL, $C608
+  57AC: 21 08 C6    LD HL, $C608	; player_y
   57AF: 35          DEC (HL)
   57B0: C9          RET
 loc_57B1:
-  57B1: 21 0B C6    LD HL, $C60B
+  57B1: 21 0B C6    LD HL, $C60B	; player_scr_y
   57B4: 35          DEC (HL)
   57B5: 18 F5       JR $57AC	; JR -11
 ; data $57B7-$57B7 (1 bytes)
@@ -3216,25 +3216,25 @@ loc_57E2:
   57E6: 21 93 FF    LD HL, $FF93
   57E9: 35          DEC (HL)
 loc_57EA:
-  57EA: 21 06 C6    LD HL, $C606
+  57EA: 21 06 C6    LD HL, $C606	; player_x
   57ED: 35          DEC (HL)
   57EE: C9          RET
 loc_57EF:
-  57EF: 21 0A C6    LD HL, $C60A
+  57EF: 21 0A C6    LD HL, $C60A	; player_scr_x
   57F2: 35          DEC (HL)
   57F3: 18 F5       JR $57EA	; JR -11
 ; data $57F5-$57F5 (1 bytes)
   57F5: DB $C9                                             ; .
 
 loc_57F6:
-  57F6: 21 06 C6    LD HL, $C606
+  57F6: 21 06 C6    LD HL, $C606	; player_x
   57F9: 35          DEC (HL)
-  57FA: 21 0A C6    LD HL, $C60A
+  57FA: 21 0A C6    LD HL, $C60A	; player_scr_x
   57FD: 35          DEC (HL)
   57FE: C9          RET
 loc_57FF:
   57FF: FA 06 C6    LD A, ($C606)
-  5802: FE 99       CP $99	; hram_99
+  5802: FE 99       CP $99	; oam_write_index
   5804: 30 17       JR NC, $581D	; JR NC +23
   5806: FA 07 C6    LD A, ($C607)
   5809: FE 00       CP $00	; P1
@@ -3246,11 +3246,11 @@ loc_5814:
   5814: 21 93 FF    LD HL, $FF93
   5817: 35          DEC (HL)
 loc_5818:
-  5818: 21 06 C6    LD HL, $C606
+  5818: 21 06 C6    LD HL, $C606	; player_x
   581B: 35          DEC (HL)
   581C: C9          RET
 loc_581D:
-  581D: 21 0A C6    LD HL, $C60A
+  581D: 21 0A C6    LD HL, $C60A	; player_scr_x
   5820: 35          DEC (HL)
   5821: 18 F5       JR $5818	; JR -11
 ; data $5823-$5823 (1 bytes)
@@ -3278,20 +3278,20 @@ loc_5824:
   584B: 21 93 FF    LD HL, $FF93
   584E: 34          INC (HL)
 loc_584F:
-  584F: 21 06 C6    LD HL, $C606
+  584F: 21 06 C6    LD HL, $C606	; player_x
   5852: 34          INC (HL)
   5853: C9          RET
 loc_5854:
-  5854: 21 0A C6    LD HL, $C60A
+  5854: 21 0A C6    LD HL, $C60A	; player_scr_x
   5857: 34          INC (HL)
   5858: 18 F5       JR $584F	; JR -11
 ; data $585A-$585A (1 bytes)
   585A: DB $C9                                             ; .
 
 loc_585B:
-  585B: 21 06 C6    LD HL, $C606
+  585B: 21 06 C6    LD HL, $C606	; player_x
   585E: 34          INC (HL)
-  585F: 21 0A C6    LD HL, $C60A
+  585F: 21 0A C6    LD HL, $C60A	; player_scr_x
   5862: 34          INC (HL)
   5863: C9          RET
 loc_5864:
@@ -3304,11 +3304,11 @@ loc_5864:
   5872: 21 93 FF    LD HL, $FF93
   5875: 34          INC (HL)
 loc_5876:
-  5876: 21 06 C6    LD HL, $C606
+  5876: 21 06 C6    LD HL, $C606	; player_x
   5879: 34          INC (HL)
   587A: C9          RET
 loc_587B:
-  587B: 21 0A C6    LD HL, $C60A
+  587B: 21 0A C6    LD HL, $C60A	; player_scr_x
   587E: 34          INC (HL)
   587F: 18 F5       JR $5876	; JR -11
 ; data $5881-$5881 (1 bytes)
@@ -3433,7 +3433,7 @@ loc_5913:
   595F: CA 08 5A    JP Z, $5A08
   5962: FE 0C       CP $0C
   5964: CA 1D 5A    JP Z, $5A1D
-  5967: FE 99       CP $99	; hram_99
+  5967: FE 99       CP $99	; oam_write_index
   5969: CA 2D 5A    JP Z, $5A2D
   596C: C9          RET
 ; --- code island (reached via indirect/function-pointer call) ---
@@ -4181,7 +4181,7 @@ loc_60AB:
   60C7: FE 04       CP $04	; DIV
   60C9: 28 6B       JR Z, $6136	; JR Z +107
   60CB: 21 11 63    LD HL, $6311
-  60CE: 11 00 C6    LD DE, $C600
+  60CE: 11 00 C6    LD DE, $C600	; object_pool
   60D1: 06 10       LD B, $10
   60D3: CD F8 22    CALL $22F8
   60D6: AF          XOR A
@@ -4198,7 +4198,7 @@ loc_60E8:
   60EB: FE FF       CP $FF	; IE
   60ED: 28 31       JR Z, $6120	; JR Z +49
   60EF: 21 01 63    LD HL, $6301
-  60F2: 11 00 C6    LD DE, $C600
+  60F2: 11 00 C6    LD DE, $C600	; object_pool
   60F5: 06 10       LD B, $10
   60F7: CD F8 22    CALL $22F8
   60FA: AF          XOR A
@@ -4220,7 +4220,7 @@ loc_60E8:
   611F: C9          RET
 loc_6120:
   6120: 21 01 63    LD HL, $6301
-  6123: 11 00 C6    LD DE, $C600
+  6123: 11 00 C6    LD DE, $C600	; object_pool
   6126: 06 10       LD B, $10
   6128: CD F8 22    CALL $22F8
   612B: AF          XOR A
@@ -4231,7 +4231,7 @@ loc_6120:
   6135: C9          RET
 loc_6136:
   6136: 21 31 63    LD HL, $6331
-  6139: 11 00 C6    LD DE, $C600
+  6139: 11 00 C6    LD DE, $C600	; object_pool
   613C: 06 10       LD B, $10
   613E: CD F8 22    CALL $22F8
   6141: 3E 11       LD A, $11
@@ -4252,7 +4252,7 @@ loc_6158:
   615D: C9          RET
 loc_615E:
   615E: 21 F1 62    LD HL, $62F1
-  6161: 11 00 C6    LD DE, $C600
+  6161: 11 00 C6    LD DE, $C600	; object_pool
   6164: 06 10       LD B, $10
   6166: CD F8 22    CALL $22F8
   6169: 3E 00       LD A, $00	; P1
@@ -4273,7 +4273,7 @@ loc_6177:
   6186: FE 04       CP $04	; DIV
   6188: 28 6B       JR Z, $61F5	; JR Z +107
   618A: 21 B1 63    LD HL, $63B1
-  618D: 11 00 C6    LD DE, $C600
+  618D: 11 00 C6    LD DE, $C600	; object_pool
   6190: 06 10       LD B, $10
   6192: CD F8 22    CALL $22F8
   6195: 3E 11       LD A, $11
@@ -4290,7 +4290,7 @@ loc_61A7:
   61AA: FE FF       CP $FF	; IE
   61AC: 28 31       JR Z, $61DF	; JR Z +49
   61AE: 21 A1 63    LD HL, $63A1
-  61B1: 11 00 C6    LD DE, $C600
+  61B1: 11 00 C6    LD DE, $C600	; object_pool
   61B4: 06 10       LD B, $10
   61B6: CD F8 22    CALL $22F8
   61B9: AF          XOR A
@@ -4312,7 +4312,7 @@ loc_61A7:
   61DE: C9          RET
 loc_61DF:
   61DF: 21 A1 63    LD HL, $63A1
-  61E2: 11 00 C6    LD DE, $C600
+  61E2: 11 00 C6    LD DE, $C600	; object_pool
   61E5: 06 10       LD B, $10
   61E7: CD F8 22    CALL $22F8
   61EA: AF          XOR A
@@ -4323,7 +4323,7 @@ loc_61DF:
   61F4: C9          RET
 loc_61F5:
   61F5: 21 D1 63    LD HL, $63D1
-  61F8: 11 00 C6    LD DE, $C600
+  61F8: 11 00 C6    LD DE, $C600	; object_pool
   61FB: 06 10       LD B, $10
   61FD: CD F8 22    CALL $22F8
   6200: AF          XOR A
@@ -4343,7 +4343,7 @@ loc_6214:
   6219: C9          RET
 loc_621A:
   621A: 21 91 63    LD HL, $6391
-  621D: 11 00 C6    LD DE, $C600
+  621D: 11 00 C6    LD DE, $C600	; object_pool
   6220: 06 10       LD B, $10
   6222: CD F8 22    CALL $22F8
   6225: 3E 00       LD A, $00	; P1
@@ -4364,7 +4364,7 @@ loc_6233:
   6242: FE 04       CP $04	; DIV
   6244: 28 70       JR Z, $62B6	; JR Z +112
   6246: 21 61 63    LD HL, $6361
-  6249: 11 00 C6    LD DE, $C600
+  6249: 11 00 C6    LD DE, $C600	; object_pool
   624C: 06 10       LD B, $10
   624E: CD F8 22    CALL $22F8
   6251: 3E 11       LD A, $11
@@ -4381,7 +4381,7 @@ loc_6264:
   6267: FE FF       CP $FF	; IE
   6269: 28 33       JR Z, $629E	; JR Z +51
   626B: 21 51 63    LD HL, $6351
-  626E: 11 00 C6    LD DE, $C600
+  626E: 11 00 C6    LD DE, $C600	; object_pool
   6271: 06 10       LD B, $10
   6273: CD F8 22    CALL $22F8
   6276: AF          XOR A
@@ -4404,7 +4404,7 @@ loc_6264:
   629D: C9          RET
 loc_629E:
   629E: 21 51 63    LD HL, $6351
-  62A1: 11 00 C6    LD DE, $C600
+  62A1: 11 00 C6    LD DE, $C600	; object_pool
   62A4: 06 10       LD B, $10
   62A6: CD F8 22    CALL $22F8
   62A9: AF          XOR A
@@ -4416,7 +4416,7 @@ loc_629E:
   62B5: C9          RET
 loc_62B6:
   62B6: 21 81 63    LD HL, $6381
-  62B9: 11 00 C6    LD DE, $C600
+  62B9: 11 00 C6    LD DE, $C600	; object_pool
   62BC: 06 10       LD B, $10
   62BE: CD F8 22    CALL $22F8
   62C1: AF          XOR A
@@ -4435,7 +4435,7 @@ loc_62D2:
   62D7: C9          RET
 loc_62D8:
   62D8: 21 41 63    LD HL, $6341
-  62DB: 11 00 C6    LD DE, $C600
+  62DB: 11 00 C6    LD DE, $C600	; object_pool
   62DE: 06 10       LD B, $10
   62E0: CD F8 22    CALL $22F8
   62E3: 3E 00       LD A, $00	; P1
@@ -4523,7 +4523,7 @@ loc_6492:
   64B6: 47          LD B, A
   64B7: C6 0C       ADD A, $0C
   64B9: CD 2A 15    CALL $152A
-  64BC: 3E 99       LD A, $99	; hram_99
+  64BC: 3E 99       LD A, $99	; oam_write_index
   64BE: EA D8 D8    LD ($D8D8), A
   64C1: EA B6 D8    LD ($D8B6), A
   64C4: 3E 03       LD A, $03
@@ -4539,7 +4539,7 @@ loc_64CD:
   64DB: 47          LD B, A
   64DC: C6 0C       ADD A, $0C
   64DE: CD 2A 15    CALL $152A
-  64E1: 3E 99       LD A, $99	; hram_99
+  64E1: 3E 99       LD A, $99	; oam_write_index
   64E3: EA D8 D8    LD ($D8D8), A
   64E6: EA B6 D8    LD ($D8B6), A
   64E9: 3E 03       LD A, $03
@@ -4555,7 +4555,7 @@ loc_64F2:
   6500: 47          LD B, A
   6501: C6 0C       ADD A, $0C
   6503: CD 2A 15    CALL $152A
-  6506: 3E 99       LD A, $99	; hram_99
+  6506: 3E 99       LD A, $99	; oam_write_index
   6508: EA D6 D8    LD ($D8D6), A
   650B: EA B4 D8    LD ($D8B4), A
   650E: 3E 03       LD A, $03
@@ -4793,7 +4793,7 @@ loc_66CB:
   66D4: 3C          INC A
   66D5: 3C          INC A
   66D6: E0 93       LDH ($93), A
-  66D8: 21 06 C6    LD HL, $C606
+  66D8: 21 06 C6    LD HL, $C606	; player_x
   66DB: 01 02 00    LD BC, $0002	; SC
   66DE: CD CE 0C    CALL $0CCE
   66E1: FA 0A C6    LD A, ($C60A)
@@ -4822,7 +4822,7 @@ loc_670A:
   6713: 3D          DEC A
   6714: 3D          DEC A
   6715: EA 0A C6    LD ($C60A), A
-  6718: 21 06 C6    LD HL, $C606
+  6718: 21 06 C6    LD HL, $C606	; player_x
   671B: 01 FE FF    LD BC, $FFFE
   671E: CD CE 0C    CALL $0CCE
   6721: 21 A6 C7    LD HL, $C7A6
@@ -5404,7 +5404,7 @@ loc_6B82:
   6B9F: 28 0A       JR Z, $6BAB	; JR Z +10
   6BA1: 3C          INC A
   6BA2: 22          LD (HL+), A
-  6BA3: FE A6       CP $A6
+  6BA3: FE A6       CP $A6	; mul_scratch_a6
   6BA5: 38 04       JR C, $6BAB	; JR C +4
   6BA7: 7E          LD A, (HL)
   6BA8: F6 01       OR $01	; SB

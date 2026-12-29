@@ -200,7 +200,7 @@ loc_01B1:
   01CD: 21 00 80    LD HL, $8000
   01D0: 01 FF 1F    LD BC, $1FFF
   01D3: CD 82 22    CALL $2282
-  01D6: 21 00 C0    LD HL, $C000
+  01D6: 21 00 C0    LD HL, $C000	; shadow_oam
   01D9: 01 FF 1C    LD BC, $1CFF
   01DC: CD 82 22    CALL $2282
   01DF: CD 42 22    CALL $2242
@@ -408,7 +408,7 @@ loc_03DD:
   03E3: 06 90       LD B, $90
   03E5: CD 07 04    CALL $0407
   03E8: C9          RET
-  03E9: 06 A8       LD B, $A8
+  03E9: 06 A8       LD B, $A8	; mul_scratch_a8
   03EB: CD 07 04    CALL $0407
   03EE: C9          RET
 loc_03EF:
@@ -961,7 +961,7 @@ loc_0906:
   0906: F0 99       LDH A, ($99)
   0908: 4F          LD C, A
   0909: 06 00       LD B, $00	; P1
-  090B: 21 00 C0    LD HL, $C000
+  090B: 21 00 C0    LD HL, $C000	; shadow_oam
   090E: 09          ADD HL, BC
   090F: D6 A0       SUB $A0
   0911: D0          RET NC
@@ -1408,6 +1408,7 @@ rng_update_9c:
   0C26: DB $A6, $D5, $CF, $3C, $21, $AB, $33, $93, $7B, $03, $46, $B8, $34, $C4, $42, $B1 ; ...<!.3.{.F.4.B.
   0C36: DB $1C, $AE, $50, $F9, $AA, $6F, $3D, $D0, $69, $99, $BF, $D4, $7D, $DF, $95, $09 ; ..P..o=.i...}...
 
+mul_step_8x16:
   0C46: E0 A4       LDH ($A4), A
   0C48: AF          XOR A
   0C49: E0 A6       LDH ($A6), A
@@ -1473,6 +1474,7 @@ loc_0C72:
   0C95: 89          ADC A, C
   0C96: 4F          LD C, A
   0C97: C9          RET
+mul_16x16:
   0C98: E5          PUSH HL
   0C99: D5          PUSH DE
   0C9A: 7A          LD A, D
@@ -1497,6 +1499,7 @@ loc_0C72:
   0CB7: CE 00       ADC A, $00	; P1
   0CB9: 47          LD B, A
   0CBA: C9          RET
+add_16_hl:
   0CBB: 79          LD A, C
   0CBC: 86          ADD A, (HL)
   0CBD: 22          LD (HL+), A
@@ -1515,7 +1518,7 @@ loc_0CC9:
   0CCB: D8          RET C
   0CCC: 35          DEC (HL)
   0CCD: C9          RET
-loc_0CCE:
+add_bc_hl16:
   0CCE: 7E          LD A, (HL)
   0CCF: 81          ADD A, C
   0CD0: 22          LD (HL+), A
@@ -1523,6 +1526,7 @@ loc_0CCE:
   0CD2: 88          ADC A, B
   0CD3: 77          LD (HL), A
   0CD4: C9          RET
+rtc_reset:
   0CD5: 3E 0A       LD A, $0A
   0CD7: EA FF 1F    LD ($1FFF), A
   0CDA: 3E 01       LD A, $01	; SB
@@ -3120,7 +3124,7 @@ loc_16D1:
   1949: AF          XOR A
 loc_194A:
   194A: EA FB B8    LD ($B8FB), A
-  194D: 21 F8 B8    LD HL, $B8F8
+  194D: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   1950: 85          ADD A, L
   1951: 6F          LD L, A
   1952: 3E 00       LD A, $00	; P1
@@ -5075,13 +5079,13 @@ loc_28DE:
   28DE: E0 FA       LDH ($FA), A
   28E0: C3 7A 27    JP $277A
 loc_28E3:
-  28E3: FE A6       CP $A6
+  28E3: FE A6       CP $A6	; mul_scratch_a6
   28E5: 20 06       JR NZ, $28ED	; JR NZ +6
   28E7: 2A          LD A, (HL+)
   28E8: E0 24       LDH ($24), A
   28EA: C3 7A 27    JP $277A
 loc_28ED:
-  28ED: FE A7       CP $A7
+  28ED: FE A7       CP $A7	; mul_scratch_a7
   28EF: 20 06       JR NZ, $28F7	; JR NZ +6
   28F1: 7E          LD A, (HL)
   28F2: E0 ED       LDH ($ED), A
@@ -5557,7 +5561,7 @@ loc_2D60:
   2D64: 20 FA       JR NZ, $2D60	; JR NZ -6
   2D66: C9          RET
 update_object_pool:
-  2D67: 21 00 C6    LD HL, $C600
+  2D67: 21 00 C6    LD HL, $C600	; object_pool
   2D6A: 06 00       LD B, $00	; P1
 loc_2D6C:
   2D6C: 7E          LD A, (HL)
@@ -6253,9 +6257,10 @@ loc_3237:
   3238: F1          POP AF
   3239: EA 00 21    LD ($2100), A
   323C: C9          RET
+clear_shadow_oam:
   323D: 06 A0       LD B, $A0
   323F: 3E 00       LD A, $00	; P1
-  3241: 21 00 C0    LD HL, $C000
+  3241: 21 00 C0    LD HL, $C000	; shadow_oam
 loc_3244:
   3244: 22          LD (HL+), A
   3245: 05          DEC B
@@ -7581,7 +7586,7 @@ loc_3E1A:
   3E49: CD A9 0D    CALL $0DA9
   3E4C: 3E 9F       LD A, $9F
   3E4E: EA 72 9C    LD ($9C72), A
-  3E51: 21 F8 B8    LD HL, $B8F8
+  3E51: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   3E54: FA FB B8    LD A, ($B8FB)
   3E57: 85          ADD A, L
   3E58: 6F          LD L, A

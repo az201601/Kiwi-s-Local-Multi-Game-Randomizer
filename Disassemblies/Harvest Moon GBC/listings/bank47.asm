@@ -631,7 +631,7 @@
   641D: EA 0C B9    LD ($B90C), A
   6420: CD 99 6A    CALL $6A99
   6423: CD DE 6B    CALL $6BDE
-  6426: 3E A8       LD A, $A8
+  6426: 3E A8       LD A, $A8	; mul_scratch_a8
   6428: EA 5C CB    LD ($CB5C), A
   642B: 3E D9       LD A, $D9
   642D: EA 5D CB    LD ($CB5D), A
@@ -1505,7 +1505,7 @@ loc_6A99:
   6A9A: E0 93       LDH ($93), A
   6A9C: E0 91       LDH ($91), A
   6A9E: 21 7E 6B    LD HL, $6B7E
-  6AA1: 11 00 C6    LD DE, $C600
+  6AA1: 11 00 C6    LD DE, $C600	; object_pool
   6AA4: 06 10       LD B, $10
   6AA6: CD F8 22    CALL $22F8
   6AA9: 3E 00       LD A, $00	; P1
@@ -1667,7 +1667,7 @@ loc_6BDE:
   6C9B: CD 7F 21    CALL $217F
   6C9E: 3E 10       LD A, $10
   6CA0: EA 5C CB    LD ($CB5C), A
-  6CA3: 3E A8       LD A, $A8
+  6CA3: 3E A8       LD A, $A8	; mul_scratch_a8
   6CA5: EA 5D CB    LD ($CB5D), A
   6CA8: EA 5E CB    LD ($CB5E), A
   6CAB: 3E 1D       LD A, $1D
@@ -1844,7 +1844,7 @@ loc_6DD8:
   6DD9: E0 93       LDH ($93), A
   6DDB: E0 91       LDH ($91), A
   6DDD: 21 FC 6D    LD HL, $6DFC
-  6DE0: 11 00 C6    LD DE, $C600
+  6DE0: 11 00 C6    LD DE, $C600	; object_pool
   6DE3: 06 10       LD B, $10
   6DE5: CD F8 22    CALL $22F8
   6DE8: 3E 00       LD A, $00	; P1

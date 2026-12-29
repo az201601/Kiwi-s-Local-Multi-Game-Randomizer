@@ -55,7 +55,7 @@
   406C: EA 52 CB    LD ($CB52), A
   406F: 3E 01       LD A, $01	; SB
   4071: EA 56 CB    LD ($CB56), A
-  4074: 21 00 C0    LD HL, $C000
+  4074: 21 00 C0    LD HL, $C000	; shadow_oam
   4077: 01 A0 00    LD BC, $00A0
   407A: CD 82 22    CALL $2282
   407D: 3E 00       LD A, $00	; P1
@@ -538,7 +538,7 @@ loc_4106:
   43CA: 3E 01       LD A, $01	; SB
   43CC: EA 66 CD    LD ($CD66), A
 loc_43CF:
-  43CF: 21 00 C0    LD HL, $C000
+  43CF: 21 00 C0    LD HL, $C000	; shadow_oam
   43D2: 01 A0 00    LD BC, $00A0
   43D5: CD 82 22    CALL $2282
   43D8: 3E 00       LD A, $00	; P1
@@ -1059,7 +1059,7 @@ loc_4726:
   4789: EA 29 CD    LD ($CD29), A
   478C: 3E 1D       LD A, $1D
   478E: EA 4E CB    LD ($CB4E), A
-  4791: 21 00 C0    LD HL, $C000
+  4791: 21 00 C0    LD HL, $C000	; shadow_oam
   4794: 01 A0 00    LD BC, $00A0
   4797: CD 82 22    CALL $2282
   479A: 3E 04       LD A, $04	; DIV
@@ -2532,7 +2532,7 @@ loc_571C:
   572F: AF          XOR A
   5730: E0 91       LDH ($91), A
   5732: E0 93       LDH ($93), A
-  5734: 21 00 C0    LD HL, $C000
+  5734: 21 00 C0    LD HL, $C000	; shadow_oam
   5737: 01 A0 00    LD BC, $00A0
   573A: CD 82 22    CALL $2282
   573D: 3E 4D       LD A, $4D
@@ -3442,7 +3442,7 @@ loc_70BD:
   710F: 28 00       JR Z, $7111	; JR Z +0
 loc_7111:
   7111: 21 28 71    LD HL, $7128
-  7114: 11 00 C6    LD DE, $C600
+  7114: 11 00 C6    LD DE, $C600	; object_pool
   7117: 06 10       LD B, $10
   7119: CD F8 22    CALL $22F8
   711C: 21 38 71    LD HL, $7138
@@ -3785,7 +3785,7 @@ loc_73EC:
   73FE: 38 00       JR C, $7400	; JR C +0
 loc_7400:
   7400: 21 17 74    LD HL, $7417
-  7403: 11 00 C6    LD DE, $C600
+  7403: 11 00 C6    LD DE, $C600	; object_pool
   7406: 06 10       LD B, $10
   7408: CD F8 22    CALL $22F8
   740B: 21 27 74    LD HL, $7427

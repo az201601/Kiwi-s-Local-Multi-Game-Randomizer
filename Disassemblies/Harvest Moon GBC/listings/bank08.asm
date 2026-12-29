@@ -379,7 +379,7 @@ loc_429A:
 loc_42DB:
   42DB: 3E 01       LD A, $01	; SB
   42DD: EA 75 CB    LD ($CB75), A
-  42E0: 21 F8 B8    LD HL, $B8F8
+  42E0: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   42E3: FA FB B8    LD A, ($B8FB)
   42E6: 85          ADD A, L
   42E7: 6F          LD L, A
@@ -487,7 +487,7 @@ loc_4302:
   438C: C9          RET
   438D: 3E 01       LD A, $01	; SB
   438F: EA 75 CB    LD ($CB75), A
-  4392: 21 F8 B8    LD HL, $B8F8
+  4392: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   4395: FA FB B8    LD A, ($B8FB)
   4398: 85          ADD A, L
   4399: 6F          LD L, A
@@ -552,7 +552,7 @@ loc_4302:
   43EA: CD 6C 3F    CALL $3F6C
   43ED: CD 6E 45    CALL $456E
   43F0: C9          RET
-  43F1: 21 F8 B8    LD HL, $B8F8
+  43F1: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   43F4: FA FB B8    LD A, ($B8FB)
   43F7: 85          ADD A, L
   43F8: 6F          LD L, A
@@ -574,7 +574,7 @@ loc_4409:
   4414: FE 03       CP $03
   4416: 28 00       JR Z, $4418	; JR Z +0
 loc_4418:
-  4418: 21 F8 B8    LD HL, $B8F8
+  4418: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   441B: FA FB B8    LD A, ($B8FB)
   441E: 85          ADD A, L
   441F: 6F          LD L, A
@@ -620,7 +620,7 @@ loc_442C:
 loc_446E:
   446E: 3E 01       LD A, $01	; SB
   4470: EA 75 CB    LD ($CB75), A
-  4473: 21 F8 B8    LD HL, $B8F8
+  4473: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   4476: FA FB B8    LD A, ($B8FB)
   4479: 85          ADD A, L
   447A: 6F          LD L, A
@@ -774,7 +774,7 @@ loc_4563:
   456A: EA 80 CB    LD ($CB80), A
   456D: C9          RET
 loc_456E:
-  456E: 21 F8 B8    LD HL, $B8F8
+  456E: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   4571: FA FB B8    LD A, ($B8FB)
   4574: 85          ADD A, L
   4575: 6F          LD L, A
@@ -839,7 +839,7 @@ loc_45BB:
   45C1: CD 1A 3E    CALL $3E1A
   45C4: C9          RET
 ; --- code island (reached via indirect/function-pointer call) ---
-  45C5: 21 F8 B8    LD HL, $B8F8
+  45C5: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   45C8: FA FB B8    LD A, ($B8FB)
   45CB: 85          ADD A, L
   45CC: 6F          LD L, A
@@ -5731,7 +5731,7 @@ loc_6B94:
   6B99: C9          RET
 loc_6B9A:
   6B9A: CD 29 04    CALL $0429
-  6B9D: 3E 99       LD A, $99	; hram_99
+  6B9D: 3E 99       LD A, $99	; oam_write_index
   6B9F: EA 71 C7    LD ($C771), A
   6BA2: AF          XOR A
   6BA3: EA 70 C7    LD ($C770), A

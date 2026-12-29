@@ -73,7 +73,7 @@ loc_4066:
   4082: EA 2B CD    LD ($CD2B), A
   4085: 3E 1D       LD A, $1D
   4087: EA 4E CB    LD ($CB4E), A
-  408A: 21 00 C0    LD HL, $C000
+  408A: 21 00 C0    LD HL, $C000	; shadow_oam
   408D: 01 A0 00    LD BC, $00A0
   4090: CD 82 22    CALL $2282
   4093: 3E 54       LD A, $54
@@ -1198,7 +1198,7 @@ loc_5404:
   552B: EA 1C CB    LD ($CB1C), A
   552E: 3E 1D       LD A, $1D
   5530: EA 4E CB    LD ($CB4E), A
-  5533: 21 00 C0    LD HL, $C000
+  5533: 21 00 C0    LD HL, $C000	; shadow_oam
   5536: 01 A0 00    LD BC, $00A0
   5539: CD 82 22    CALL $2282
   553C: 3E 54       LD A, $54
@@ -1269,7 +1269,7 @@ loc_555E:
   55C2: AF          XOR A
   55C3: EA 6B CD    LD ($CD6B), A
   55C6: EA 5C CB    LD ($CB5C), A
-  55C9: 21 00 C0    LD HL, $C000
+  55C9: 21 00 C0    LD HL, $C000	; shadow_oam
   55CC: 01 A0 00    LD BC, $00A0
   55CF: CD 82 22    CALL $2282
   55D2: 3E 54       LD A, $54
@@ -1637,7 +1637,7 @@ loc_58D5:
   5907: 7D          LD A, L
   5908: 4F          LD C, A
   5909: 1E 00       LD E, $00	; P1
-  590B: 21 49 B9    LD HL, $B949
+  590B: 21 49 B9    LD HL, $B949	; b949_rec0
   590E: 79          LD A, C
   590F: 85          ADD A, L
   5910: 6F          LD L, A
@@ -2635,7 +2635,7 @@ loc_5E77:
   657A: 0E 25       LD C, $25
   657C: 11 00 98    LD DE, $9800
   657F: CD A0 31    CALL $31A0
-  6582: 21 49 B9    LD HL, $B949
+  6582: 21 49 B9    LD HL, $B949	; b949_rec0
   6585: 0E 16       LD C, $16
   6587: CD D6 65    CALL $65D6
   658A: 3E AF       LD A, $AF
