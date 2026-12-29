@@ -267,6 +267,9 @@ def trace(rom: Rom, bank: int, seeds: list[int], max_ins: int = 200000) -> Trace
             continue
 
         if mn in ("RET", "RETI"):
+            # conditional RET (RET NZ/Z/NC/C) falls through when not taken
+            if ops.startswith("NZ") or ops.startswith("Z") or ops.startswith("NC") or ops.startswith("C"):
+                queue.append(nxt)
             continue
 
         if mn in ("HALT", "STOP"):
@@ -550,10 +553,14 @@ HRAM_NAMES: dict[int, str] = {
     0x0095: "hram_95",
     0x0096: "hram_96",
     0x0097: "hram_97",
-    0x0099: "hram_99",
+    0x0099: "oam_write_index",
     0x009A: "hram_9a",
+    0x009B: "oam_attr_flags",
     0x00A4: "far_bank",
     0x00A5: "far_bank_save",
+    0x00A6: "mul_scratch_a6",
+    0x00A7: "mul_scratch_a7",
+    0x00A8: "mul_scratch_a8",
     0x00F0: "hram_f0",
     0x00F1: "hram_f1",
     0x00F2: "hram_f2",
@@ -562,8 +569,48 @@ HRAM_NAMES: dict[int, str] = {
     0x00F5: "hram_f5",
 }
 
+# Game-specific SRAM ($A000-$BFFF, cartridge RAM) names. The save image lives
+# roughly in $B880-$BA55; the time/calendar counters are at $B880-$B885.
+SRAM_NAMES: dict[int, str] = {
+    0xB880: "time_subtick",
+    0xB881: "time_tick2",
+    0xB882: "time_hour",
+    0xB883: "time_day",
+    0xB884: "time_season",
+    0xB885: "time_year",
+    0xB912: "season_data_12",
+    0xB913: "season_data_13",
+    0xB914: "day_data_14",
+    0xB915: "hour_data_15",
+    0xB917: "hour_data_17",
+    0xB918: "hour_data_18",
+    0xB919: "day_data_19",
+    0xB91A: "day_data_1a",
+    0xBA40: "ba40_flag",
+    0xBA41: "ba41_flag",
+    0xBA10: "ba10_worktime",   # 16-bit accumulated day-elapsed (bank2 init adds)
+    0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
+    0xB8F9: "cycle_tbl_1",
+    0xB8FA: "cycle_tbl_2",
+    0xB8FB: "cycle_idx",
+    0xB90C: "map_width",       # map geometry triplet: width tiles (see bank01 $5A83)
+    0xB90D: "map_off_hi",      # 16-bit offset used with map_width
+    0xB90E: "map_off_lo",
+    0xB949: "b949_rec0",       # records at stride $16: $B949/$B95F/$B975/$B98B
+    0xB95F: "b949_rec1",
+    0xB975: "b949_rec2",
+    0xB98B: "b949_rec3",
+    0xBA4F: "season_data_4f",
+    0xBA50: "season_data_50",
+    0xBA51: "season_data_51",
+    0xBA52: "season_data_52",
+    0xBA53: "day_data_53",
+    0xBA54: "day_data_54",
+}
+
 # Game-specific WRAM ($C000-$DFFF) names observed in bank 0.
 RAM_NAMES: dict[int, str] = {
+    0xC000: "shadow_oam",      # 40 sprites x 4 bytes, DMA'd each VBlank
     0xC0A0: "wram_c0a0",
     0xC0A2: "wram_c0a2",
     0xC0A6: "boot_done",
@@ -573,6 +620,16 @@ RAM_NAMES: dict[int, str] = {
     0xC0BA: "tick",
     0xC0BB: "boot_flag",
     0xC0BC: "boot_arg",
+    0xC606: "player_x",        # 16-bit: $C606/$C607
+    0xC607: "player_x_hi",
+    0xC608: "player_y",        # 16-bit: $C608/$C609
+    0xC609: "player_y_hi",
+    0xC60A: "player_scr_x",
+    0xC60B: "player_scr_y",
+    0xC60D: "player_facing",
+    0xC600: "object_pool",     # 24 records x 32 bytes
+    0xCB59: "obj_field_0e",
+    0xCB4B: "obj_field_10",
     0xC500: "tile_stream_buf",
     0xCB4C: "cb4c",
     0xCB52: "cb52",
@@ -595,6 +652,11 @@ RAM_NAMES: dict[int, str] = {
     0xCBF4: "cbf4",
     0xCBF5: "cbf5",
     0xCC1B: "cc1b",
+    0xCC16: "menu_state",
+    0xCC17: "menu_cursor",     # selection index (x8 into page table bank03 $4380)
+    0xCC18: "menu_field_18",
+    0xCC19: "menu_field_19",
+    0xCC1A: "menu_field_1a",
     0xDD00: "dd00",
     0xD397: "sound_mask",
     0xD3A0: "sound_key_lo",
@@ -607,8 +669,8 @@ RAM_NAMES: dict[int, str] = {
     0xDFF7: "boot_magic",
 }
 
-# Merge hardware + game HRAM/WRAM names for annotation.
-ALL_HW_NAMES = {**HW_NAMES, **HRAM_NAMES, **RAM_NAMES}
+# Merge hardware + game HRAM/WRAM/SRAM names for annotation.
+ALL_HW_NAMES = {**HW_NAMES, **HRAM_NAMES, **RAM_NAMES, **SRAM_NAMES}
 
 BANK0_SYMBOLS: dict[int, str] = {
     0x0000: "rst_00",       # RST $00 vector -> $2160 jump-table dispatcher
@@ -633,7 +695,7 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x217F: "far_call",         # bank-switch trampoline: A=bank, HL=addr
     0x2194: "far_call_jump",
     0x2195: "read_joypad",
-    0x2242: "sgb_write",
+    0x2242: "install_oam_dma_stub",  # copies 10-byte DMA routine ($2250) to HRAM $FF80
     0x225A: "wait_vbl",
     0x2273: "set_lcdc",
     0x2279: "set_ie",
@@ -655,11 +717,64 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x263A: "sound_update",
     0x25C5: "sound_far",
     0x25CE: "sound_load",
+    0x04C7: "vblank_handler",
+    0x055C: "vblank_exit",
+    0x0561: "vblank_counter_tick",
+    0x056C: "mode_dispatch",
+    0x0673: "time_tick",
+    0x070B: "set_hour_data",
+    0x07AB: "set_day_data",
+    0x08B7: "set_season_data",
+    0x09C9: "div_hl_a",
+    0x0A19: "mul_bc_a",
+    0x0A2D: "apply_scroll_window",
+    0x0A3E: "lookup_u16_table",
+    0x0A47: "lookup_u24_table",
+    0x0A55: "apply_palettes",
+    0x0A62: "copy_tilemap_rows",
+    0x0A69: "copy_tilemap_row",
+    0x0A78: "copy_map_stream",
+    0x0B0E: "rng_update_9c",
+    0x0D22: "load_save_header",
+    0x0D90: "save_slot_time_sram",  # $C902-$C905 -> SRAM $B886-$B889
+    0x20DE: "build_oam_sprite",     # HL=template, B/C=tile offsets -> shadow OAM
+    0x2D67: "update_object_pool",   # 24 objects x 32 bytes at $C600
+    0x2DA4: "object_type_dispatch", # RST08 per-type update via table $2DA7
+    0x2DF2: "update_object_attrs",
+    0x33C4: "frame_input_tick",    # countdown $CD26; latch joypad into $CD24
+    0x36F4: "scene_state_step",     # tentative: runs state from banked table $3421
+    0x3CF8: "dialog_frame_update",  # tentative: $CB52/$CB56/$CB57 dialog state
+    0x0C46: "mul_step_8x16",
+    0x0C98: "mul_16x16",
+    0x0CBB: "add_16_hl",
+    0x0CCE: "add_bc_hl16",          # 16-bit add used to move player position
+    0x0CD5: "rtc_reset",            # clears MBC3 RTC registers ($08-$0C)
+    0x323D: "clear_shadow_oam",     # fills $C000-$C09F with 0
 }
 
 
 BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
                0x0040, 0x0048, 0x0050, 0x0058, 0x0060, 0x0061, 0x0100, 0x0150]
+
+
+# Symbols for non-zero banks (mode-dispatch handlers etc.)
+BANK_SYMBOLS: dict[int, dict[int, str]] = {
+    1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
+    2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
+        0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
+        0x4464: "compute_day_elapsed"},
+    3: {0x4128: "mode03_handler"},
+    4: {0x4121: "mode04_handler"},
+    5: {0x40C8: "mode05_handler"},
+    6: {0x40B9: "mode06_handler", 0x40C5: "mode06_body"},
+    9: {0x40C6: "mode13_handler", 0x40D2: "mode13_body"},
+}
+
+
+def symbols_for(bank: int) -> dict[int, str]:
+    if bank == 0:
+        return BANK0_SYMBOLS
+    return BANK_SYMBOLS.get(bank, {})
 
 
 def render_bank(rom: Rom, bank: int, res: TraceResult, syms: dict[int, str],
@@ -696,7 +811,7 @@ def main():
         total = 0
         for bank in sorted(results):
             res = results[bank]
-            syms = BANK0_SYMBOLS if bank == 0 else {}
+            syms = symbols_for(bank)
             path = outdir / f"bank{bank:02d}.asm"
             render_bank(rom, bank, res, syms, str(path))
             total += len(res.code)
@@ -708,7 +823,7 @@ def main():
     lo, hi = rom.region_bounds(args.bank)
     seeds = BANK0_SEEDS if args.bank == 0 else [lo]
     res = trace(rom, args.bank, seeds)
-    syms = BANK0_SYMBOLS if args.bank == 0 else {}
+    syms = symbols_for(bank=args.bank)
     text = render_bank(rom, args.bank, res, syms, args.out)
     if args.out:
         print(f"wrote {args.out}: {len(res.code)} instructions, "

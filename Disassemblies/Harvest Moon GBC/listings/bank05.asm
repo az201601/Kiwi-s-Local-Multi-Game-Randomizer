@@ -88,6 +88,7 @@
   40C1: CD CE 0E    CALL $0ECE
   40C4: CD FD 3D    CALL $3DFD
   40C7: C9          RET
+mode05_handler:
   40C8: CD 90 0D    CALL $0D90
   40CB: AF          XOR A
   40CC: EA 5A CB    LD ($CB5A), A
@@ -102,7 +103,6 @@ loc_40E2:
   40E2: FA 4E CB    LD A, ($CB4E)
   40E5: B7          OR A
   40E6: C0          RET NZ
-; --- code island (reached via indirect/function-pointer call) ---
   40E7: FA 4F CB    LD A, ($CB4F)
   40EA: B7          OR A
   40EB: C0          RET NZ
@@ -120,11 +120,13 @@ loc_40E2:
   4104: 28 04       JR Z, $410A	; JR Z +4
   4106: CD B3 43    CALL $43B3
   4109: C9          RET
+loc_410A:
   410A: F0 8B       LDH A, ($8B)
   410C: E6 08       AND $08
   410E: 28 04       JR Z, $4114	; JR Z +4
   4110: CD 23 19    CALL $1923
   4113: C9          RET
+loc_4114:
   4114: F0 8A       LDH A, ($8A)
   4116: E6 80       AND $80
   4118: C2 8F 43    JP NZ, $438F
@@ -143,6 +145,7 @@ loc_40E2:
   4135: 3E 00       LD A, $00	; P1
   4137: CD 58 16    CALL $1658
   413A: C9          RET
+loc_413B:
   413B: F0 8B       LDH A, ($8B)
   413D: FE 01       CP $01	; SB
   413F: C0          RET NZ
@@ -188,6 +191,7 @@ loc_40E2:
   4182: 1A          LD A, (DE)
   4183: 13          INC DE
   4184: 47          LD B, A
+loc_4185:
   4185: F0 41       LDH A, ($41)
   4187: E6 02       AND $02	; SC
   4189: 20 FA       JR NZ, $4185	; JR NZ -6
@@ -204,6 +208,7 @@ loc_40E2:
   4196: 3E 00       LD A, $00	; P1
   4198: 88          ADC A, B
   4199: 47          LD B, A
+loc_419A:
   419A: F0 41       LDH A, ($41)
   419C: E6 02       AND $02	; SC
   419E: 20 FA       JR NZ, $419A	; JR NZ -6
@@ -250,6 +255,7 @@ loc_40E2:
   41D7: 3E 01       LD A, $01	; SB
   41D9: EA 07 B9    LD ($B907), A
   41DC: C3 7D 42    JP $427D
+loc_41DF:
   41DF: 21 20 1B    LD HL, $1B20
   41E2: 85          ADD A, L
   41E3: 6F          LD L, A
@@ -257,7 +263,7 @@ loc_40E2:
   41E6: 8C          ADC A, H
   41E7: 67          LD H, A
   41E8: 46          LD B, (HL)
-  41E9: 21 F8 B8    LD HL, $B8F8
+  41E9: 21 F8 B8    LD HL, $B8F8	; cycle_tbl_0
   41EC: FA FB B8    LD A, ($B8FB)
   41EF: FE 02       CP $02	; SC
   41F1: 28 62       JR Z, $4255	; JR Z +98
@@ -276,6 +282,7 @@ loc_40E2:
   420F: 3E 01       LD A, $01	; SB
   4211: EA FB B8    LD ($B8FB), A
   4214: 18 67       JR $427D	; JR +103
+loc_4216:
   4216: FA F8 B8    LD A, ($B8F8)
   4219: CD AF 42    CALL $42AF
   421C: 78          LD A, B
@@ -283,6 +290,7 @@ loc_40E2:
   4220: AF          XOR A
   4221: EA FB B8    LD ($B8FB), A
   4224: 18 57       JR $427D	; JR +87
+loc_4226:
   4226: FA F9 B8    LD A, ($B8F9)
   4229: FE FF       CP $FF	; IE
   422B: 28 17       JR Z, $4244	; JR Z +23
@@ -296,6 +304,7 @@ loc_40E2:
   423E: AF          XOR A
   423F: EA FB B8    LD ($B8FB), A
   4242: 18 39       JR $427D	; JR +57
+loc_4244:
   4244: FA F9 B8    LD A, ($B8F9)
   4247: CD AF 42    CALL $42AF
   424A: 78          LD A, B
@@ -303,6 +312,7 @@ loc_40E2:
   424E: 3E 01       LD A, $01	; SB
   4250: EA FB B8    LD ($B8FB), A
   4253: 18 28       JR $427D	; JR +40
+loc_4255:
   4255: FA F8 B8    LD A, ($B8F8)
   4258: FE FF       CP $FF	; IE
   425A: 20 10       JR NZ, $426C	; JR NZ +16
@@ -313,6 +323,7 @@ loc_40E2:
   4266: AF          XOR A
   4267: EA FB B8    LD ($B8FB), A
   426A: 18 11       JR $427D	; JR +17
+loc_426C:
   426C: FA F9 B8    LD A, ($B8F9)
   426F: CD AF 42    CALL $42AF
   4272: 78          LD A, B
@@ -320,6 +331,7 @@ loc_40E2:
   4276: 3E 01       LD A, $01	; SB
   4278: EA FB B8    LD ($B8FB), A
   427B: 18 00       JR $427D	; JR +0
+loc_427D:
   427D: AF          XOR A
   427E: EA 0E C9    LD ($C90E), A
   4281: EA 34 CB    LD ($CB34), A
@@ -340,22 +352,26 @@ loc_40E2:
   42A0: EA 12 C9    LD ($C912), A
   42A3: E1          POP HL
   42A4: C9          RET
+loc_42A5:
   42A5: 21 7D 52    LD HL, $527D
   42A8: 3E 01       LD A, $01	; SB
   42AA: CD 7F 21    CALL $217F
   42AD: E1          POP HL
   42AE: C9          RET
+loc_42AF:
   42AF: FE FF       CP $FF	; IE
   42B1: C8          RET Z
   42B2: C5          PUSH BC
   42B3: 4F          LD C, A
   42B4: 21 20 1B    LD HL, $1B20
   42B7: 06 00       LD B, $00	; P1
+loc_42B9:
   42B9: 2A          LD A, (HL+)
   42BA: B9          CP C
   42BB: 28 03       JR Z, $42C0	; JR Z +3
   42BD: 04          INC B
   42BE: 18 F9       JR $42B9	; JR -7
+loc_42C0:
   42C0: 78          LD A, B
   42C1: E0 A4       LDH ($A4), A
   42C3: C5          PUSH BC
@@ -392,6 +408,7 @@ loc_40E2:
   42ED: F0 A4       LDH A, ($A4)
   42EF: 47          LD B, A
   42F0: CD ED 47    CALL $47ED
+loc_42F3:
   42F3: F0 41       LDH A, ($41)
   42F5: E6 02       AND $02	; SC
   42F7: 20 FA       JR NZ, $42F3	; JR NZ -6
@@ -405,6 +422,7 @@ loc_40E2:
   4301: 5F          LD E, A
   4302: 01 1F 00    LD BC, $001F
   4305: 09          ADD HL, BC
+loc_4306:
   4306: F0 41       LDH A, ($41)
   4308: E6 02       AND $02	; SC
   430A: 20 FA       JR NZ, $4306	; JR NZ -6
@@ -447,9 +465,11 @@ loc_40E2:
   433A: 77          LD (HL), A
   433B: C1          POP BC
   433C: C9          RET
+loc_433D:
   433D: C1          POP BC
   433E: C1          POP BC
   433F: C9          RET
+loc_4340:
   4340: 3E 06       LD A, $06	; TMA
   4342: EA 50 CB    LD ($CB50), A
   4345: 3E 1D       LD A, $1D
@@ -463,7 +483,6 @@ loc_4355:
   4355: FA 4F CB    LD A, ($CB4F)
   4358: B7          OR A
   4359: C0          RET NZ
-; --- code island (reached via indirect/function-pointer call) ---
   435A: FA 11 C9    LD A, ($C911)
   435D: B7          OR A
   435E: C0          RET NZ
@@ -488,26 +507,32 @@ loc_4355:
   4389: 3E 01       LD A, $01	; SB
   438B: EA 0F C9    LD ($C90F), A
   438E: C9          RET
+loc_438F:
   438F: 3E 02       LD A, $02	; SC
   4391: 21 9D 54    LD HL, $549D
   4394: CD 7F 21    CALL $217F
   4397: C9          RET
+loc_4398:
   4398: 3E 02       LD A, $02	; SC
   439A: 21 DC 54    LD HL, $54DC
   439D: CD 7F 21    CALL $217F
   43A0: C9          RET
+loc_43A1:
   43A1: 3E 02       LD A, $02	; SC
   43A3: 21 1B 55    LD HL, $551B
   43A6: CD 7F 21    CALL $217F
   43A9: C9          RET
+loc_43AA:
   43AA: 3E 02       LD A, $02	; SC
   43AC: 21 5A 55    LD HL, $555A
   43AF: CD 7F 21    CALL $217F
   43B2: C9          RET
+loc_43B3:
   43B3: 3E 02       LD A, $02	; SC
   43B5: 21 99 55    LD HL, $5599
   43B8: CD 7F 21    CALL $217F
   43BB: C9          RET
+loc_43BC:
   43BC: FA 11 C9    LD A, ($C911)
   43BF: B7          OR A
   43C0: C8          RET Z
@@ -521,6 +546,7 @@ loc_4355:
   43D1: 28 02       JR Z, $43D5	; JR Z +2
   43D3: E1          POP HL
   43D4: C9          RET
+loc_43D5:
   43D5: 3E 01       LD A, $01	; SB
   43D7: EA 50 CB    LD ($CB50), A
   43DA: 3E 1D       LD A, $1D
@@ -532,6 +558,7 @@ loc_4355:
   43EA: AF          XOR A
   43EB: EA C0 C7    LD ($C7C0), A
   43EE: C9          RET
+loc_43EF:
   43EF: FA 11 C9    LD A, ($C911)
   43F2: 3D          DEC A
   43F3: EA 11 C9    LD ($C911), A
@@ -540,6 +567,7 @@ loc_4355:
   43FA: FE 1E       CP $1E
   43FC: 20 48       JR NZ, $4446	; JR NZ +72
   43FE: 21 49 98    LD HL, $9849
+loc_4401:
   4401: F0 41       LDH A, ($41)
   4403: E6 02       AND $02	; SC
   4405: 20 FA       JR NZ, $4401	; JR NZ -6
@@ -547,6 +575,7 @@ loc_4355:
   4409: 22          LD (HL+), A
   440A: 77          LD (HL), A
   440B: 21 69 98    LD HL, $9869
+loc_440E:
   440E: F0 41       LDH A, ($41)
   4410: E6 02       AND $02	; SC
   4412: 20 FA       JR NZ, $440E	; JR NZ -6
@@ -560,6 +589,7 @@ loc_4355:
   441E: 8C          ADC A, H
   441F: 67          LD H, A
   4420: 21 89 98    LD HL, $9889
+loc_4423:
   4423: F0 41       LDH A, ($41)
   4425: E6 02       AND $02	; SC
   4427: 20 FA       JR NZ, $4423	; JR NZ -6
@@ -568,6 +598,7 @@ loc_4355:
   442C: 77          LD (HL), A
   442D: E1          POP HL
   442E: C9          RET
+loc_442F:
   442F: 3E 08       LD A, $08
   4431: EA 50 CB    LD ($CB50), A
   4434: 3E 1D       LD A, $1D
@@ -577,33 +608,16 @@ loc_4355:
   443D: EA 7B CC    LD ($CC7B), A
   4440: FA 51 CB    LD A, ($CB51)
   4443: EA E8 CB    LD ($CBE8), A
+loc_4446:
   4446: CD 98 43    CALL $4398
   4449: E1          POP HL
   444A: C9          RET
-  444B: 00          NOP
-  444C: 00          NOP
-  444D: 01 03 02    LD BC, $0203
-  4450: 13          INC DE
-  4451: 14          INC D
-  4452: 16 15       LD D, $15
-  4454: 17          RLA
-  4455: 0D          DEC C
-  4456: 0E 10       LD C, $10
-  4458: 11 12 19    LD DE, $1912
-  445B: 18 0F       JR $446C	; JR +15
-  445D: 0C          INC C
-  445E: 04          INC B
-  445F: 05          DEC B
-  4460: 06 07       LD B, $07	; TAC
-  4462: 08 09 0A    LD ($0A09), SP
-  4465: 0B          DEC BC
-  4466: 1B          DEC DE
-  4467: 1C          INC E
-  4468: 1A          LD A, (DE)
-  4469: 1D          DEC E
-  446A: 1E 21       LD E, $21
-  446C: 4B          LD C, E
-  446D: 44          LD B, H
+; data $444B-$446A (32 bytes)
+  444B: DB $00, $00, $01, $03, $02, $13, $14, $16, $15, $17, $0D, $0E, $10, $11, $12, $19 ; ................
+  445B: DB $18, $0F, $0C, $04, $05, $06, $07, $08, $09, $0A, $0B, $1B, $1C, $1A, $1D, $1E ; ................
+
+loc_446B:
+  446B: 21 4B 44    LD HL, $444B
   446E: 85          ADD A, L
   446F: 6F          LD L, A
   4470: 3E 00       LD A, $00	; P1
@@ -653,7 +667,7 @@ loc_4514:
   451B: FE 02       CP $02	; SC
   451D: 28 25       JR Z, $4544	; JR Z +37
   451F: 21 56 45    LD HL, $4556
-  4522: 11 00 C6    LD DE, $C600
+  4522: 11 00 C6    LD DE, $C600	; object_pool
   4525: 06 20       LD B, $20
   4527: CD F8 22    CALL $22F8
   452A: 3E 24       LD A, $24
@@ -663,7 +677,7 @@ loc_4514:
   4531: C9          RET
 loc_4532:
   4532: 21 76 45    LD HL, $4576
-  4535: 11 00 C6    LD DE, $C600
+  4535: 11 00 C6    LD DE, $C600	; object_pool
   4538: 06 20       LD B, $20
   453A: CD F8 22    CALL $22F8
   453D: AF          XOR A
@@ -673,7 +687,7 @@ loc_4532:
   4543: C9          RET
 loc_4544:
   4544: 21 96 45    LD HL, $4596
-  4547: 11 00 C6    LD DE, $C600
+  4547: 11 00 C6    LD DE, $C600	; object_pool
   454A: 06 20       LD B, $20
   454C: CD F8 22    CALL $22F8
   454F: AF          XOR A
@@ -1253,7 +1267,6 @@ loc_4840:
   5F3E: FA 60 C7    LD A, ($C760)
   5F41: B7          OR A
   5F42: C8          RET Z
-; --- code island (reached via indirect/function-pointer call) ---
   5F43: FA 70 C7    LD A, ($C770)
   5F46: B7          OR A
   5F47: CA 33 60    JP Z, $6033
@@ -1302,6 +1315,7 @@ loc_4840:
   5F9D: CA 05 61    JP Z, $6105
   5FA0: FE 46       CP $46	; DMA
   5FA2: D2 05 61    JP NC, $6105
+loc_5FA5:
   5FA5: 21 66 C7    LD HL, $C766
   5FA8: FA 6C C7    LD A, ($C76C)
   5FAB: 06 00       LD B, $00	; P1
@@ -1309,8 +1323,11 @@ loc_4840:
   5FAE: E6 80       AND $80
   5FB0: 20 02       JR NZ, $5FB4	; JR NZ +2
   5FB2: 18 02       JR $5FB6	; JR +2
+loc_5FB4:
   5FB4: 06 FF       LD B, $FF	; IE
+loc_5FB6:
   5FB6: CD CE 0C    CALL $0CCE
+loc_5FB9:
   5FB9: FA 66 C7    LD A, ($C766)
   5FBC: 6F          LD L, A
   5FBD: FA 67 C7    LD A, ($C767)
@@ -1338,14 +1355,17 @@ loc_4840:
   5FDE: FE F0       CP $F0	; hram_f0
   5FE0: 38 02       JR C, $5FE4	; JR C +2
   5FE2: 18 0E       JR $5FF2	; JR +14
+loc_5FE4:
   5FE4: 78          LD A, B
   5FE5: B7          OR A
   5FE6: 20 05       JR NZ, $5FED	; JR NZ +5
   5FE8: 79          LD A, C
   5FE9: FE E0       CP $E0
   5FEB: 38 05       JR C, $5FF2	; JR C +5
+loc_5FED:
   5FED: 0E C8       LD C, $C8
   5FEF: C3 05 61    JP $6105
+loc_5FF2:
   5FF2: 79          LD A, C
   5FF3: EA 6A C7    LD ($C76A), A
   5FF6: FA 68 C7    LD A, ($C768)
@@ -1377,14 +1397,17 @@ loc_4840:
   601F: FE F0       CP $F0	; hram_f0
   6021: 38 02       JR C, $6025	; JR C +2
   6023: 18 09       JR $602E	; JR +9
+loc_6025:
   6025: 78          LD A, B
   6026: B7          OR A
   6027: 28 05       JR Z, $602E	; JR Z +5
   6029: 0E C8       LD C, $C8
   602B: C3 05 61    JP $6105
+loc_602E:
   602E: 79          LD A, C
   602F: EA 6B C7    LD ($C76B), A
   6032: C9          RET
+loc_6033:
   6033: FA 71 C7    LD A, ($C771)
   6036: B7          OR A
   6037: C8          RET Z
@@ -1403,6 +1426,7 @@ loc_4840:
   6053: 80          ADD A, B
   6054: EA 6B C7    LD ($C76B), A
   6057: C9          RET
+loc_6058:
   6058: FA 4E CB    LD A, ($CB4E)
   605B: FE 0C       CP $0C
   605D: D0          RET NC
@@ -1422,6 +1446,7 @@ loc_4840:
   607A: FE 50       CP $50
   607C: 30 17       JR NC, $6095	; JR NC +23
   607E: 18 49       JR $60C9	; JR +73
+loc_6080:
   6080: FA A8 C0    LD A, ($C0A8)
   6083: E6 0F       AND $0F	; IF
   6085: C2 B9 5F    JP NZ, $5FB9
@@ -1429,7 +1454,10 @@ loc_4840:
   608B: 01 FF FF    LD BC, $FFFF
   608E: CD CE 0C    CALL $0CCE
   6091: C3 B9 5F    JP $5FB9
-  6094: C9          RET
+; data $6094-$6094 (1 bytes)
+  6094: DB $C9                                             ; .
+
+loc_6095:
   6095: 3E 17       LD A, $17
   6097: CD E4 15    CALL $15E4
   609A: FA A8 C0    LD A, ($C0A8)
@@ -1439,7 +1467,10 @@ loc_4840:
   60A5: 01 01 00    LD BC, $0001	; SB
   60A8: CD CE 0C    CALL $0CCE
   60AB: C3 B9 5F    JP $5FB9
-  60AE: C9          RET
+; data $60AE-$60AE (1 bytes)
+  60AE: DB $C9                                             ; .
+
+loc_60AF:
   60AF: 3E 15       LD A, $15
   60B1: CD E4 15    CALL $15E4
   60B4: FA A8 C0    LD A, ($C0A8)
@@ -1449,7 +1480,10 @@ loc_4840:
   60BF: 01 01 00    LD BC, $0001	; SB
   60C2: CD CE 0C    CALL $0CCE
   60C5: C3 B9 5F    JP $5FB9
-  60C8: C9          RET
+; data $60C8-$60C8 (1 bytes)
+  60C8: DB $C9                                             ; .
+
+loc_60C9:
   60C9: 3E 1A       LD A, $1A
   60CB: CD E4 15    CALL $15E4
   60CE: 21 66 C7    LD HL, $C766
@@ -1459,7 +1493,10 @@ loc_4840:
   60DA: 01 FF FF    LD BC, $FFFF
   60DD: CD CE 0C    CALL $0CCE
   60E0: C3 B9 5F    JP $5FB9
-  60E3: C9          RET
+; data $60E3-$60E3 (1 bytes)
+  60E3: DB $C9                                             ; .
+
+loc_60E4:
   60E4: FA 6C C7    LD A, ($C76C)
   60E7: FE 00       CP $00	; P1
   60E9: 28 12       JR Z, $60FD	; JR Z +18
@@ -1469,10 +1506,13 @@ loc_4840:
   60F4: 21 68 C7    LD HL, $C768
   60F7: 01 FF FF    LD BC, $FFFF
   60FA: CD CE 0C    CALL $0CCE
+loc_60FD:
   60FD: CD 17 61    CALL $6117
   6100: C9          RET
+loc_6101:
   6101: CD 17 61    CALL $6117
   6104: C9          RET
+loc_6105:
   6105: AF          XOR A
   6106: EA 60 C7    LD ($C760), A
   6109: C9          RET
@@ -1483,7 +1523,7 @@ loc_610A:
   6111: 3E C8       LD A, $C8
   6113: EA 6A C7    LD ($C76A), A
   6116: C9          RET
-; --- code island (reached via indirect/function-pointer call) ---
+loc_6117:
   6117: FA 66 C7    LD A, ($C766)
   611A: 6F          LD L, A
   611B: FA 67 C7    LD A, ($C767)
@@ -1511,13 +1551,16 @@ loc_610A:
   613C: FE F0       CP $F0	; hram_f0
   613E: 38 02       JR C, $6142	; JR C +2
   6140: 18 0B       JR $614D	; JR +11
+loc_6142:
   6142: 78          LD A, B
   6143: B7          OR A
   6144: 20 05       JR NZ, $614B	; JR NZ +5
   6146: 79          LD A, C
   6147: FE E0       CP $E0
   6149: 38 02       JR C, $614D	; JR C +2
+loc_614B:
   614B: 0E C8       LD C, $C8
+loc_614D:
   614D: 79          LD A, C
   614E: EA 6A C7    LD ($C76A), A
   6151: FA 68 C7    LD A, ($C768)
@@ -1549,45 +1592,53 @@ loc_610A:
   617A: FE F0       CP $F0	; hram_f0
   617C: 38 02       JR C, $6180	; JR C +2
   617E: 18 06       JR $6186	; JR +6
+loc_6180:
   6180: 78          LD A, B
   6181: B7          OR A
   6182: 28 02       JR Z, $6186	; JR Z +2
   6184: 0E C8       LD C, $C8
+loc_6186:
   6186: 79          LD A, C
   6187: EA 6B C7    LD ($C76B), A
   618A: C9          RET
   618B: FA 00 C8    LD A, ($C800)
   618E: B7          OR A
   618F: C8          RET Z
-; --- code island (reached via indirect/function-pointer call) ---
   6190: FA 10 C8    LD A, ($C810)
   6193: FE 06       CP $06	; TMA
   6195: 20 05       JR NZ, $619C	; JR NZ +5
   6197: CD DC 66    CALL $66DC
   619A: 18 34       JR $61D0	; JR +52
+loc_619C:
   619C: FE 05       CP $05	; TIMA
   619E: 20 05       JR NZ, $61A5	; JR NZ +5
   61A0: CD 86 66    CALL $6686
   61A3: 18 2B       JR $61D0	; JR +43
+loc_61A5:
   61A5: FE 04       CP $04	; DIV
   61A7: 20 05       JR NZ, $61AE	; JR NZ +5
   61A9: CD 67 65    CALL $6567
   61AC: 18 22       JR $61D0	; JR +34
+loc_61AE:
   61AE: FE 00       CP $00	; P1
   61B0: 20 05       JR NZ, $61B7	; JR NZ +5
   61B2: CD 32 67    CALL $6732
   61B5: 18 19       JR $61D0	; JR +25
+loc_61B7:
   61B7: FE 01       CP $01	; SB
   61B9: 20 05       JR NZ, $61C0	; JR NZ +5
   61BB: CD 5B 62    CALL $625B
   61BE: 18 10       JR $61D0	; JR +16
+loc_61C0:
   61C0: FE 02       CP $02	; SC
   61C2: 20 05       JR NZ, $61C9	; JR NZ +5
   61C4: CD 6E 63    CALL $636E
   61C7: 18 07       JR $61D0	; JR +7
+loc_61C9:
   61C9: FE 03       CP $03
   61CB: 20 FC       JR NZ, $61C9	; JR NZ -4
   61CD: CD C5 63    CALL $63C5
+loc_61D0:
   61D0: FA 06 C8    LD A, ($C806)
   61D3: 6F          LD L, A
   61D4: FA 07 C8    LD A, ($C807)
@@ -1615,14 +1666,17 @@ loc_610A:
   61F5: FE F0       CP $F0	; hram_f0
   61F7: 38 02       JR C, $61FB	; JR C +2
   61F9: 18 0E       JR $6209	; JR +14
+loc_61FB:
   61FB: 78          LD A, B
   61FC: B7          OR A
   61FD: 20 05       JR NZ, $6204	; JR NZ +5
   61FF: 79          LD A, C
   6200: FE E0       CP $E0
   6202: 38 05       JR C, $6209	; JR C +5
+loc_6204:
   6204: 0E C8       LD C, $C8
   6206: C3 4A 62    JP $624A
+loc_6209:
   6209: 79          LD A, C
   620A: EA 0A C8    LD ($C80A), A
   620D: FA 08 C8    LD A, ($C808)
@@ -1654,14 +1708,17 @@ loc_610A:
   6236: FE F0       CP $F0	; hram_f0
   6238: 38 02       JR C, $623C	; JR C +2
   623A: 18 09       JR $6245	; JR +9
+loc_623C:
   623C: 78          LD A, B
   623D: B7          OR A
   623E: 28 05       JR Z, $6245	; JR Z +5
   6240: 0E C8       LD C, $C8
   6242: C3 4A 62    JP $624A
+loc_6245:
   6245: 79          LD A, C
   6246: EA 0B C8    LD ($C80B), A
   6249: C9          RET
+loc_624A:
   624A: FA 10 C8    LD A, ($C810)
   624D: FE 05       CP $05	; TIMA
   624F: C8          RET Z
@@ -1671,6 +1728,7 @@ loc_610A:
   6254: EA 00 C8    LD ($C800), A
   6257: EA 12 C9    LD ($C912), A
   625A: C9          RET
+loc_625B:
   625B: FA 11 C8    LD A, ($C811)
   625E: 3D          DEC A
   625F: EA 11 C8    LD ($C811), A
@@ -1678,6 +1736,7 @@ loc_610A:
   6263: 28 04       JR Z, $6269	; JR Z +4
   6265: CD 32 67    CALL $6732
   6268: C9          RET
+loc_6269:
   6269: FA 13 C8    LD A, ($C813)
   626C: FE 00       CP $00	; P1
   626E: 28 1C       JR Z, $628C	; JR Z +28
@@ -1694,6 +1753,7 @@ loc_610A:
   6286: FE 06       CP $06	; TMA
   6288: CA 47 63    JP Z, $6347
   628B: C9          RET
+loc_628C:
   628C: 3E 2E       LD A, $2E
   628E: CD 2A 15    CALL $152A
   6291: AF          XOR A
@@ -1709,6 +1769,7 @@ loc_610A:
   62A9: 3E 01       LD A, $01	; SB
   62AB: EA 13 C8    LD ($C813), A
   62AE: C9          RET
+loc_62AF:
   62AF: 3E 01       LD A, $01	; SB
   62B1: EA 0D C8    LD ($C80D), A
   62B4: 3E 31       LD A, $31
@@ -1720,6 +1781,7 @@ loc_610A:
   62C3: 3E 02       LD A, $02	; SC
   62C5: EA 13 C8    LD ($C813), A
   62C8: C9          RET
+loc_62C9:
   62C9: AF          XOR A
   62CA: EA 60 C7    LD ($C760), A
   62CD: 3E 01       LD A, $01	; SB
@@ -1735,6 +1797,7 @@ loc_610A:
   62E6: 3E 01       LD A, $01	; SB
   62E8: EA 10 C8    LD ($C810), A
   62EB: C9          RET
+loc_62EC:
   62EC: 3E 01       LD A, $01	; SB
   62EE: EA 0D C8    LD ($C80D), A
   62F1: 3E 2D       LD A, $2D
@@ -1748,6 +1811,7 @@ loc_610A:
   6304: 3E 01       LD A, $01	; SB
   6306: EA 10 C8    LD ($C810), A
   6309: C9          RET
+loc_630A:
   630A: 3E 00       LD A, $00	; P1
   630C: EA 0D C8    LD ($C80D), A
   630F: 3E 2C       LD A, $2C
@@ -1761,6 +1825,7 @@ loc_610A:
   6322: 3E 01       LD A, $01	; SB
   6324: EA 10 C8    LD ($C810), A
   6327: C9          RET
+loc_6328:
   6328: 3E 02       LD A, $02	; SC
   632A: EA 0D C8    LD ($C80D), A
   632D: 3E 32       LD A, $32
@@ -1774,6 +1839,7 @@ loc_610A:
   6341: 3E 01       LD A, $01	; SB
   6343: EA 10 C8    LD ($C810), A
   6346: C9          RET
+loc_6347:
   6347: 3E 2E       LD A, $2E
   6349: CD 2A 15    CALL $152A
   634C: AF          XOR A
@@ -1783,6 +1849,7 @@ loc_610A:
   6355: 3E 02       LD A, $02	; SC
   6357: EA 11 C8    LD ($C811), A
   635A: C9          RET
+; --- code island (reached via indirect/function-pointer call) ---
   635B: AF          XOR A
   635C: EA 90 B8    LD ($B890), A
   635F: 3E 2E       LD A, $2E
@@ -1792,6 +1859,7 @@ loc_610A:
   6368: 3E 02       LD A, $02	; SC
   636A: EA 11 C8    LD ($C811), A
   636D: C9          RET
+loc_636E:
   636E: FA 11 C8    LD A, ($C811)
   6371: 3D          DEC A
   6372: EA 11 C8    LD ($C811), A
@@ -1799,12 +1867,14 @@ loc_610A:
   6376: 28 04       JR Z, $637C	; JR Z +4
   6378: CD 32 67    CALL $6732
   637B: C9          RET
+loc_637C:
   637C: FA 13 C8    LD A, ($C813)
   637F: FE 00       CP $00	; P1
   6381: 28 05       JR Z, $6388	; JR Z +5
   6383: FE 01       CP $01	; SB
   6385: 28 24       JR Z, $63AB	; JR Z +36
   6387: C9          RET
+loc_6388:
   6388: 3E 16       LD A, $16
   638A: CD 2A 15    CALL $152A
   638D: AF          XOR A
@@ -1820,6 +1890,7 @@ loc_610A:
   63A5: 3E 01       LD A, $01	; SB
   63A7: EA 13 C8    LD ($C813), A
   63AA: C9          RET
+loc_63AB:
   63AB: 3E 01       LD A, $01	; SB
   63AD: EA 0D C8    LD ($C80D), A
   63B0: 3E 31       LD A, $31
@@ -1831,6 +1902,7 @@ loc_610A:
   63BF: 3E 02       LD A, $02	; SC
   63C1: EA 13 C8    LD ($C813), A
   63C4: C9          RET
+loc_63C5:
   63C5: FA 11 B9    LD A, ($B911)
   63C8: FE 00       CP $00	; P1
   63CA: 28 4E       JR Z, $641A	; JR Z +78
@@ -1866,6 +1938,7 @@ loc_610A:
   6414: FE C0       CP $C0
   6416: CA 6D 64    JP Z, $646D
   6419: C9          RET
+loc_641A:
   641A: 3C          INC A
   641B: EA 12 C9    LD ($C912), A
   641E: FA 13 C8    LD A, ($C813)
@@ -1876,8 +1949,10 @@ loc_610A:
   6429: FE 03       CP $03
   642B: 28 13       JR Z, $6440	; JR Z +19
   642D: C9          RET
+loc_642E:
   642E: CD 32 67    CALL $6732
   6431: C9          RET
+loc_6432:
   6432: FA 11 C8    LD A, ($C811)
   6435: 3D          DEC A
   6436: EA 11 C8    LD ($C811), A
@@ -1885,6 +1960,7 @@ loc_610A:
   643A: 28 12       JR Z, $644E	; JR Z +18
   643C: CD 32 67    CALL $6732
   643F: C9          RET
+loc_6440:
   6440: FA 11 C8    LD A, ($C811)
   6443: 3D          DEC A
   6444: EA 11 C8    LD ($C811), A
@@ -1892,6 +1968,7 @@ loc_610A:
   6448: 28 23       JR Z, $646D	; JR Z +35
   644A: CD 32 67    CALL $6732
   644D: C9          RET
+loc_644E:
   644E: 3E 00       LD A, $00	; P1
   6450: EA 0D C8    LD ($C80D), A
   6453: 3E 10       LD A, $10
@@ -1905,9 +1982,11 @@ loc_610A:
   6467: 3E 03       LD A, $03
   6469: EA 10 C8    LD ($C810), A
   646C: C9          RET
+loc_646D:
   646D: AF          XOR A
   646E: EA 00 C8    LD ($C800), A
   6471: C9          RET
+loc_6472:
   6472: FA 13 C8    LD A, ($C813)
   6475: FE 01       CP $01	; SB
   6477: CA 2E 64    JP Z, $642E
@@ -1944,6 +2023,7 @@ loc_610A:
   64BD: FE 80       CP $80
   64BF: 28 AC       JR Z, $646D	; JR Z -84
   64C1: C9          RET
+loc_64C2:
   64C2: 3E 01       LD A, $01	; SB
   64C4: EA 0D C8    LD ($C80D), A
   64C7: 3E 0D       LD A, $0D
@@ -1953,6 +2033,7 @@ loc_610A:
   64D1: 3E 03       LD A, $03
   64D3: EA 10 C8    LD ($C810), A
   64D6: C9          RET
+; --- code island (reached via indirect/function-pointer call) ---
   64D7: 3E 01       LD A, $01	; SB
   64D9: EA 0D C8    LD ($C80D), A
   64DC: 3E 11       LD A, $11
@@ -1962,6 +2043,7 @@ loc_610A:
   64E6: 3E 03       LD A, $03
   64E8: EA 10 C8    LD ($C810), A
   64EB: C9          RET
+loc_64EC:
   64EC: 3E 02       LD A, $02	; SC
   64EE: EA 0D C8    LD ($C80D), A
   64F1: 3E 0E       LD A, $0E
@@ -1971,6 +2053,7 @@ loc_610A:
   64FB: 3E 03       LD A, $03
   64FD: EA 10 C8    LD ($C810), A
   6500: C9          RET
+loc_6501:
   6501: 3E 02       LD A, $02	; SC
   6503: EA 0D C8    LD ($C80D), A
   6506: 3E 12       LD A, $12
@@ -1980,6 +2063,7 @@ loc_610A:
   6510: 3E 03       LD A, $03
   6512: EA 10 C8    LD ($C810), A
   6515: C9          RET
+loc_6516:
   6516: 3E 00       LD A, $00	; P1
   6518: EA 0D C8    LD ($C80D), A
   651B: 3E 0C       LD A, $0C
@@ -1988,6 +2072,7 @@ loc_610A:
   6522: EA 13 C8    LD ($C813), A
   6525: 3E 03       LD A, $03
   6527: EA 10 C8    LD ($C810), A
+loc_652A:
   652A: 3E 00       LD A, $00	; P1
   652C: EA 0D C8    LD ($C80D), A
   652F: 3E 10       LD A, $10
@@ -1997,22 +2082,27 @@ loc_610A:
   6539: 3E 03       LD A, $03
   653B: EA 10 C8    LD ($C810), A
   653E: C9          RET
+loc_653F:
   653F: 21 08 C8    LD HL, $C808
   6542: 01 01 00    LD BC, $0001	; SB
   6545: CD CE 0C    CALL $0CCE
   6548: C9          RET
+loc_6549:
   6549: 21 06 C8    LD HL, $C806
   654C: 01 FF FF    LD BC, $FFFF
   654F: CD CE 0C    CALL $0CCE
   6552: C9          RET
+loc_6553:
   6553: 21 06 C8    LD HL, $C806
   6556: 01 01 00    LD BC, $0001	; SB
   6559: CD CE 0C    CALL $0CCE
   655C: C9          RET
+loc_655D:
   655D: 21 08 C8    LD HL, $C808
   6560: 01 FF FF    LD BC, $FFFF
   6563: CD CE 0C    CALL $0CCE
   6566: C9          RET
+loc_6567:
   6567: 3E 02       LD A, $02	; SC
   6569: EA 12 C9    LD ($C912), A
   656C: FA 11 C8    LD A, ($C811)
@@ -2033,6 +2123,7 @@ loc_610A:
   6591: FE 02       CP $02	; SC
   6593: 28 01       JR Z, $6596	; JR Z +1
   6595: C9          RET
+loc_6596:
   6596: 3E 02       LD A, $02	; SC
   6598: EA 13 C8    LD ($C813), A
   659B: FA 11 C8    LD A, ($C811)
@@ -2048,6 +2139,7 @@ loc_610A:
   65B5: FE B0       CP $B0
   65B7: CC FC 65    CALL Z, $65FC
   65BA: C9          RET
+loc_65BB:
   65BB: 3E 01       LD A, $01	; SB
   65BD: EA 13 C8    LD ($C813), A
   65C0: FA 11 C8    LD A, ($C811)
@@ -2062,6 +2154,7 @@ loc_610A:
   65D7: FE E0       CP $E0
   65D9: 28 01       JR Z, $65DC	; JR Z +1
   65DB: C9          RET
+loc_65DC:
   65DC: CD 36 66    CALL $6636
   65DF: 3E D0       LD A, $D0
   65E1: EA 06 C8    LD ($C806), A
@@ -2076,11 +2169,13 @@ loc_610A:
   65F6: 3E 02       LD A, $02	; SC
   65F8: EA 13 C8    LD ($C813), A
   65FB: C9          RET
+loc_65FC:
   65FC: AF          XOR A
   65FD: EA 10 C8    LD ($C810), A
   6600: 3E 35       LD A, $35
   6602: CD 52 3F    CALL $3F52
   6605: C9          RET
+loc_6606:
   6606: 3E 03       LD A, $03
   6608: EA 0D C8    LD ($C80D), A
   660B: 3E 37       LD A, $37
@@ -2088,6 +2183,7 @@ loc_610A:
   6610: 3E 04       LD A, $04	; DIV
   6612: EA 10 C8    LD ($C810), A
   6615: C9          RET
+loc_6616:
   6616: 3E 03       LD A, $03
   6618: EA 0D C8    LD ($C80D), A
   661B: 3E 3B       LD A, $3B
@@ -2095,6 +2191,7 @@ loc_610A:
   6620: 3E 04       LD A, $04	; DIV
   6622: EA 10 C8    LD ($C810), A
   6625: C9          RET
+loc_6626:
   6626: 3E 01       LD A, $01	; SB
   6628: EA 0D C8    LD ($C80D), A
   662B: 3E 35       LD A, $35
@@ -2102,6 +2199,7 @@ loc_610A:
   6630: 3E 04       LD A, $04	; DIV
   6632: EA 10 C8    LD ($C810), A
   6635: C9          RET
+loc_6636:
   6636: 3E 01       LD A, $01	; SB
   6638: EA 0D C8    LD ($C80D), A
   663B: 3E 39       LD A, $39
@@ -2109,6 +2207,7 @@ loc_610A:
   6640: 3E 04       LD A, $04	; DIV
   6642: EA 10 C8    LD ($C810), A
   6645: C9          RET
+loc_6646:
   6646: 3E 02       LD A, $02	; SC
   6648: EA 0D C8    LD ($C80D), A
   664B: 3E 36       LD A, $36
@@ -2116,6 +2215,7 @@ loc_610A:
   6650: 3E 04       LD A, $04	; DIV
   6652: EA 10 C8    LD ($C810), A
   6655: C9          RET
+loc_6656:
   6656: 3E 02       LD A, $02	; SC
   6658: EA 0D C8    LD ($C80D), A
   665B: 3E 3A       LD A, $3A
@@ -2123,6 +2223,7 @@ loc_610A:
   6660: 3E 04       LD A, $04	; DIV
   6662: EA 10 C8    LD ($C810), A
   6665: C9          RET
+loc_6666:
   6666: 3E 00       LD A, $00	; P1
   6668: EA 0D C8    LD ($C80D), A
   666B: 3E 34       LD A, $34
@@ -2130,6 +2231,7 @@ loc_610A:
   6670: 3E 04       LD A, $04	; DIV
   6672: EA 10 C8    LD ($C810), A
   6675: C9          RET
+loc_6676:
   6676: 3E 00       LD A, $00	; P1
   6678: EA 0D C8    LD ($C80D), A
   667B: 3E 38       LD A, $38
@@ -2137,6 +2239,7 @@ loc_610A:
   6680: 3E 04       LD A, $04	; DIV
   6682: EA 10 C8    LD ($C810), A
   6685: C9          RET
+loc_6686:
   6686: FA 12 C9    LD A, ($C912)
   6689: 3C          INC A
   668A: EA 12 C9    LD ($C912), A
@@ -2148,6 +2251,7 @@ loc_610A:
   6698: FE 02       CP $02	; SC
   669A: 28 17       JR Z, $66B3	; JR Z +23
   669C: C9          RET
+loc_669D:
   669D: FA 11 C8    LD A, ($C811)
   66A0: 3C          INC A
   66A1: EA 11 C8    LD ($C811), A
@@ -2157,12 +2261,15 @@ loc_610A:
   66AB: 01 01 00    LD BC, $0001	; SB
   66AE: CD CE 0C    CALL $0CCE
   66B1: C9          RET
+loc_66B2:
   66B2: C9          RET
+loc_66B3:
   66B3: 3E 08       LD A, $08
   66B5: EA 0F C9    LD ($C90F), A
   66B8: 3E 20       LD A, $20
   66BA: EA 11 C9    LD ($C911), A
   66BD: C9          RET
+loc_66BE:
   66BE: 3E 02       LD A, $02	; SC
   66C0: EA 0D C8    LD ($C80D), A
   66C3: 3E 16       LD A, $16
@@ -2176,6 +2283,7 @@ loc_610A:
   66D6: 3E 37       LD A, $37
   66D8: CD 52 3F    CALL $3F52
   66DB: C9          RET
+loc_66DC:
   66DC: FA 12 C9    LD A, ($C912)
   66DF: 3C          INC A
   66E0: EA 12 C9    LD ($C912), A
@@ -2187,6 +2295,7 @@ loc_610A:
   66EE: FE 02       CP $02	; SC
   66F0: 28 17       JR Z, $6709	; JR Z +23
   66F2: C9          RET
+loc_66F3:
   66F3: FA 11 C8    LD A, ($C811)
   66F6: 3C          INC A
   66F7: EA 11 C8    LD ($C811), A
@@ -2196,12 +2305,15 @@ loc_610A:
   6701: 01 01 00    LD BC, $0001	; SB
   6704: CD CE 0C    CALL $0CCE
   6707: C9          RET
+loc_6708:
   6708: C9          RET
+loc_6709:
   6709: 3E 09       LD A, $09
   670B: EA 0F C9    LD ($C90F), A
   670E: 3E 20       LD A, $20
   6710: EA 11 C9    LD ($C911), A
   6713: C9          RET
+loc_6714:
   6714: 3E 02       LD A, $02	; SC
   6716: EA 0D C8    LD ($C80D), A
   6719: 3E 0E       LD A, $0E
@@ -2215,6 +2327,7 @@ loc_610A:
   672C: 3E 38       LD A, $38
   672E: CD 52 3F    CALL $3F52
   6731: C9          RET
+loc_6732:
   6732: FA 0C C8    LD A, ($C80C)
   6735: B7          OR A
   6736: C8          RET Z
@@ -2229,14 +2342,17 @@ loc_610A:
   6749: 01 FF FF    LD BC, $FFFF
   674C: CD CE 0C    CALL $0CCE
   674F: C9          RET
+loc_6750:
   6750: 21 08 C8    LD HL, $C808
   6753: 01 01 00    LD BC, $0001	; SB
   6756: CD CE 0C    CALL $0CCE
   6759: C9          RET
+loc_675A:
   675A: 21 06 C8    LD HL, $C806
   675D: 01 FF FF    LD BC, $FFFF
   6760: CD CE 0C    CALL $0CCE
   6763: C9          RET
+loc_6764:
   6764: 21 06 C8    LD HL, $C806
   6767: 01 01 00    LD BC, $0001	; SB
   676A: CD CE 0C    CALL $0CCE
@@ -2254,7 +2370,6 @@ loc_677F:
   677F: FA 12 C9    LD A, ($C912)
   6782: FE 01       CP $01	; SB
   6784: C0          RET NZ
-; --- code island (reached via indirect/function-pointer call) ---
   6785: 3C          INC A
   6786: EA 12 C9    LD ($C912), A
   6789: 3E 00       LD A, $00	; P1
@@ -2277,18 +2392,22 @@ loc_677F:
   67AD: 3E 06       LD A, $06	; TMA
   67AF: CD 6B 15    CALL $156B
   67B2: C9          RET
+loc_67B3:
   67B3: FA 2B C8    LD A, ($C82B)
   67B6: 3D          DEC A
   67B7: EA 2B C8    LD ($C82B), A
   67BA: C9          RET
+loc_67BB:
   67BB: 3E 02       LD A, $02	; SC
   67BD: EA 2D C8    LD ($C82D), A
   67C0: 3E 06       LD A, $06	; TMA
   67C2: CD 6B 15    CALL $156B
   67C5: C9          RET
+loc_67C6:
   67C6: 3E 32       LD A, $32
   67C8: CD 52 3F    CALL $3F52
   67CB: C9          RET
+loc_67CC:
   67CC: FA 31 C8    LD A, ($C831)
   67CF: FE 9A       CP $9A	; hram_9a
   67D1: D0          RET NC
@@ -2296,20 +2415,23 @@ loc_677F:
   67D3: EA 31 C8    LD ($C831), A
   67D6: FE 5B       CP $5B
   67D8: 28 09       JR Z, $67E3	; JR Z +9
-  67DA: FE 99       CP $99	; hram_99
+  67DA: FE 99       CP $99	; oam_write_index
   67DC: 38 10       JR C, $67EE	; JR C +16
-  67DE: FE 99       CP $99	; hram_99
+  67DE: FE 99       CP $99	; oam_write_index
   67E0: 28 14       JR Z, $67F6	; JR Z +20
   67E2: C9          RET
+loc_67E3:
   67E3: 3E 00       LD A, $00	; P1
   67E5: EA 2D C8    LD ($C82D), A
   67E8: 3E 08       LD A, $08
   67EA: CD 6B 15    CALL $156B
   67ED: C9          RET
+loc_67EE:
   67EE: FA 2B C8    LD A, ($C82B)
   67F1: 3C          INC A
   67F2: EA 2B C8    LD ($C82B), A
   67F5: C9          RET
+loc_67F6:
   67F6: AF          XOR A
   67F7: EA 20 C8    LD ($C820), A
   67FA: 3E 33       LD A, $33
@@ -2327,7 +2449,6 @@ loc_6814:
   6814: FA 12 C9    LD A, ($C912)
   6817: FE 01       CP $01	; SB
   6819: C0          RET NZ
-; --- code island (reached via indirect/function-pointer call) ---
   681A: 3C          INC A
   681B: EA 12 C9    LD ($C912), A
   681E: 3E 00       LD A, $00	; P1
@@ -2366,6 +2487,7 @@ loc_6814:
   6870: FE 82       CP $82
   6872: CA 63 69    JP Z, $6963
   6875: C9          RET
+loc_6876:
   6876: 3C          INC A
   6877: EA 31 C8    LD ($C831), A
   687A: FA 31 C8    LD A, ($C831)
@@ -2388,379 +2510,531 @@ loc_68A1:
   68A1: FA 12 C9    LD A, ($C912)
   68A4: FE 01       CP $01	; SB
   68A6: C0          RET NZ
-; data $68A7-$7FFF (5977 bytes)
-  68A7: DB $3C, $EA, $12, $C9, $3E, $00, $CD, $58, $16, $FA, $22, $C8, $C6, $04, $FE, $08 ; <...>..X..".....
-  68B7: DB $CC, $87, $69, $FE, $09, $CC, $8F, $69, $FE, $0A, $CC, $97, $69, $FE, $0B, $CC ; ..i....i....i...
-  68C7: DB $9F, $69, $FA, $31, $C8, $FE, $71, $D2, $EB, $68, $3C, $EA, $31, $C8, $FE, $07 ; .i.1..q..h<.1...
-  68D7: DB $28, $32, $FE, $54, $28, $39, $FE, $5A, $28, $4B, $FE, $68, $28, $3C, $FE, $70 ; (2.T(9.Z(K.h(<.p
-  68E7: DB $CA, $63, $69, $C9, $3C, $EA, $31, $C8, $FA, $31, $C8, $FE, $75, $CA, $4D, $69 ; .ci.<.1..1..u.Mi
-  68F7: DB $FE, $84, $CA, $42, $69, $FE, $90, $CA, $37, $69, $FE, $98, $CA, $58, $69, $FE ; ...Bi...7i...Xi.
-  6907: DB $D8, $28, $5F, $C9, $3E, $03, $EA, $2D, $C8, $3E, $0B, $CD, $6B, $15, $C9, $3E ; .(_.>..-.>..k..>
-  6917: DB $03, $EA, $2D, $C8, $3E, $07, $CD, $6B, $15, $C9, $3E, $01, $EA, $2D, $C8, $3E ; ..-.>..k..>..-.>
-  6927: DB $05, $CD, $6B, $15, $C9, $3E, $01, $EA, $2D, $C8, $3E, $09, $CD, $6B, $15, $C9 ; ..k..>..-.>..k..
-  6937: DB $3E, $02, $EA, $2D, $C8, $3E, $06, $CD, $6B, $15, $C9, $3E, $02, $EA, $2D, $C8 ; >..-.>..k..>..-.
-  6947: DB $3E, $0A, $CD, $6B, $15, $C9, $3E, $00, $EA, $2D, $C8, $3E, $04, $CD, $6B, $15 ; >..k..>..-.>..k.
-  6957: DB $C9, $3E, $00, $EA, $2D, $C8, $3E, $08, $CD, $6B, $15, $C9, $3E, $32, $CD, $52 ; .>..-.>..k..>2.R
-  6967: DB $3F, $C9, $AF, $EA, $20, $C8, $3E, $33, $CD, $52, $3F, $3E, $03, $EA, $0D, $C8 ; ?... .>3.R?>....
-  6977: DB $3E, $0F, $CD, $2A, $15, $3E, $03, $EA, $10, $C8, $3E, $01, $EA, $13, $C8, $C9 ; >..*.>....>.....
-  6987: DB $FA, $2B, $C8, $3C, $EA, $2B, $C8, $C9, $FA, $2A, $C8, $3D, $EA, $2A, $C8, $C9 ; .+.<.+...*.=.*..
-  6997: DB $FA, $2A, $C8, $3C, $EA, $2A, $C8, $C9, $FA, $2B, $C8, $3D, $EA, $2B, $C8, $C9 ; .*.<.*...+.=.+..
-  69A7: DB $CB, $3C, $CB, $1D, $CB, $3C, $CB, $1D, $CB, $3C, $CB, $1D, $CB, $3C, $CB, $1D ; .<...<...<...<..
-  69B7: DB $7D, $E0, $A4, $79, $C6, $09, $6F, $78, $CE, $00, $67, $CB, $3C, $CB, $1D, $CB ; }..y..ox..g.<...
-  69C7: DB $3C, $CB, $1D, $CB, $3C, $CB, $1D, $CB, $3C, $CB, $1D, $FA, $0C, $B9, $4D, $CD ; <...<...<.....M.
-  69D7: DB $19, $0A, $F0, $A4, $CB, $27, $85, $6F, $3E, $00, $8C, $67, $FA, $0D, $B9, $57 ; .....'.o>..g...W
-  69E7: DB $FA, $0E, $B9, $5F, $19, $C9, $00, $04, $EB, $01, $03, $1E, $00, $01, $09, $02 ; ..._............
-  69F7: DB $02, $26, $36, $DE, $22, $00, $22, $23, $24, $25, $A3, $00, $37, $12, $7C, $0A ; .&6."."#$%..7.|.
-  6A07: DB $02, $F3, $01, $36, $32, $33, $34, $35, $B3, $02, $F5, $27, $0B, $02, $55, $13 ; ...62345...'..U.
-  6A17: DB $00, $53, $43, $44, $54, $F2, $B3, $00, $56, $0F, $04, $30, $06, $42, $46, $47 ; .SCDT...V..0.BFG
-  6A27: DB $45, $FC, $0F, $04, $00, $08, $D0, $D1, $AA, $AB, $AC, $AD, $3F, $AE, $AF, $04 ; E...........?...
-  6A37: DB $05, $A8, $A9, $A3, $00, $0B, $04, $FF, $E0, $E1, $BA, $BB, $BC, $BD, $BE, $BF ; ................
-  6A47: DB $CF, $05, $05, $B8, $B9, $A3, $00, $0B, $06, $10, $11, $CE, $12, $00, $21, $04 ; ..............!.
-  6A57: DB $05, $A5, $00, $0B, $08, $05, $05, $0B, $04, $05, $4A, $00, $07, $0B, $0A, $65 ; ..........J....e
-  6A67: DB $07, $0F, $08, $03, $12, $00, $65, $07, $0F, $08, $0F, $08, $0F, $08, $0F, $08 ; ......e.........
-  6A77: DB $0F, $08, $0F, $08, $0F, $08, $30, $0F, $08, $0F, $08, $0F, $08, $09, $08, $16 ; ......0.........
-  6A87: DB $17, $85, $08, $0A, $1A, $1B, $01, $13, $14, $00, $14, $15, $A5, $00, $0A, $22 ; ..............."
-  6A97: DB $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F ; ................
-  6AA7: DB $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00 ; ................
-  6AB7: DB $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F ; ................
-  6AC7: DB $00, $1F, $00, $1D, $00, $00, $08, $FD, $FF, $2E, $00, $81, $7E, $B5, $7E, $99 ; ............~.~.
-  6AD7: DB $7E, $FF, $BD, $7E, $AD, $7E, $81, $7E, $FF, $00, $DF, $D5, $7E, $DD, $7E, $AF ; ~..~.~.~....~.~.
-  6AE7: DB $C0, $00, $BD, $7E, $F5, $9B, $20, $00, $AD, $20, $01, $88, $FF, $61, $FF, $FF ; ...~.. .. ...a..
-  6AF7: DB $9F, $FF, $FE, $FF, $CD, $FF, $62, $FF, $FD, $FF, $10, $04, $5F, $DF, $7C, $FC ; ......b....._.|.
-  6B07: DB $67, $E7, $FF, $1F, $9F, $48, $C8, $7F, $FF, $31, $F1, $FF, $00, $FF, $72, $72 ; g....H...1....rr
-  6B17: DB $1F, $1F, $FC, $FC, $FF, $07, $07, $FE, $FE, $C7, $C7, $3C, $3C, $EE, $11, $06 ; ...........<<...
-  6B27: DB $03, $FF, $18, $40, $00, $36, $FF, $23, $BE, $D4, $06, $33, $FF, $78, $FF, $C7 ; ...@.6.#...3.x..
-  6B37: DB $60, $04, $8C, $FE, $D0, $07, $FF, $00, $40, $BF, $8F, $70, $B0, $7B, $40, $A0 ; `.......@..p.{@.
-  6B47: DB $20, $00, $B4, $40, $8D, $70, $21, $05, $FF, $00, $FF, $C0, $3F, $40, $3F, $60 ;  ..@.p!.....?@?`
-  6B57: DB $1F, $EF, $98, $07, $C4, $03, $21, $06, $0F, $F0, $3F, $FF, $CF, $3F, $DF, $3F ; ......!...?..?.?
-  6B67: DB $DF, $1F, $EB, $0F, $FD, $F2, $05, $02, $C0, $BF, $E0, $9F, $F8, $67, $B3, $FC ; .............g..
-  6B77: DB $3B, $0F, $02, $31, $0D, $80, $7F, $0B, $02, $10, $FF, $E0, $20, $C0, $20, $C0 ; ;..1........ . .
-  6B87: DB $14, $E0, $0D, $FF, $F0, $FF, $00, $02, $FD, $01, $FE, $C1, $FF, $3E, $41, $3E ; .............>A>
-  6B97: DB $61, $1E, $9D, $02, $C7, $FF, $00, $80, $7F, $F7, $08, $80, $7F, $DD, $FF, $22 ; a.............."
-  6BA7: DB $7F, $00, $CF, $CF, $FC, $FC, $38, $FF, $38, $00, $FF, $77, $88, $00, $FF, $DD ; ......8.8..w....
-  6BB7: DB $FB, $22, $FF, $00, $01, $CE, $CE, $38, $38, $AB, $EF, $7E, $BB, $7E, $F5, $20 ; .".....88..~.~. 
-  6BC7: DB $11, $BD, $7E, $D9, $AA, $20, $00, $B5, $20, $11, $62, $A0, $0F, $FE, $20, $10 ; ..~.. .. .b... .
-  6BD7: DB $61, $FB, $FF, $88, $00, $10, $80, $00, $40, $80, $FF, $FD, $C0, $07, $01, $01 ; a.......@.......
-  6BE7: DB $00, $02, $01, $FD, $03, $FC, $07, $02, $20, $0E, $FF, $E6, $E6, $90, $90, $C0 ; ........ .......
-  6BF7: DB $7F, $C0, $A0, $A0, $C0, $C0, $80, $80, $01, $01, $FF, $CB, $CB, $15, $15, $03 ; ................
-  6C07: DB $03, $05, $05, $BF, $02, $02, $01, $01, $92, $60, $A1, $0F, $A0, $FF, $40, $90 ; .........`....@.
-  6C17: DB $60, $9C, $60, $8F, $70, $80, $BF, $7F, $A2, $01, $22, $01, $02, $20, $00, $04 ; `.`.p.....".. ..
-  6C27: DB $FF, $03, $08, $07, $F0, $0F, $00, $FF, $1F, $F9, $ED, $A1, $0F, $E0, $0F, $CF ; ................
-  6C37: DB $0F, $F3, $07, $F8, $FF, $00, $FF, $FE, $5D, $FE, $DD, $FE, $FD, $BF, $FE, $FD ; ........].......
-  6C47: DB $FC, $FB, $F8, $F7, $09, $02, $1F, $7D, $EF, $0F, $02, $F8, $07, $00, $FF, $12 ; .......}........
-  6C57: DB $A2, $0F, $FF, $20, $C0, $10, $E0, $0C, $F0, $03, $FC, $7F, $00, $FF, $A3, $00 ; ... ............
-  6C67: DB $23, $00, $03, $20, $00, $FF, $05, $02, $09, $06, $F1, $0E, $01, $FE, $FE, $07 ; #.. ............
-  6C77: DB $0F, $C9, $49, $FF, $7F, $B6, $36, $01, $FF, $FE, $77, $88, $01, $FE, $DD, $22 ; ..I...6...w...."
-  6C87: DB $FE, $FE, $00, $11, $FE, $FE, $38, $38, $CA, $7F, $D2, $FF, $7F, $D6, $7F, $B6 ; ......88........
-  6C97: DB $7F, $BE, $7F, $BF, $7F, $70, $B8, $77, $B8, $77, $BA, $7F, $21, $00, $FD, $9C ; .....p.w.w..!...
-  6CA7: DB $20, $00, $FF, $00, $83, $7F, $80, $7F, $DC, $07, $02, $A0, $24, $FE, $03, $FE ;  ...........$...
-  6CB7: DB $07, $02, $FC, $0F, $EF, $FA, $EF, $FA, $EF, $07, $03, $9C, $7F, $9A, $AE, $E0 ; ................
-  6CC7: DB $02, $AB, $7E, $AB, $80, $25, $95, $20, $00, $99, $EF, $7E, $C9, $7E, $CB, $20 ; ..~..%. ...~.~. 
-  6CD7: DB $26, $4C, $B0, $8B, $BF, $70, $9A, $61, $A0, $40, $BF, $42, $20, $FF, $FF, $00 ; &L...p.a.@.B ...
-  6CE7: DB $10, $0F, $E8, $07, $2E, $C1, $02, $BB, $01, $FE, $82, $10, $FF, $00, $0C, $E0 ; ................
-  6CF7: DB $1B, $23, $FF, $C0, $2E, $C0, $68, $80, $4D, $80, $45, $FF, $80, $FF, $00, $18 ; .#....h.M.E.....
-  6D07: DB $07, $04, $03, $62, $FF, $01, $BA, $01, $0B, $00, $59, $00, $51, $FE, $00, $2C ; ...b......Y.Q..,
-  6D17: DB $07, $F9, $03, $FD, $03, $FC, $06, $FF, $FA, $0E, $F6, $1C, $E4, $1C, $EC, $FF ; ................
-  6D27: DB $EF, $00, $C0, $3F, $80, $80, $09, $40, $3F, $20, $9F, $1F, $10, $0F, $10, $0F ; ...?...@? ......
-  6D37: DB $0F, $22, $01, $20, $81, $FF, $7E, $C1, $BE, $E1, $9E, $F9, $66, $FD, $FD, $3A ; .". ..~.....f..:
-  6D47: DB $01, $30, $FB, $04, $FC, $0F, $ED, $1E, $BF, $F7, $18, $87, $78, $FB, $04, $01 ; .0..........x...
-  6D57: DB $31, $07, $FF, $F8, $F7, $18, $BB, $4C, $FB, $04, $ED, $FF, $12, $C1, $3E, $BF ; 1......L......>.
-  6D67: DB $70, $B9, $77, $B9, $FB, $77, $99, $24, $00, $C9, $77, $FF, $00, $BF, $FF, $7F ; p.w..w.$..w.....
-  6D77: DB $BF, $5F, $BF, $7F, $BD, $7F, $B3, $6F, $7F, $BC, $5F, $80, $62, $0F, $FF, $F6 ; ._.....o.._.b...
-  6D87: DB $F0, $30, $FF, $FE, $9F, $FE, $EF, $F6, $01, $FE, $FA, $EF, $0F, $32, $EF, $36 ; .0...........2.6
-  6D97: DB $20, $00, $3E, $EF, $3C, $73, $EF, $34, $20, $00, $07, $14, $BC, $7F, $B4, $20 ;  .>.<s.4 ...... 
-  6DA7: DB $00, $7F, $8B, $7E, $83, $7E, $93, $7E, $85, $20, $10, $FD, $B5, $80, $36, $91 ; ...~.~.~. ....6.
-  6DB7: DB $7E, $BF, $40, $A1, $40, $DF, $A7, $40, $A7, $43, $A7, $80, $00, $9F, $60, $FF ; ~.@.@..@.C....`.
-  6DC7: DB $80, $7F, $FE, $01, $C2, $81, $F2, $81, $FF, $F2, $E1, $F2, $81, $C2, $81, $FC ; ................
-  6DD7: DB $03, $FF, $00, $FF, $49, $80, $68, $83, $24, $C3, $DF, $33, $C0, $18, $E0, $0E ; ....I.h.$..3....
-  6DE7: DB $02, $1C, $49, $00, $FF, $0B, $E0, $12, $E1, $E6, $01, $0C, $03, $FF, $38, $07 ; ..I...........8.
-  6DF7: DB $E0, $1F, $00, $FF, $18, $E8, $FF, $38, $C8, $28, $D8, $68, $98, $4F, $B0, $FF ; .......8.(.h.O..
-  6E07: DB $72, $8C, $34, $C8, $0F, $F0, $08, $07, $FE, $21, $00, $04, $03, $E4, $03, $94 ; r.4......!......
-  6E17: DB $63, $58, $E7, $27, $E0, $1F, $09, $22, $01, $20, $FF, $5C, $FF, $FF, $DC, $FF ; cX.'...". .\....
-  6E27: DB $FC, $FF, $FC, $FD, $FA, $F9, $FD, $F6, $01, $20, $F1, $0E, $D7, $38, $BF, $40 ; ......... ...8.@
-  6E37: DB $FF, $3F, $C0, $7E, $81, $DB, $24, $9F, $60, $FF, $FF, $00, $F8, $07, $BD, $46 ; .?.~..$.`......F
-  6E47: DB $FD, $06, $FE, $90, $1C, $01, $FB, $04, $D9, $26, $CE, $31, $87, $C9, $77, $D9 ; .........&.1..w.
-  6E57: DB $20, $00, $41, $10, $43, $00, $01, $10, $AF, $FE, $80, $0F, $BF, $61, $BF, $5F ;  .A.C........a._
-  6E67: DB $9F, $60, $A0, $7D, $5F, $05, $10, $3F, $FE, $FF, $7E, $3F, $20, $10, $0B, $3A ; .`.}_..?..~? ..:
-  6E77: DB $EF, $21, $00, $3C, $22, $00, $C1, $00, $21, $12, $21, $13, $6F, $81, $7F, $82 ; .!.<"...!.!.o...
-  6E87: DB $7F, $E1, $02, $01, $FE, $25, $13, $EF, $7F, $FE, $0B, $F6, $E1, $47, $40, $BF ; .....%.......G@.
-  6E97: DB $87, $FF, $78, $FF, $00, $FE, $00, $F8, $40, $F3, $F7, $20, $FC, $13, $21, $45 ; ..x.....@.. ..!E
-  6EA7: DB $F0, $0F, $FC, $03, $59, $06, $A0, $1F, $D1, $49, $FF, $00, $A1, $3B, $55, $31 ; ....Y....I...;U1
-  6EB7: DB $1D, $06, $C0, $1F, $FF, $06, $20, $37, $B1, $00, $A0, $27, $B3, $4B, $21, $48 ; ...... 7...'.K!H
-  6EC7: DB $FF, $03, $FC, $1F, $E3, $7F, $9F, $FF, $7F, $FA, $40, $4A, $7D, $21, $49, $C0 ; ..........@J}!I.
-  6ED7: DB $3F, $E0, $DF, $F0, $FF, $EF, $F0, $EF, $B0, $6F, $E0, $9F, $FF, $DF, $00, $03 ; ?........o......
-  6EE7: DB $FC, $03, $FC, $20, $42, $C0, $7F, $EF, $B0, $7F, $98, $7F, $30, $47, $C2, $3D ; ... B.......0G.=
-  6EF7: DB $61, $FF, $1E, $31, $0E, $99, $06, $C9, $06, $F5, $AF, $02, $FD, $02, $BF, $20 ; a..1........... 
-  6F07: DB $27, $FE, $60, $26, $F9, $BF, $07, $FF, $00, $E7, $1F, $BF, $60, $2D, $FB, $ED ; '.`&........`-..
-  6F17: DB $04, $A1, $06, $9F, $E0, $00, $01, $F8, $FD, $FE, $FE, $07, $31, $49, $C9, $3B ; ............1I.;
-  6F27: DB $FF, $07, $FF, $F9, $FF, $07, $99, $F7, $39, $F7, $C9, $F7, $69, $FF, $F7, $99 ; ........9...i...
-  6F37: DB $F7, $09, $F7, $F9, $07, $3F, $FF, $E0, $39, $EF, $32, $EF, $3D, $EF, $30, $EB ; .....?..9.2.=.0.
-  6F47: DB $EF, $39, $40, $00, $3F, $60, $03, $98, $FF, $37, $BF, $FF, $C1, $FF, $6A, $FF ; .9@.?`...7....j.
-  6F57: DB $97, $E2, $4D, $FF, $FF, $00, $90, $FF, $26, $FF, $81, $FF, $28, $F8, $B1, $0B ; ..M.....&...(...
-  6F67: DB $01, $53, $0C, $58, $BE, $4D, $9F, $66, $8F, $7F, $73, $87, $79, $83, $7C, $81 ; .S.X.M.f..s.y.|.
-  6F77: DB $7E, $65, $0D, $FE, $E2, $4B, $DF, $F0, $4F, $F0, $2F, $60, $9F, $3F, $FF, $03 ; ~e...K..O./`.?..
-  6F87: DB $7F, $81, $3F, $C0, $81, $3A, $B3, $5A, $FE, $C4, $01, $6F, $F8, $37, $74, $8B ; ..?..:.Z...o.7t.
-  6F97: DB $24, $DB, $BF, $18, $E7, $C7, $39, $7B, $84, $E7, $01, $00, $FD, $FF, $A1, $0F ; $.....9{........
-  6FA7: DB $F8, $77, $FC, $3B, $7E, $91, $FF, $3A, $C5, $12, $ED, $0C, $F3, $3F, $C6, $BF ; .w.;~..:.....?..
-  6FB7: DB $1F, $E3, $0F, $F1, $03, $FC, $25, $04, $DD, $FD, $22, $C2, $2F, $DE, $F1, $6E ; ......%..."./..n
-  6FC7: DB $E9, $16, $49, $F7, $B6, $31, $CE, $03, $18, $84, $78, $82, $7C, $FF, $82, $7C ; ..I..1....x.|..|
-  6FD7: DB $86, $7A, $8C, $74, $FF, $00, $FF, $14, $E3, $12, $E1, $A7, $46, $CF, $88, $FF ; .z.t........F...
-  6FE7: DB $78, $57, $30, $2F, $18, $17, $FF, $00, $FF, $61, $A1, $CC, $40, $DE, $40, $CC ; xW0/.....a..@.@.
-  6FF7: DB $40, $BF, $61, $A1, $7F, $BF, $6F, $AF, $01, $18, $C0, $D9, $BF, $21, $00, $61 ; @.a...o......!.a
-  7007: DB $36, $B8, $47, $05, $36, $7F, $A8, $BF, $78, $A7, $67, $9F, $5F, $A7, $03, $1C ; 6.G.6...x.g._...
-  7017: DB $F8, $FF, $E7, $FC, $2B, $3C, $CB, $CC, $F3, $F4, $FD, $CB, $21, $62, $2F, $D0 ; ....+<......!b/.
-  7027: DB $7F, $AF, $FF, $4F, $3F, $EF, $40, $E3, $43, $E3, $43, $01, $58, $E3, $37, $FF ; ...O?.@.C.C.X.7.
-  7037: DB $E1, $5E, $EF, $D0, $FB, $CA, $FF, $00, $FF, $47, $B8, $98, $60, $E0, $00, $F0 ; .^.......G..`...
-  7047: DB $27, $FF, $FB, $14, $FC, $0B, $BE, $4D, $FF, $00, $3F, $F0, $0F, $0C, $03, $03 ; '......M..?.....
-  7057: DB $FC, $C1, $2F, $07, $20, $FF, $40, $80, $40, $95, $40, $AA, $47, $B8, $2B, $4F ; ../. .@.@.@.G.+O
-  7067: DB $B6, $00, $21, $1F, $22, $00, $5F, $10, $43, $20, $00, $BE, $03, $20, $7C, $80 ; ..!."._.C ... |.
-  7077: DB $40, $A0, $80, $50, $02, $80, $BE, $00, $44, $3C, $C3, $C2, $01, $01, $80, $58 ; @..P....D<.....X
-  7087: DB $01, $DF, $00, $41, $22, $E1, $5E, $00, $5F, $FC, $02, $FF, $FC, $DC, $22, $F0 ; ...A".^._.....".
-  7097: DB $8F, $F8, $67, $F8, $FF, $37, $BC, $1B, $FF, $00, $32, $0D, $09, $FF, $06, $05 ; ..g..7....2.....
-  70A7: DB $02, $07, $80, $03, $C0, $03, $FF, $E0, $03, $E0, $98, $68, $B0, $50, $A1, $7F ; ...........h.P..
-  70B7: DB $41, $B3, $63, $BF, $56, $B6, $49, $A1, $43, $BF, $6C, $6B, $FC, $CB, $CC, $B3 ; A.c.V.I.C.lk....
-  70C7: DB $E5, $25, $00, $7F, $FF, $6F, $AF, $37, $D6, $1E, $ED, $20, $00, $FF, $E1, $0F ; .%...o.7... ....
-  70D7: DB $F4, $0F, $F7, $07, $F8, $FC, $FF, $3B, $FE, $6D, $EE, $55, $EE, $55, $FF, $FF ; .......;.m.U.U..
-  70E7: DB $4E, $FF, $4E, $CE, $B1, $80, $7F, $4F, $FF, $B8, $4C, $BF, $3C, $CF, $3F, $C0 ; N.N....O..L.<.?.
-  70F7: DB $3F, $FF, $CA, $1F, $E2, $06, $F9, $00, $FF, $C4, $FF, $3B, $04, $FB, $18, $E7 ; ?..........;....
-  7107: DB $F8, $07, $F8, $7F, $A7, $F0, $8F, $C0, $3F, $00, $FF, $40, $0F, $FF, $23, $73 ; ........?..@..#s
-  7117: DB $93, $3B, $CB, $1F, $E7, $0F, $FD, $F0, $02, $2D, $80, $FF, $78, $FD, $72, $F9 ; .;.......-..x.r.
-  7127: DB $5F, $06, $E1, $9E, $C1, $3E, $30, $4E, $FE, $EB, $1F, $FC, $61, $2D, $E3, $1F ; _....>0N....a-..
-  7137: DB $D0, $2F, $90, $6F, $60, $9F, $3F, $00, $FF, $4F, $B3, $47, $B9, $09, $20, $A2 ; ./.o`.?..O.G.. .
-  7147: DB $6F, $FE, $08, $20, $81, $62, $81, $7E, $63, $9C, $3C, $BD, $C3, $95, $7C, $F2 ; o.. .b.~c.<...|.
-  7157: DB $ED, $FC, $73, $E0, $1F, $9D, $FF, $3F, $CE, $1F, $E0, $09, $F6, $06, $F9, $C7 ; ..s....?........
-  7167: DB $5E, $8D, $2F, $20, $20, $40, $52, $24, $20, $F3, $00, $FB, $0F, $F0, $23, $20 ; ^./  @R$ .....# 
-  7177: DB $D1, $2E, $91, $6E, $61, $01, $9E, $00, $08, $00, $2F, $01, $1F, $00, $1F, $00 ; ...na...../.....
-  7187: DB $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F ; ................
-  7197: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00 ; ................
-  71A7: DB $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $E0, $1F, $00, $1F ; ................
-  71B7: DB $00, $1F, $00, $1F, $00, $A5, $00, $FF, $00, $47, $FF, $B9, $8C, $74, $99, $60 ; .........G...t.`
-  71C7: DB $9E, $68, $96, $FF, $64, $92, $60, $92, $60, $FF, $00, $F0, $FF, $4F, $98, $17 ; .h..d.`.`....O..
-  71D7: DB $CC, $03, $3C, $0B, $34, $FF, $13, $24, $03, $6C, $4B, $FF, $00, $01, $FF, $FE ; ..<.4..$.lK.....
-  71E7: DB $03, $FC, $1E, $E2, $3D, $CD, $6A, $FF, $AA, $D5, $55, $EA, $6A, $FF, $00, $FC ; ....=.j...U.j...
-  71F7: DB $FF, $03, $DE, $D1, $AF, $AC, $55, $52, $AF, $BF, $AA, $5B, $56, $BF, $A6, $FF ; ......UR...[V...
-  7207: DB $30, $04, $7E, $FF, $81, $41, $80, $31, $C0, $0F, $F0, $03, $FF, $FC, $0D, $F0 ; 0.~..A.1........
-  7217: DB $FF, $00, $02, $FD, $3F, $FF, $C0, $C1, $00, $47, $00, $F9, $06, $61, $F7, $1E ; ....?....G...a..
-  7227: DB $59, $06, $03, $02, $7F, $BE, $3F, $CE, $F6, $01, $02, $0F, $F2, $03, $02, $FF ; Y.....?.........
-  7237: DB $3C, $FD, $BA, $DF, $F9, $06, $E1, $9E, $F9, $00, $04, $40, $BF, $03, $80, $7F ; <..........@....
-  7247: DB $27, $00, $01, $05, $29, $00, $0F, $01, $0F, $01, $0F, $01, $BC, $0F, $01, $07 ; '...)...........
-  7257: DB $01, $02, $FD, $01, $FE, $27, $00, $92, $FF, $60, $97, $65, $9F, $69, $9F, $66 ; .....'...`.e.i.f
-  7267: DB $8F, $FF, $77, $87, $79, $81, $7E, $80, $7F, $BC, $FF, $9B, $7C, $5B, $FC, $CB ; ..w.y.~.....|[..
-  7277: DB $FC, $03, $F8, $7F, $07, $F0, $0F, $C0, $3F, $00, $FF, $40, $0F, $FF, $2A, $BD ; ........?..@..*.
-  7287: DB $4C, $5E, $A1, $3F, $CF, $0F, $FD, $F0, $A1, $05, $EE, $DD, $DC, $33, $30, $CF ; L^.?.........30.
-  7297: DB $F3, $E0, $DF, $C1, $01, $A1, $06, $11, $E0, $20, $C0, $9F, $20, $C0, $10, $E0 ; ......... .. ...
-  72A7: DB $0C, $E0, $0F, $A1, $07, $45, $FF, $02, $83, $00, $03, $00, $05, $02, $19, $F7 ; .....E..........
-  72B7: DB $06, $E1, $1E, $81, $06, $1F, $EE, $3F, $DF, $BF, $3F, $DF, $1F, $EF, $0F, $F3 ; .......?..?.....
-  72C7: DB $03, $02, $FD, $FF, $BA, $FF, $7C, $FF, $FC, $FD, $FA, $F9, $01, $E6, $03, $02 ; ......|.........
-  72D7: DB $C9, $0F, $81, $10, $EB, $0B, $2F, $00, $2F, $00, $2F, $00, $F0, $2F, $00, $47 ; ....../././../.G
-  72E7: DB $11, $C9, $0F, $81, $10, $3F, $00, $40, $00, $7F, $BF, $3F, $B0, $3F, $AF, $30 ; .....?.@...?.?.0
-  72F7: DB $A8, $22, $00, $F0, $00, $1D, $51, $13, $81, $13, $D2, $22, $FC, $00, $02, $00 ; ."....Q...."....
-  7307: DB $7F, $FD, $FE, $0D, $FE, $F5, $06, $15, $22, $00, $FE, $63, $02, $AF, $30, $B0 ; ........"..c..0.
-  7317: DB $30, $BF, $3F, $40, $E3, $3F, $3F, $66, $24, $65, $03, $63, $02, $F5, $06, $0D ; 0.?@.??f$e.c....
-  7327: DB $7F, $0E, $FD, $FE, $02, $FC, $FC, $00, $63, $05, $F8, $67, $00, $63, $04, $67 ; ........c..g.c.g
-  7337: DB $00, $00, $00, $80, $00, $E0, $AF, $00, $F8, $00, $FE, $40, $00, $E0, $C0, $00 ; ...........@....
-  7347: DB $0F, $7F, $00, $1F, $0F, $1B, $0C, $1F, $0B, $25, $00, $FF, $E0, $00, $D0, $E0 ; .........%......
-  7357: DB $90, $60, $D0, $A0, $FC, $25, $00, $A7, $01, $1B, $0C, $10, $0F, $0F, $00, $3E ; .`...%.........>
-  7367: DB $A7, $01, $90, $60, $10, $E0, $E0, $1F, $2E, $1F, $00, $FE, $0C, $30, $40, $BF ; ...`.........0@.
-  7377: DB $8F, $70, $9C, $68, $9C, $F5, $69, $22, $00, $68, $01, $2D, $F8, $07, $08, $07 ; .p.h..i".h.-....
-  7387: DB $AF, $08, $E7, $08, $27, $40, $00, $07, $01, $2E, $19, $FF, $E6, $3F, $D8, $3F ; ....'@.......?.?
-  7397: DB $D0, $1F, $E0, $1F, $F7, $E1, $3F, $C3, $03, $02, $E0, $1F, $C0, $3F, $FE, $61 ; ......?......?.a
-  73A7: DB $2B, $C0, $BF, $FF, $00, $BC, $03, $67, $FF, $A4, $59, $99, $5E, $9E, $6F, $AF ; +......g..Y.^.o.
-  73B7: DB $2F, $F7, $CF, $37, $D7, $03, $27, $C0, $3F, $60, $5F, $FF, $30, $2F, $98, $97 ; /..7..'.?`_.0/..
-  73C7: DB $CC, $CB, $FF, $00, $FF, $07, $F9, $07, $FA, $0E, $F5, $1C, $EB, $FF, $38, $D7 ; ..............8.
-  73D7: DB $38, $D7, $70, $AF, $FF, $00, $FF, $FA, $81, $E1, $40, $DD, $20, $0D, $F0, $BF ; 8.p.......@. ...
-  73E7: DB $23, $C0, $1D, $C2, $11, $CE, $01, $30, $9F, $FF, $60, $BF, $45, $BF, $4A, $BF ; #......0..`.E.J.
-  73F7: DB $55, $BF, $F7, $4A, $8F, $70, $05, $04, $C0, $BF, $E0, $1F, $EF, $F8, $27, $FC ; U..J.p........'.
-  7407: DB $13, $01, $36, $0F, $F0, $3A, $7F, $CA, $35, $D5, $2A, $CA, $15, $E5, $01, $34 ; ..6..:..5.*....4
-  7417: DB $FE, $03, $06, $40, $3F, $E0, $9F, $D8, $47, $EC, $D1, $2B, $0F, $02, $0F, $02 ; ...@?...G..+....
-  7427: DB $06, $02, $E1, $03, $38, $01, $FE, $FF, $81, $7E, $41, $3E, $E1, $9E, $D9, $46 ; ....8....~A>...F
-  7437: DB $FB, $ED, $2A, $A2, $0F, $68, $9F, $60, $90, $6F, $BF, $90, $6F, $8F, $70, $80 ; ..*..h.`.o..o.p.
-  7447: DB $7F, $A2, $0F, $07, $FF, $F8, $07, $18, $E7, $18, $E7, $F8, $07, $FF, $00, $FF ; ................
-  7457: DB $3F, $C1, $79, $86, $70, $8F, $BF, $60, $9F, $40, $BF, $40, $BF, $A1, $35, $E0 ; ?.y.p..`.@.@..5.
-  7467: DB $FF, $DF, $F0, $EF, $F8, $77, $7C, $BB, $3E, $FF, $DD, $1D, $EA, $09, $F6, $06 ; .....w|.>.......
-  7477: DB $F9, $13, $FF, $E3, $19, $E9, $0C, $F4, $06, $FA, $03, $FC, $60, $35, $A1, $37 ; ............`5.7
-  7487: DB $FC, $E3, $FE, $E9, $F9, $E0, $FF, $EB, $02, $F3, $52, $DF, $2C, $0E, $F1, $FF ; ..........R.,...
-  7497: DB $00, $FF, $70, $AF, $78, $87, $A4, $02, $FF, $A5, $00, $9D, $00, $92, $0C, $61 ; ..p.x..........a
-  74A7: DB $9E, $FF, $00, $FF, $09, $E6, $05, $F2, $07, $30, $FF, $CB, $00, $3D, $C0, $D3 ; .........0...=..
-  74B7: DB $2C, $11, $0E, $EF, $E1, $1E, $9F, $68, $81, $0F, $BF, $55, $9F, $F7, $6A, $9F ; ,......h...U..j.
-  74C7: DB $61, $01, $08, $FE, $09, $FE, $55, $FF, $FE, $A9, $FE, $55, $FC, $AB, $F8, $57 ; a.....U....U...W
-  74D7: DB $7F, $F0, $0F, $00, $FF, $17, $E5, $2A, $C2, $0D, $FF, $35, $C5, $1E, $E2, $07 ; .......*...5....
-  74E7: DB $F8, $00, $FF, $FF, $F6, $55, $AA, $89, $56, $55, $AA, $A9, $8F, $54, $53, $A8 ; .....U..VU...TS.
-  74F7: DB $A7, $0F, $02, $0F, $02, $05, $02, $15, $F7, $E5, $0E, $F2, $21, $3A, $F7, $54 ; ............!:.T
-  7507: DB $AB, $88, $FF, $57, $54, $AB, $A8, $55, $52, $A9, $A6, $BF, $F1, $0E, $01, $FE ; ...WT..UR.......
-  7517: DB $FF, $6F, $20, $00, $68, $FB, $FF, $6A, $22, $00, $9A, $FF, $FF, $FF, $EF, $BE ; .o .h..j".......
-  7527: DB $20, $00, $6F, $FF, $A3, $FF, $AD, $20, $00, $A3, $FC, $00, $01, $31, $00, $59 ;  .o.... .....1.Y
-  7537: DB $FF, $36, $FF, $70, $FF, $D7, $77, $FF, $79, $00, $02, $DB, $2A, $00, $FF, $F8 ; .6.p..w.y...*...
-  7547: DB $FE, $11, $00, $98, $F8, $E8, $F8, $88, $F8, $68, $FE, $40, $00, $F8, $FF, $0F ; .........h.@....
-  7557: DB $FF, $7B, $FF, $7F, $BB, $FF, $1A, $60, $00, $7B, $FF, $7A, $00, $05, $F7, $2E ; .{.....`.{.z....
-  7567: DB $20, $00, $15, $FF, $F2, $20, $04, $D6, $60, $04, $11, $05, $E7, $BF, $FF, $E3 ;  .... ..`.......
-  7577: DB $E2, $05, $21, $06, $FF, $FF, $FC, $BF, $FF, $ED, $FF, $8D, $FF, $6C, $40, $00 ; ..!..........l@.
-  7587: DB $ED, $EB, $FF, $9D, $00, $08, $7F, $00, $02, $B3, $FF, $6D, $0A, $02, $08, $B3 ; ...........m....
-  7597: DB $00, $06, $E8, $22, $00, $E1, $05, $02, $06, $2F, $2C, $00, $1F, $00, $1F, $00 ; ..."...../,.....
-  75A7: DB $1F, $00, $15, $00, $00, $08, $7F, $00, $00, $20, $00, $10, $00, $7C, $40, $00 ; ......... ...|@.
-  75B7: DB $01, $38, $82, $00, $0F, $01, $0F, $01, $0F, $01, $0F, $01, $0F, $01, $0F, $01 ; .8..............
-  75C7: DB $00, $03, $01, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F ; ................
-  75D7: DB $00, $90, $1F, $00, $1F, $00, $1F, $00, $E7, $13, $01, $1C, $00, $CB, $15, $FF ; ................
-  75E7: DB $7D, $F7, $0C, $01, $FF, $0F, $08, $0F, $0E, $28, $00, $7F, $0F, $FF, $3F, $FF ; }........(....?.
-  75F7: DB $FF, $FF, $DA, $24, $00, $F9, $E6, $C0, $00, $31, $00, $A3, $FF, $6D, $FF, $ED ; ...$.....1...m..
-  7607: DB $FC, $22, $00, $11, $01, $57, $FF, $CB, $FF, $5B, $FF, $F5, $4B, $80, $00, $5F ; ."...W...[..K.._
-  7617: DB $C0, $02, $9F, $FF, $6F, $FF, $FF, $7C, $FF, $9B, $FF, $E8, $FF, $6B, $FF, $75 ; ....o..|.....k.u
-  7627: DB $9C, $04, $03, $E7, $00, $02, $42, $FF, $DE, $80, $00, $77, $FF, $FF, $DF, $20 ; ......B....w... 
-  7637: DB $00, $DC, $FF, $1B, $40, $00, $BF, $DF, $FF, $18, $FF, $FF, $C0, $11, $00, $40 ; ....@..........@
-  7647: DB $5E, $67, $00, $3F, $21, $3F, $2F, $20, $00, $22, $62, $00, $AB, $21, $3F, $E1 ; ^g.?!?/ ."b..!?.
-  7657: DB $07, $DE, $80, $02, $D6, $C0, $02, $DE, $FB, $FF, $39, $C0, $08, $FD, $FF, $AD ; ..........9.....
-  7667: DB $FF, $95, $BB, $FF, $B5, $40, $00, $AD, $FF, $BD, $04, $09, $98, $AF, $FF, $EB ; .....@..........
-  7677: DB $FF, $8B, $00, $07, $8B, $C0, $0A, $EF, $F2, $20, $00, $C7, $40, $08, $21, $00 ; ......... ..@.!.
-  7687: DB $77, $FF, $FF, $1F, $77, $11, $1F, $16, $20, $00, $11, $1F, $17, $22, $00, $55 ; w...w... ....".U
-  7697: DB $1F, $00, $04, $FD, $00, $03, $6D, $22, $00, $9E, $C0, $0D, $FD, $FE, $20, $00 ; ......m"...... .
-  76A7: DB $CC, $FF, $F6, $FF, $C6, $FF, $B9, $B6, $80, $03, $13, $0E, $67, $FF, $DB, $22 ; ............g.."
-  76B7: DB $00, $67, $52, $00, $04, $19, $00, $04, $C3, $03, $16, $C0, $00, $1F, $22, $10 ; .gR...........".
-  76C7: DB $97, $CD, $FF, $B4, $20, $08, $B5, $80, $00, $13, $11, $47, $BA, $04, $03, $DB ; .... ......G....
-  76D7: DB $C0, $12, $8F, $FF, $B7, $A0, $04, $8D, $AB, $FF, $BC, $E0, $09, $BE, $04, $13 ; ................
-  76E7: DB $73, $A0, $0A, $31, $4A, $20, $13, $71, $04, $14, $1B, $C0, $11, $21, $00, $6C ; s..1J .q.....!.l
-  76F7: DB $04, $0B, $55, $47, $04, $0B, $F7, $C0, $16, $83, $20, $0C, $EE, $E4, $15, $5D ; ..UG...... ....]
-  7707: DB $EE, $04, $17, $61, $FF, $AA, $22, $00, $6A, $0F, $0B, $5C, $0D, $0B, $04, $0A ; ...a..".j..\....
-  7717: DB $F4, $FF, $C5, $40, $12, $C5, $04, $1B, $55, $56, $20, $0B, $DD, $20, $00, $DE ; ...@....UV .. ..
-  7727: DB $C0, $1C, $F7, $60, $06, $E9, $63, $40, $0A, $21, $00, $7B, $00, $12, $03, $1F ; ...`..c@.!.{....
-  7737: DB $0D, $B8, $20, $00, $65, $00, $03, $0E, $53, $FF, $2D, $22, $12, $73, $D2, $04 ; .. .e...S.-".s..
-  7747: DB $1F, $99, $A0, $14, $21, $00, $99, $C0, $20, $FB, $FF, $D5, $FA, $E0, $1D, $6A ; ....!... ......j
-  7757: DB $22, $00, $9A, $04, $1F, $7A, $FF, $51, $49, $22, $0D, $01, $18, $31, $22, $9C ; "....z.QI"...1".
-  7767: DB $00, $19, $8C, $80, $20, $95, $88, $04, $23, $63, $60, $1F, $E7, $E0, $06, $01 ; .... ...#c`.....
-  7777: DB $0B, $9F, $AA, $80, $21, $7F, $A0, $03, $EA, $E0, $0C, $9B, $C0, $25, $EE, $EA ; ....!........%..
-  7787: DB $E0, $0E, $2A, $E0, $00, $E6, $20, $01, $2A, $FF, $FF, $FD, $FC, $11, $00, $CC ; ..*... .*.......
-  7797: DB $FC, $B4, $FC, $84, $FC, $75, $BC, $80, $00, $FC, $A2, $1C, $6C, $FF, $0B, $05 ; .....u......l...
-  77A7: DB $13, $FD, $FE, $11, $00, $E6, $FE, $5A, $FE, $42, $FE, $25, $5E, $80, $00, $FE ; .......Z.B.%^...
-  77B7: DB $02, $27, $E1, $14, $0C, $42, $15, $05, $25, $88, $21, $25, $62, $00, $04, $04 ; .'...B..%.!%b...
-  77C7: DB $0F, $C0, $16, $03, $17, $31, $2C, $C3, $53, $FF, $55, $24, $00, $13, $2D, $0E ; .....1,.S.U$..-.
-  77D7: DB $00, $01, $54, $40, $01, $FD, $56, $04, $06, $6A, $FE, $A6, $FE, $2E, $FE, $FF ; ..T@..V..j......
-  77E7: DB $EE, $FE, $6E, $FE, $FE, $03, $03, $03, $A1, $02, $20, $00, $11, $00, $62, $00 ; ..n....... ...b.
-  77F7: DB $00, $31, $DF, $E0, $17, $36, $FA, $20, $29, $D6, $02, $29, $FF, $FF, $AF, $FF ; .1...6. )..)....
-  7807: DB $96, $F2, $00, $29, $94, $80, $29, $05, $1F, $6B, $FF, $A7, $FF, $75, $2F, $A0 ; ...)..)..k...u/.
-  7817: DB $28, $6F, $C0, $33, $BB, $FF, $93, $20, $00, $95, $AB, $20, $00, $BB, $C0, $00 ; (o.3... ... ....
-  7827: DB $FF, $80, $33, $C1, $33, $6D, $F8, $C0, $1F, $41, $28, $13, $35, $66, $FF, $5A ; ..3.3m...A(.5f.Z
-  7837: DB $FF, $C2, $DB, $FF, $5E, $80, $00, $FF, $E0, $11, $00, $A0, $E0, $91, $60, $82 ; ....^.........`.
-  7847: DB $00, $D0, $00, $04, $35, $7B, $C0, $1A, $07, $35, $DD, $92, $04, $0C, $EB, $08 ; ....5{...5......
-  7857: DB $27, $21, $29, $8E, $02, $06, $21, $06, $AD, $7C, $20, $1C, $A1, $06, $FF, $FF ; '!)...!..| .....
-  7867: DB $87, $FF, $BF, $80, $28, $CE, $0D, $29, $AD, $FF, $21, $A0, $32, $00, $1E, $F8 ; ....(..)..!.2...
-  7877: DB $E8, $EE, $22, $00, $88, $F8, $68, $20, $00, $88, $F8, $F8, $BF, $7F, $66, $7F ; .."...h ......f.
-  7887: DB $5A, $7F, $5E, $22, $00, $5A, $AA, $C0, $00, $7F, $22, $23, $BE, $00, $13, $D5 ; Z.^".Z...."#....
-  7897: DB $20, $00, $D6, $0A, $04, $3C, $56, $E0, $00, $CC, $20, $01, $00, $13, $04, $1E ;  ....<V... .....
-  78A7: DB $07, $07, $FA, $A1, $22, $56, $40, $41, $26, $FF, $25, $FF, $76, $BA, $06, $27 ; ...."V@A&.%.v..'
-  78B7: DB $B6, $20, $13, $B6, $FF, $3B, $04, $44, $35, $AF, $FF, $D3, $FF, $17, $E0, $2E ; . ...;.D5.......
-  78C7: DB $37, $C0, $45, $CF, $3A, $00, $33, $BE, $42, $0A, $B5, $FF, $CE, $0A, $05, $41 ; 7.E.:.3.B......A
-  78D7: DB $0C, $56, $0E, $1D, $01, $00, $2A, $00, $01, $00, $3F, $4F, $20, $00, $55, $AF ; .V....*...?O .U.
-  78E7: DB $60, $18, $EB, $02, $11, $1F, $02, $23, $1B, $22, $13, $25, $7C, $02, $41, $ED ; `......#.".%|.A.
-  78F7: DB $00, $41, $03, $3F, $F5, $06, $43, $03, $38, $AA, $00, $28, $F0, $13, $00, $70 ; .A.?..C.8..(...p
-  7907: DB $24, $00, $F0, $00, $4C, $6A, $CB, $FF, $79, $00, $4C, $E9, $04, $2A, $21, $47 ; $...Lj..y.L..*!G
-  7917: DB $57, $FF, $E7, $4D, $FF, $5D, $22, $34, $01, $30, $FB, $FF, $1A, $EA, $A0, $38 ; W..M.]"4.0.....8
-  7927: DB $69, $42, $30, $FF, $E0, $15, $BF, $FF, $B3, $EA, $40, $49, $A1, $80, $20, $B3 ; iB0.......@I.. .
-  7937: DB $04, $05, $50, $F0, $30, $5E, $05, $05, $3F, $33, $3F, $2D, $22, $4D, $2F, $80 ; ..P.0^..?3?-"M/.
-  7947: DB $00, $D5, $33, $02, $4D, $FF, $06, $34, $9D, $02, $39, $F2, $FF, $25, $B2, $E2 ; ..3.M..4..9..%..
-  7957: DB $44, $B7, $01, $4B, $C0, $31, $7F, $00, $48, $01, $53, $5D, $5E, $02, $3D, $DF ; D..K.1..H.S]^.=.
-  7967: DB $FF, $D7, $A0, $53, $15, $02, $18, $25, $16, $02, $58, $DF, $80, $44, $E1, $27 ; ...S...%..X..D.'
-  7977: DB $D6, $01, $2B, $0E, $33, $AE, $01, $10, $6A, $FF, $19, $22, $46, $1B, $04, $5B ; ..+.3...j.."F..[
-  7987: DB $B6, $EA, $00, $53, $B6, $80, $49, $CC, $04, $52, $2B, $FF, $E5, $54, $42, $22 ; ...S..I..R+..TB"
-  7997: DB $01, $28, $1F, $80, $5A, $6F, $20, $0D, $7A, $60, $3C, $94, $00, $41, $04, $02 ; .(..Zo .z`<..A..
-  79A7: DB $EB, $40, $5B, $EB, $80, $02, $13, $5F, $9B, $58, $02, $3D, $02, $56, $ED, $79 ; .@[...._.X.=.V.y
-  79B7: DB $FF, $F1, $C0, $48, $F6, $60, $00, $28, $81, $45, $01, $4C, $01, $0D, $F2, $A0 ; ...H.`.(.E.L....
-  79C7: DB $16, $F5, $42, $46, $0F, $0D, $00, $0F, $0D, $0F, $0D, $08, $40, $00, $04, $5B ; ..BF........@..[
-  79D7: DB $F0, $F1, $1E, $00, $F2, $AF, $18, $00, $F6, $D9, $00, $02, $93, $01, $F7, $0F ; ................
-  79E7: DB $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $02 ; ................
-  79F7: DB $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $60, $0F, $02, $0F ; ............`...
-  7A07: DB $02, $0F, $02, $0F, $02, $45, $02, $F3, $F4, $1E, $00, $01, $F5, $09, $04, $0F ; .....E..........
-  7A17: DB $1A, $0F, $1A, $0F, $06, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $0A ; ................
-  7A27: DB $0D, $0A, $0F, $04, $0F, $06, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F ; ................
-  7A37: DB $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02 ; ................
-  7A47: DB $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $00, $0F ; ................
-  7A57: DB $02, $0F, $02, $0F, $02, $0D, $02, $AD, $AD, $FA, $FA, $7F, $7F, $D7, $D4, $FD ; ................
-  7A67: DB $E3, $77, $0F, $B7, $67, $F7, $6F, $AD, $AD, $FA, $FA, $7F, $40, $FF, $1F, $FF ; .w..g.o.....@...
-  7A77: DB $DF, $EF, $CF, $EF, $DF, $BF, $DF, $AD, $AD, $FA, $FA, $FF, $03, $FF, $F8, $FF ; ................
-  7A87: DB $FB, $F7, $F3, $D5, $FB, $FD, $FB, $AD, $AD, $FA, $FA, $7F, $7F, $D6, $16, $F9 ; ................
-  7A97: DB $C1, $FF, $F1, $EF, $E6, $EF, $F6, $BF, $2F, $BE, $6F, $D7, $6F, $D7, $67, $B6 ; ......../.o.o.g.
-  7AA7: DB $2F, $B7, $6F, $9E, $6F, $BA, $6F, $FB, $DF, $BA, $DF, $A6, $CF, $E7, $DF, $ED ; /.o.o.o.........
-  7AB7: DB $DF, $EF, $DF, $E7, $DF, $EB, $DF, $DF, $FB, $FF, $FB, $D7, $F3, $D5, $FB, $D5 ; ................
-  7AC7: DB $FB, $45, $FB, $05, $FB, $96, $FB, $FD, $F4, $FD, $F6, $FF, $F6, $ED, $E6, $AD ; .E..............
-  7AD7: DB $F4, $FD, $F6, $BF, $F6, $EB, $F6, $D9, $6F, $DA, $6F, $F9, $6F, $D3, $67, $B5 ; ........o.o.o.g.
-  7AE7: DB $2F, $B9, $6F, $BA, $6F, $92, $6F, $EB, $DF, $E7, $DF, $E5, $CF, $65, $DF, $A8 ; /.o.o.o......e..
-  7AF7: DB $DF, $2A, $DF, $20, $DF, $28, $DF, $57, $FB, $56, $FB, $55, $F3, $14, $FB, $14 ; .*. .(.W.V.U....
-  7B07: DB $FB, $25, $FB, $A4, $FB, $86, $FB, $6F, $F6, $ED, $F6, $6F, $F6, $CF, $E6, $49 ; .%.....o...o...I
-  7B17: DB $F4, $59, $F6, $1B, $F6, $8F, $F6, $D0, $6F, $92, $67, $90, $2F, $97, $68, $B8 ; .Y......o.g./.h.
-  7B27: DB $47, $C0, $3F, $E0, $DF, $7F, $60, $62, $CF, $60, $DF, $3F, $C0, $E0, $1F, $20 ; G.?...`b.`.?... 
-  7B37: DB $DF, $60, $DF, $30, $EF, $FF, $00, $26, $F3, $04, $FB, $FC, $03, $07, $F8, $0C ; .`.0...&........
-  7B47: DB $FB, $0C, $FB, $18, $F7, $FF, $00, $8B, $F6, $09, $E6, $09, $F4, $E9, $16, $1D ; ................
-  7B57: DB $E2, $03, $FC, $0E, $FA, $FD, $05, $AD, $AD, $FB, $FA, $7E, $79, $DD, $C3, $ED ; ...........~y...
-  7B67: DB $D9, $3D, $1B, $EF, $CB, $6F, $5B, $BF, $A0, $FF, $0F, $FF, $EF, $F7, $E7, $F7 ; .=...o[.........
-  7B77: DB $EF, $DF, $EF, $FD, $EF, $5D, $EF, $FD, $05, $FF, $F0, $FF, $F7, $EF, $E7, $AB ; .....]..........
-  7B87: DB $F7, $FB, $F7, $BF, $F7, $FF, $F7, $AD, $AD, $FA, $7A, $FF, $9F, $FE, $C6, $BD ; ..........z.....
-  7B97: DB $99, $BF, $DB, $F6, $D2, $F5, $D9, $B5, $9B, $F5, $D9, $6D, $4B, $ED, $DB, $E7 ; ...........mK...
-  7BA7: DB $DB, $2E, $1B, $F6, $DB, $76, $5B, $D3, $E7, $F3, $EF, $77, $EF, $F6, $EF, $B2 ; .....v[....w....
-  7BB7: DB $EF, $B5, $EF, $75, $EF, $B3, $EF, $EF, $E7, $AB, $F7, $AA, $F7, $8B, $F7, $0B ; ...u............
-  7BC7: DB $F7, $2D, $F7, $AE, $F7, $AD, $F7, $FD, $D9, $B6, $9A, $B7, $D3, $F6, $DA, $FD ; .-..............
-  7BD7: DB $D9, $AF, $DB, $BE, $DA, $B5, $D9, $BE, $9B, $F4, $D9, $6D, $4B, $EE, $DB, $EE ; ...........mK...
-  7BE7: DB $DB, $24, $1B, $F4, $DB, $64, $59, $72, $E7, $F2, $EF, $54, $EF, $55, $EF, $90 ; .$...dYr...T.U..
-  7BF7: DB $EF, $94, $EF, $31, $E7, $B0, $EF, $AA, $E7, $A9, $F7, $28, $F7, $4A, $F7, $48 ; ...1.......(.J.H
-  7C07: DB $F7, $0D, $F7, $0D, $E7, $08, $F7, $BD, $D9, $3E, $9A, $27, $D3, $66, $DA, $6D ; .........>.'.f.m
-  7C17: DB $D9, $3F, $DB, $2E, $DA, $25, $99, $A4, $8B, $E5, $DA, $6E, $51, $F0, $CF, $F0 ; .?...%.....nQ...
-  7C27: DB $EF, $30, $2F, $D0, $CF, $7F, $70, $1F, $E0, $F0, $0F, $10, $EF, $30, $EF, $30 ; .0/...p......0.0
-  7C37: DB $EF, $30, $EF, $30, $EF, $FF, $00, $F8, $07, $0F, $F0, $18, $F7, $18, $F7, $18 ; .0.0............
-  7C47: DB $F7, $18, $F7, $18, $F7, $FF, $00, $25, $D1, $A6, $5A, $77, $8B, $0E, $F2, $19 ; .......%..Zw....
-  7C57: DB $F1, $1F, $F7, $1A, $F2, $FD, $0D, $00, $04, $B9, $01, $1F, $00, $2D, $00, $03 ; .............-..
-  7C67: DB $04, $05, $53, $01, $0E, $FB, $0F, $10, $6E, $01, $06, $07, $08, $09, $0A, $FF ; ..S.....n.......
-  7C77: DB $0B, $0C, $0D, $02, $11, $12, $13, $14, $9F, $15, $16, $17, $18, $02, $11, $00 ; ................
-  7C87: DB $66, $01, $02, $87, $1A, $19, $1A, $11, $00, $62, $00, $BD, $00, $B1, $01, $1E ; f........b......
-  7C97: DB $87, $1B, $1D, $1E, $20, $00, $62, $00, $BD, $00, $B1, $01, $20, $87, $1C, $1F ; .... .b..... ...
-  7CA7: DB $20, $20, $00, $62, $00, $BD, $00, $B1, $01, $21, $1F, $22, $23, $24, $24, $24 ;   .b.....!."#$$$
-  7CB7: DB $62, $00, $BD, $00, $B2, $01, $3F, $25, $26, $27, $28, $28, $28, $62, $00, $BD ; b.....?%&'(((b..
-  7CC7: DB $00, $02, $B2, $01, $29, $1F, $00, $5A, $00, $2F, $13, $1F, $00, $1F, $00, $1F ; ....)..Z./......
-  7CD7: DB $00, $38, $1F, $00, $1F, $00, $1F, $00, $00, $00, $2A, $1F, $00, $5A, $00, $81 ; .8........*..Z..
-  7CE7: DB $2B, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $D2, $00, $2C, $00, $1F ; +............,..
-  7CF7: DB $00, $5A, $00, $2F, $0B, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00 ; .Z./............
-  7D07: DB $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00 ; ................
-  7D17: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F ; ................
-  7D27: DB $00, $00, $1F, $00, $1F, $00, $1D, $00, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D37: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D47: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D57: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D67: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D77: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D87: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7D97: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DA7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DB7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DC7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DD7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DE7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7DF7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E07: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E17: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E27: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E37: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E47: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E57: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E67: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E77: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E87: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7E97: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7EA7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7EB7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7EC7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7ED7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7EE7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7EF7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F07: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F17: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F27: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F37: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F47: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F57: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F67: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F77: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F87: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7F97: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FA7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FB7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FC7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FD7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FE7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
-  7FF7: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF     ; .........
+  68A7: 3C          INC A
+  68A8: EA 12 C9    LD ($C912), A
+  68AB: 3E 00       LD A, $00	; P1
+  68AD: CD 58 16    CALL $1658
+  68B0: FA 22 C8    LD A, ($C822)
+  68B3: C6 04       ADD A, $04	; DIV
+  68B5: FE 08       CP $08
+  68B7: CC 87 69    CALL Z, $6987
+  68BA: FE 09       CP $09
+  68BC: CC 8F 69    CALL Z, $698F
+  68BF: FE 0A       CP $0A
+  68C1: CC 97 69    CALL Z, $6997
+  68C4: FE 0B       CP $0B
+  68C6: CC 9F 69    CALL Z, $699F
+  68C9: FA 31 C8    LD A, ($C831)
+  68CC: FE 71       CP $71
+  68CE: D2 EB 68    JP NC, $68EB
+  68D1: 3C          INC A
+  68D2: EA 31 C8    LD ($C831), A
+  68D5: FE 07       CP $07	; TAC
+  68D7: 28 32       JR Z, $690B	; JR Z +50
+  68D9: FE 54       CP $54
+  68DB: 28 39       JR Z, $6916	; JR Z +57
+  68DD: FE 5A       CP $5A
+  68DF: 28 4B       JR Z, $692C	; JR Z +75
+  68E1: FE 68       CP $68
+  68E3: 28 3C       JR Z, $6921	; JR Z +60
+  68E5: FE 70       CP $70
+  68E7: CA 63 69    JP Z, $6963
+  68EA: C9          RET
+loc_68EB:
+  68EB: 3C          INC A
+  68EC: EA 31 C8    LD ($C831), A
+  68EF: FA 31 C8    LD A, ($C831)
+  68F2: FE 75       CP $75
+  68F4: CA 4D 69    JP Z, $694D
+  68F7: FE 84       CP $84
+  68F9: CA 42 69    JP Z, $6942
+  68FC: FE 90       CP $90
+  68FE: CA 37 69    JP Z, $6937
+  6901: FE 98       CP $98
+  6903: CA 58 69    JP Z, $6958
+  6906: FE D8       CP $D8
+  6908: 28 5F       JR Z, $6969	; JR Z +95
+  690A: C9          RET
+loc_690B:
+  690B: 3E 03       LD A, $03
+  690D: EA 2D C8    LD ($C82D), A
+  6910: 3E 0B       LD A, $0B
+  6912: CD 6B 15    CALL $156B
+  6915: C9          RET
+loc_6916:
+  6916: 3E 03       LD A, $03
+  6918: EA 2D C8    LD ($C82D), A
+  691B: 3E 07       LD A, $07	; TAC
+  691D: CD 6B 15    CALL $156B
+  6920: C9          RET
+loc_6921:
+  6921: 3E 01       LD A, $01	; SB
+  6923: EA 2D C8    LD ($C82D), A
+  6926: 3E 05       LD A, $05	; TIMA
+  6928: CD 6B 15    CALL $156B
+  692B: C9          RET
+loc_692C:
+  692C: 3E 01       LD A, $01	; SB
+  692E: EA 2D C8    LD ($C82D), A
+  6931: 3E 09       LD A, $09
+  6933: CD 6B 15    CALL $156B
+  6936: C9          RET
+loc_6937:
+  6937: 3E 02       LD A, $02	; SC
+  6939: EA 2D C8    LD ($C82D), A
+  693C: 3E 06       LD A, $06	; TMA
+  693E: CD 6B 15    CALL $156B
+  6941: C9          RET
+loc_6942:
+  6942: 3E 02       LD A, $02	; SC
+  6944: EA 2D C8    LD ($C82D), A
+  6947: 3E 0A       LD A, $0A
+  6949: CD 6B 15    CALL $156B
+  694C: C9          RET
+loc_694D:
+  694D: 3E 00       LD A, $00	; P1
+  694F: EA 2D C8    LD ($C82D), A
+  6952: 3E 04       LD A, $04	; DIV
+  6954: CD 6B 15    CALL $156B
+  6957: C9          RET
+loc_6958:
+  6958: 3E 00       LD A, $00	; P1
+  695A: EA 2D C8    LD ($C82D), A
+  695D: 3E 08       LD A, $08
+  695F: CD 6B 15    CALL $156B
+  6962: C9          RET
+loc_6963:
+  6963: 3E 32       LD A, $32
+  6965: CD 52 3F    CALL $3F52
+  6968: C9          RET
+loc_6969:
+  6969: AF          XOR A
+  696A: EA 20 C8    LD ($C820), A
+  696D: 3E 33       LD A, $33
+  696F: CD 52 3F    CALL $3F52
+  6972: 3E 03       LD A, $03
+  6974: EA 0D C8    LD ($C80D), A
+  6977: 3E 0F       LD A, $0F	; IF
+  6979: CD 2A 15    CALL $152A
+  697C: 3E 03       LD A, $03
+  697E: EA 10 C8    LD ($C810), A
+  6981: 3E 01       LD A, $01	; SB
+  6983: EA 13 C8    LD ($C813), A
+  6986: C9          RET
+loc_6987:
+  6987: FA 2B C8    LD A, ($C82B)
+  698A: 3C          INC A
+  698B: EA 2B C8    LD ($C82B), A
+  698E: C9          RET
+loc_698F:
+  698F: FA 2A C8    LD A, ($C82A)
+  6992: 3D          DEC A
+  6993: EA 2A C8    LD ($C82A), A
+  6996: C9          RET
+loc_6997:
+  6997: FA 2A C8    LD A, ($C82A)
+  699A: 3C          INC A
+  699B: EA 2A C8    LD ($C82A), A
+  699E: C9          RET
+loc_699F:
+  699F: FA 2B C8    LD A, ($C82B)
+  69A2: 3D          DEC A
+  69A3: EA 2B C8    LD ($C82B), A
+  69A6: C9          RET
+loc_69A7:
+  69A7: CB 3C       SRL H
+  69A9: CB 1D       RR L
+  69AB: CB 3C       SRL H
+  69AD: CB 1D       RR L
+  69AF: CB 3C       SRL H
+  69B1: CB 1D       RR L
+  69B3: CB 3C       SRL H
+  69B5: CB 1D       RR L
+  69B7: 7D          LD A, L
+  69B8: E0 A4       LDH ($A4), A
+  69BA: 79          LD A, C
+  69BB: C6 09       ADD A, $09
+  69BD: 6F          LD L, A
+  69BE: 78          LD A, B
+  69BF: CE 00       ADC A, $00	; P1
+  69C1: 67          LD H, A
+  69C2: CB 3C       SRL H
+  69C4: CB 1D       RR L
+  69C6: CB 3C       SRL H
+  69C8: CB 1D       RR L
+  69CA: CB 3C       SRL H
+  69CC: CB 1D       RR L
+  69CE: CB 3C       SRL H
+  69D0: CB 1D       RR L
+  69D2: FA 0C B9    LD A, ($B90C)
+  69D5: 4D          LD C, L
+  69D6: CD 19 0A    CALL $0A19
+  69D9: F0 A4       LDH A, ($A4)
+  69DB: CB 27       SLA A
+  69DD: 85          ADD A, L
+  69DE: 6F          LD L, A
+  69DF: 3E 00       LD A, $00	; P1
+  69E1: 8C          ADC A, H
+  69E2: 67          LD H, A
+  69E3: FA 0D B9    LD A, ($B90D)
+  69E6: 57          LD D, A
+  69E7: FA 0E B9    LD A, ($B90E)
+  69EA: 5F          LD E, A
+  69EB: 19          ADD HL, DE
+  69EC: C9          RET
+; data $69ED-$7FFF (5651 bytes)
+  69ED: DB $00, $04, $EB, $01, $03, $1E, $00, $01, $09, $02, $02, $26, $36, $DE, $22, $00 ; ...........&6.".
+  69FD: DB $22, $23, $24, $25, $A3, $00, $37, $12, $7C, $0A, $02, $F3, $01, $36, $32, $33 ; "#$%..7.|....623
+  6A0D: DB $34, $35, $B3, $02, $F5, $27, $0B, $02, $55, $13, $00, $53, $43, $44, $54, $F2 ; 45...'..U..SCDT.
+  6A1D: DB $B3, $00, $56, $0F, $04, $30, $06, $42, $46, $47, $45, $FC, $0F, $04, $00, $08 ; ..V..0.BFGE.....
+  6A2D: DB $D0, $D1, $AA, $AB, $AC, $AD, $3F, $AE, $AF, $04, $05, $A8, $A9, $A3, $00, $0B ; ......?.........
+  6A3D: DB $04, $FF, $E0, $E1, $BA, $BB, $BC, $BD, $BE, $BF, $CF, $05, $05, $B8, $B9, $A3 ; ................
+  6A4D: DB $00, $0B, $06, $10, $11, $CE, $12, $00, $21, $04, $05, $A5, $00, $0B, $08, $05 ; ........!.......
+  6A5D: DB $05, $0B, $04, $05, $4A, $00, $07, $0B, $0A, $65, $07, $0F, $08, $03, $12, $00 ; ....J....e......
+  6A6D: DB $65, $07, $0F, $08, $0F, $08, $0F, $08, $0F, $08, $0F, $08, $0F, $08, $0F, $08 ; e...............
+  6A7D: DB $30, $0F, $08, $0F, $08, $0F, $08, $09, $08, $16, $17, $85, $08, $0A, $1A, $1B ; 0...............
+  6A8D: DB $01, $13, $14, $00, $14, $15, $A5, $00, $0A, $22, $1F, $00, $00, $1F, $00, $1F ; ........."......
+  6A9D: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00 ; ................
+  6AAD: DB $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F ; ................
+  6ABD: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1D, $00, $00 ; ................
+  6ACD: DB $08, $FD, $FF, $2E, $00, $81, $7E, $B5, $7E, $99, $7E, $FF, $BD, $7E, $AD, $7E ; ......~.~.~..~.~
+  6ADD: DB $81, $7E, $FF, $00, $DF, $D5, $7E, $DD, $7E, $AF, $C0, $00, $BD, $7E, $F5, $9B ; .~....~.~....~..
+  6AED: DB $20, $00, $AD, $20, $01, $88, $FF, $61, $FF, $FF, $9F, $FF, $FE, $FF, $CD, $FF ;  .. ...a........
+  6AFD: DB $62, $FF, $FD, $FF, $10, $04, $5F, $DF, $7C, $FC, $67, $E7, $FF, $1F, $9F, $48 ; b....._.|.g....H
+  6B0D: DB $C8, $7F, $FF, $31, $F1, $FF, $00, $FF, $72, $72, $1F, $1F, $FC, $FC, $FF, $07 ; ...1....rr......
+  6B1D: DB $07, $FE, $FE, $C7, $C7, $3C, $3C, $EE, $11, $06, $03, $FF, $18, $40, $00, $36 ; .....<<......@.6
+  6B2D: DB $FF, $23, $BE, $D4, $06, $33, $FF, $78, $FF, $C7, $60, $04, $8C, $FE, $D0, $07 ; .#...3.x..`.....
+  6B3D: DB $FF, $00, $40, $BF, $8F, $70, $B0, $7B, $40, $A0, $20, $00, $B4, $40, $8D, $70 ; ..@..p.{@. ..@.p
+  6B4D: DB $21, $05, $FF, $00, $FF, $C0, $3F, $40, $3F, $60, $1F, $EF, $98, $07, $C4, $03 ; !.....?@?`......
+  6B5D: DB $21, $06, $0F, $F0, $3F, $FF, $CF, $3F, $DF, $3F, $DF, $1F, $EB, $0F, $FD, $F2 ; !...?..?.?......
+  6B6D: DB $05, $02, $C0, $BF, $E0, $9F, $F8, $67, $B3, $FC, $3B, $0F, $02, $31, $0D, $80 ; .......g..;..1..
+  6B7D: DB $7F, $0B, $02, $10, $FF, $E0, $20, $C0, $20, $C0, $14, $E0, $0D, $FF, $F0, $FF ; ...... . .......
+  6B8D: DB $00, $02, $FD, $01, $FE, $C1, $FF, $3E, $41, $3E, $61, $1E, $9D, $02, $C7, $FF ; .......>A>a.....
+  6B9D: DB $00, $80, $7F, $F7, $08, $80, $7F, $DD, $FF, $22, $7F, $00, $CF, $CF, $FC, $FC ; ........."......
+  6BAD: DB $38, $FF, $38, $00, $FF, $77, $88, $00, $FF, $DD, $FB, $22, $FF, $00, $01, $CE ; 8.8..w....."....
+  6BBD: DB $CE, $38, $38, $AB, $EF, $7E, $BB, $7E, $F5, $20, $11, $BD, $7E, $D9, $AA, $20 ; .88..~.~. ..~.. 
+  6BCD: DB $00, $B5, $20, $11, $62, $A0, $0F, $FE, $20, $10, $61, $FB, $FF, $88, $00, $10 ; .. .b... .a.....
+  6BDD: DB $80, $00, $40, $80, $FF, $FD, $C0, $07, $01, $01, $00, $02, $01, $FD, $03, $FC ; ..@.............
+  6BED: DB $07, $02, $20, $0E, $FF, $E6, $E6, $90, $90, $C0, $7F, $C0, $A0, $A0, $C0, $C0 ; .. .............
+  6BFD: DB $80, $80, $01, $01, $FF, $CB, $CB, $15, $15, $03, $03, $05, $05, $BF, $02, $02 ; ................
+  6C0D: DB $01, $01, $92, $60, $A1, $0F, $A0, $FF, $40, $90, $60, $9C, $60, $8F, $70, $80 ; ...`....@.`.`.p.
+  6C1D: DB $BF, $7F, $A2, $01, $22, $01, $02, $20, $00, $04, $FF, $03, $08, $07, $F0, $0F ; ....".. ........
+  6C2D: DB $00, $FF, $1F, $F9, $ED, $A1, $0F, $E0, $0F, $CF, $0F, $F3, $07, $F8, $FF, $00 ; ................
+  6C3D: DB $FF, $FE, $5D, $FE, $DD, $FE, $FD, $BF, $FE, $FD, $FC, $FB, $F8, $F7, $09, $02 ; ..].............
+  6C4D: DB $1F, $7D, $EF, $0F, $02, $F8, $07, $00, $FF, $12, $A2, $0F, $FF, $20, $C0, $10 ; .}........... ..
+  6C5D: DB $E0, $0C, $F0, $03, $FC, $7F, $00, $FF, $A3, $00, $23, $00, $03, $20, $00, $FF ; ..........#.. ..
+  6C6D: DB $05, $02, $09, $06, $F1, $0E, $01, $FE, $FE, $07, $0F, $C9, $49, $FF, $7F, $B6 ; ............I...
+  6C7D: DB $36, $01, $FF, $FE, $77, $88, $01, $FE, $DD, $22, $FE, $FE, $00, $11, $FE, $FE ; 6...w...."......
+  6C8D: DB $38, $38, $CA, $7F, $D2, $FF, $7F, $D6, $7F, $B6, $7F, $BE, $7F, $BF, $7F, $70 ; 88.............p
+  6C9D: DB $B8, $77, $B8, $77, $BA, $7F, $21, $00, $FD, $9C, $20, $00, $FF, $00, $83, $7F ; .w.w..!... .....
+  6CAD: DB $80, $7F, $DC, $07, $02, $A0, $24, $FE, $03, $FE, $07, $02, $FC, $0F, $EF, $FA ; ......$.........
+  6CBD: DB $EF, $FA, $EF, $07, $03, $9C, $7F, $9A, $AE, $E0, $02, $AB, $7E, $AB, $80, $25 ; ............~..%
+  6CCD: DB $95, $20, $00, $99, $EF, $7E, $C9, $7E, $CB, $20, $26, $4C, $B0, $8B, $BF, $70 ; . ...~.~. &L...p
+  6CDD: DB $9A, $61, $A0, $40, $BF, $42, $20, $FF, $FF, $00, $10, $0F, $E8, $07, $2E, $C1 ; .a.@.B .........
+  6CED: DB $02, $BB, $01, $FE, $82, $10, $FF, $00, $0C, $E0, $1B, $23, $FF, $C0, $2E, $C0 ; ...........#....
+  6CFD: DB $68, $80, $4D, $80, $45, $FF, $80, $FF, $00, $18, $07, $04, $03, $62, $FF, $01 ; h.M.E........b..
+  6D0D: DB $BA, $01, $0B, $00, $59, $00, $51, $FE, $00, $2C, $07, $F9, $03, $FD, $03, $FC ; ....Y.Q..,......
+  6D1D: DB $06, $FF, $FA, $0E, $F6, $1C, $E4, $1C, $EC, $FF, $EF, $00, $C0, $3F, $80, $80 ; .............?..
+  6D2D: DB $09, $40, $3F, $20, $9F, $1F, $10, $0F, $10, $0F, $0F, $22, $01, $20, $81, $FF ; .@? .......". ..
+  6D3D: DB $7E, $C1, $BE, $E1, $9E, $F9, $66, $FD, $FD, $3A, $01, $30, $FB, $04, $FC, $0F ; ~.....f..:.0....
+  6D4D: DB $ED, $1E, $BF, $F7, $18, $87, $78, $FB, $04, $01, $31, $07, $FF, $F8, $F7, $18 ; ......x...1.....
+  6D5D: DB $BB, $4C, $FB, $04, $ED, $FF, $12, $C1, $3E, $BF, $70, $B9, $77, $B9, $FB, $77 ; .L......>.p.w..w
+  6D6D: DB $99, $24, $00, $C9, $77, $FF, $00, $BF, $FF, $7F, $BF, $5F, $BF, $7F, $BD, $7F ; .$..w......_....
+  6D7D: DB $B3, $6F, $7F, $BC, $5F, $80, $62, $0F, $FF, $F6, $F0, $30, $FF, $FE, $9F, $FE ; .o.._.b....0....
+  6D8D: DB $EF, $F6, $01, $FE, $FA, $EF, $0F, $32, $EF, $36, $20, $00, $3E, $EF, $3C, $73 ; .......2.6 .>.<s
+  6D9D: DB $EF, $34, $20, $00, $07, $14, $BC, $7F, $B4, $20, $00, $7F, $8B, $7E, $83, $7E ; .4 ...... ...~.~
+  6DAD: DB $93, $7E, $85, $20, $10, $FD, $B5, $80, $36, $91, $7E, $BF, $40, $A1, $40, $DF ; .~. ....6.~.@.@.
+  6DBD: DB $A7, $40, $A7, $43, $A7, $80, $00, $9F, $60, $FF, $80, $7F, $FE, $01, $C2, $81 ; .@.C....`.......
+  6DCD: DB $F2, $81, $FF, $F2, $E1, $F2, $81, $C2, $81, $FC, $03, $FF, $00, $FF, $49, $80 ; ..............I.
+  6DDD: DB $68, $83, $24, $C3, $DF, $33, $C0, $18, $E0, $0E, $02, $1C, $49, $00, $FF, $0B ; h.$..3......I...
+  6DED: DB $E0, $12, $E1, $E6, $01, $0C, $03, $FF, $38, $07, $E0, $1F, $00, $FF, $18, $E8 ; ........8.......
+  6DFD: DB $FF, $38, $C8, $28, $D8, $68, $98, $4F, $B0, $FF, $72, $8C, $34, $C8, $0F, $F0 ; .8.(.h.O..r.4...
+  6E0D: DB $08, $07, $FE, $21, $00, $04, $03, $E4, $03, $94, $63, $58, $E7, $27, $E0, $1F ; ...!......cX.'..
+  6E1D: DB $09, $22, $01, $20, $FF, $5C, $FF, $FF, $DC, $FF, $FC, $FF, $FC, $FD, $FA, $F9 ; .". .\..........
+  6E2D: DB $FD, $F6, $01, $20, $F1, $0E, $D7, $38, $BF, $40, $FF, $3F, $C0, $7E, $81, $DB ; ... ...8.@.?.~..
+  6E3D: DB $24, $9F, $60, $FF, $FF, $00, $F8, $07, $BD, $46, $FD, $06, $FE, $90, $1C, $01 ; $.`......F......
+  6E4D: DB $FB, $04, $D9, $26, $CE, $31, $87, $C9, $77, $D9, $20, $00, $41, $10, $43, $00 ; ...&.1..w. .A.C.
+  6E5D: DB $01, $10, $AF, $FE, $80, $0F, $BF, $61, $BF, $5F, $9F, $60, $A0, $7D, $5F, $05 ; .......a._.`.}_.
+  6E6D: DB $10, $3F, $FE, $FF, $7E, $3F, $20, $10, $0B, $3A, $EF, $21, $00, $3C, $22, $00 ; .?..~? ..:.!.<".
+  6E7D: DB $C1, $00, $21, $12, $21, $13, $6F, $81, $7F, $82, $7F, $E1, $02, $01, $FE, $25 ; ..!.!.o........%
+  6E8D: DB $13, $EF, $7F, $FE, $0B, $F6, $E1, $47, $40, $BF, $87, $FF, $78, $FF, $00, $FE ; .......G@...x...
+  6E9D: DB $00, $F8, $40, $F3, $F7, $20, $FC, $13, $21, $45, $F0, $0F, $FC, $03, $59, $06 ; ..@.. ..!E....Y.
+  6EAD: DB $A0, $1F, $D1, $49, $FF, $00, $A1, $3B, $55, $31, $1D, $06, $C0, $1F, $FF, $06 ; ...I...;U1......
+  6EBD: DB $20, $37, $B1, $00, $A0, $27, $B3, $4B, $21, $48, $FF, $03, $FC, $1F, $E3, $7F ;  7...'.K!H......
+  6ECD: DB $9F, $FF, $7F, $FA, $40, $4A, $7D, $21, $49, $C0, $3F, $E0, $DF, $F0, $FF, $EF ; ....@J}!I.?.....
+  6EDD: DB $F0, $EF, $B0, $6F, $E0, $9F, $FF, $DF, $00, $03, $FC, $03, $FC, $20, $42, $C0 ; ...o......... B.
+  6EED: DB $7F, $EF, $B0, $7F, $98, $7F, $30, $47, $C2, $3D, $61, $FF, $1E, $31, $0E, $99 ; ......0G.=a..1..
+  6EFD: DB $06, $C9, $06, $F5, $AF, $02, $FD, $02, $BF, $20, $27, $FE, $60, $26, $F9, $BF ; ......... '.`&..
+  6F0D: DB $07, $FF, $00, $E7, $1F, $BF, $60, $2D, $FB, $ED, $04, $A1, $06, $9F, $E0, $00 ; ......`-........
+  6F1D: DB $01, $F8, $FD, $FE, $FE, $07, $31, $49, $C9, $3B, $FF, $07, $FF, $F9, $FF, $07 ; ......1I.;......
+  6F2D: DB $99, $F7, $39, $F7, $C9, $F7, $69, $FF, $F7, $99, $F7, $09, $F7, $F9, $07, $3F ; ..9...i........?
+  6F3D: DB $FF, $E0, $39, $EF, $32, $EF, $3D, $EF, $30, $EB, $EF, $39, $40, $00, $3F, $60 ; ..9.2.=.0..9@.?`
+  6F4D: DB $03, $98, $FF, $37, $BF, $FF, $C1, $FF, $6A, $FF, $97, $E2, $4D, $FF, $FF, $00 ; ...7....j...M...
+  6F5D: DB $90, $FF, $26, $FF, $81, $FF, $28, $F8, $B1, $0B, $01, $53, $0C, $58, $BE, $4D ; ..&...(....S.X.M
+  6F6D: DB $9F, $66, $8F, $7F, $73, $87, $79, $83, $7C, $81, $7E, $65, $0D, $FE, $E2, $4B ; .f..s.y.|.~e...K
+  6F7D: DB $DF, $F0, $4F, $F0, $2F, $60, $9F, $3F, $FF, $03, $7F, $81, $3F, $C0, $81, $3A ; ..O./`.?....?..:
+  6F8D: DB $B3, $5A, $FE, $C4, $01, $6F, $F8, $37, $74, $8B, $24, $DB, $BF, $18, $E7, $C7 ; .Z...o.7t.$.....
+  6F9D: DB $39, $7B, $84, $E7, $01, $00, $FD, $FF, $A1, $0F, $F8, $77, $FC, $3B, $7E, $91 ; 9{.........w.;~.
+  6FAD: DB $FF, $3A, $C5, $12, $ED, $0C, $F3, $3F, $C6, $BF, $1F, $E3, $0F, $F1, $03, $FC ; .:.....?........
+  6FBD: DB $25, $04, $DD, $FD, $22, $C2, $2F, $DE, $F1, $6E, $E9, $16, $49, $F7, $B6, $31 ; %..."./..n..I..1
+  6FCD: DB $CE, $03, $18, $84, $78, $82, $7C, $FF, $82, $7C, $86, $7A, $8C, $74, $FF, $00 ; ....x.|..|.z.t..
+  6FDD: DB $FF, $14, $E3, $12, $E1, $A7, $46, $CF, $88, $FF, $78, $57, $30, $2F, $18, $17 ; ......F...xW0/..
+  6FED: DB $FF, $00, $FF, $61, $A1, $CC, $40, $DE, $40, $CC, $40, $BF, $61, $A1, $7F, $BF ; ...a..@.@.@.a...
+  6FFD: DB $6F, $AF, $01, $18, $C0, $D9, $BF, $21, $00, $61, $36, $B8, $47, $05, $36, $7F ; o......!.a6.G.6.
+  700D: DB $A8, $BF, $78, $A7, $67, $9F, $5F, $A7, $03, $1C, $F8, $FF, $E7, $FC, $2B, $3C ; ..x.g._.......+<
+  701D: DB $CB, $CC, $F3, $F4, $FD, $CB, $21, $62, $2F, $D0, $7F, $AF, $FF, $4F, $3F, $EF ; ......!b/....O?.
+  702D: DB $40, $E3, $43, $E3, $43, $01, $58, $E3, $37, $FF, $E1, $5E, $EF, $D0, $FB, $CA ; @.C.C.X.7..^....
+  703D: DB $FF, $00, $FF, $47, $B8, $98, $60, $E0, $00, $F0, $27, $FF, $FB, $14, $FC, $0B ; ...G..`...'.....
+  704D: DB $BE, $4D, $FF, $00, $3F, $F0, $0F, $0C, $03, $03, $FC, $C1, $2F, $07, $20, $FF ; .M..?......./. .
+  705D: DB $40, $80, $40, $95, $40, $AA, $47, $B8, $2B, $4F, $B6, $00, $21, $1F, $22, $00 ; @.@.@.G.+O..!.".
+  706D: DB $5F, $10, $43, $20, $00, $BE, $03, $20, $7C, $80, $40, $A0, $80, $50, $02, $80 ; _.C ... |.@..P..
+  707D: DB $BE, $00, $44, $3C, $C3, $C2, $01, $01, $80, $58, $01, $DF, $00, $41, $22, $E1 ; ..D<.....X...A".
+  708D: DB $5E, $00, $5F, $FC, $02, $FF, $FC, $DC, $22, $F0, $8F, $F8, $67, $F8, $FF, $37 ; ^._....."...g..7
+  709D: DB $BC, $1B, $FF, $00, $32, $0D, $09, $FF, $06, $05, $02, $07, $80, $03, $C0, $03 ; ....2...........
+  70AD: DB $FF, $E0, $03, $E0, $98, $68, $B0, $50, $A1, $7F, $41, $B3, $63, $BF, $56, $B6 ; .....h.P..A.c.V.
+  70BD: DB $49, $A1, $43, $BF, $6C, $6B, $FC, $CB, $CC, $B3, $E5, $25, $00, $7F, $FF, $6F ; I.C.lk.....%...o
+  70CD: DB $AF, $37, $D6, $1E, $ED, $20, $00, $FF, $E1, $0F, $F4, $0F, $F7, $07, $F8, $FC ; .7... ..........
+  70DD: DB $FF, $3B, $FE, $6D, $EE, $55, $EE, $55, $FF, $FF, $4E, $FF, $4E, $CE, $B1, $80 ; .;.m.U.U..N.N...
+  70ED: DB $7F, $4F, $FF, $B8, $4C, $BF, $3C, $CF, $3F, $C0, $3F, $FF, $CA, $1F, $E2, $06 ; .O..L.<.?.?.....
+  70FD: DB $F9, $00, $FF, $C4, $FF, $3B, $04, $FB, $18, $E7, $F8, $07, $F8, $7F, $A7, $F0 ; .....;..........
+  710D: DB $8F, $C0, $3F, $00, $FF, $40, $0F, $FF, $23, $73, $93, $3B, $CB, $1F, $E7, $0F ; ..?..@..#s.;....
+  711D: DB $FD, $F0, $02, $2D, $80, $FF, $78, $FD, $72, $F9, $5F, $06, $E1, $9E, $C1, $3E ; ...-..x.r._....>
+  712D: DB $30, $4E, $FE, $EB, $1F, $FC, $61, $2D, $E3, $1F, $D0, $2F, $90, $6F, $60, $9F ; 0N....a-.../.o`.
+  713D: DB $3F, $00, $FF, $4F, $B3, $47, $B9, $09, $20, $A2, $6F, $FE, $08, $20, $81, $62 ; ?..O.G.. .o.. .b
+  714D: DB $81, $7E, $63, $9C, $3C, $BD, $C3, $95, $7C, $F2, $ED, $FC, $73, $E0, $1F, $9D ; .~c.<...|...s...
+  715D: DB $FF, $3F, $CE, $1F, $E0, $09, $F6, $06, $F9, $C7, $5E, $8D, $2F, $20, $20, $40 ; .?........^./  @
+  716D: DB $52, $24, $20, $F3, $00, $FB, $0F, $F0, $23, $20, $D1, $2E, $91, $6E, $61, $01 ; R$ .....# ...na.
+  717D: DB $9E, $00, $08, $00, $2F, $01, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00 ; ..../...........
+  718D: DB $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F ; ................
+  719D: DB $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00 ; ................
+  71AD: DB $1F, $00, $1F, $00, $1F, $00, $E0, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $A5 ; ................
+  71BD: DB $00, $FF, $00, $47, $FF, $B9, $8C, $74, $99, $60, $9E, $68, $96, $FF, $64, $92 ; ...G...t.`.h..d.
+  71CD: DB $60, $92, $60, $FF, $00, $F0, $FF, $4F, $98, $17, $CC, $03, $3C, $0B, $34, $FF ; `.`....O....<.4.
+  71DD: DB $13, $24, $03, $6C, $4B, $FF, $00, $01, $FF, $FE, $03, $FC, $1E, $E2, $3D, $CD ; .$.lK.........=.
+  71ED: DB $6A, $FF, $AA, $D5, $55, $EA, $6A, $FF, $00, $FC, $FF, $03, $DE, $D1, $AF, $AC ; j...U.j.........
+  71FD: DB $55, $52, $AF, $BF, $AA, $5B, $56, $BF, $A6, $FF, $30, $04, $7E, $FF, $81, $41 ; UR...[V...0.~..A
+  720D: DB $80, $31, $C0, $0F, $F0, $03, $FF, $FC, $0D, $F0, $FF, $00, $02, $FD, $3F, $FF ; .1............?.
+  721D: DB $C0, $C1, $00, $47, $00, $F9, $06, $61, $F7, $1E, $59, $06, $03, $02, $7F, $BE ; ...G...a..Y.....
+  722D: DB $3F, $CE, $F6, $01, $02, $0F, $F2, $03, $02, $FF, $3C, $FD, $BA, $DF, $F9, $06 ; ?.........<.....
+  723D: DB $E1, $9E, $F9, $00, $04, $40, $BF, $03, $80, $7F, $27, $00, $01, $05, $29, $00 ; .....@....'...).
+  724D: DB $0F, $01, $0F, $01, $0F, $01, $BC, $0F, $01, $07, $01, $02, $FD, $01, $FE, $27 ; ...............'
+  725D: DB $00, $92, $FF, $60, $97, $65, $9F, $69, $9F, $66, $8F, $FF, $77, $87, $79, $81 ; ...`.e.i.f..w.y.
+  726D: DB $7E, $80, $7F, $BC, $FF, $9B, $7C, $5B, $FC, $CB, $FC, $03, $F8, $7F, $07, $F0 ; ~.....|[........
+  727D: DB $0F, $C0, $3F, $00, $FF, $40, $0F, $FF, $2A, $BD, $4C, $5E, $A1, $3F, $CF, $0F ; ..?..@..*.L^.?..
+  728D: DB $FD, $F0, $A1, $05, $EE, $DD, $DC, $33, $30, $CF, $F3, $E0, $DF, $C1, $01, $A1 ; .......30.......
+  729D: DB $06, $11, $E0, $20, $C0, $9F, $20, $C0, $10, $E0, $0C, $E0, $0F, $A1, $07, $45 ; ... .. ........E
+  72AD: DB $FF, $02, $83, $00, $03, $00, $05, $02, $19, $F7, $06, $E1, $1E, $81, $06, $1F ; ................
+  72BD: DB $EE, $3F, $DF, $BF, $3F, $DF, $1F, $EF, $0F, $F3, $03, $02, $FD, $FF, $BA, $FF ; .?..?...........
+  72CD: DB $7C, $FF, $FC, $FD, $FA, $F9, $01, $E6, $03, $02, $C9, $0F, $81, $10, $EB, $0B ; |...............
+  72DD: DB $2F, $00, $2F, $00, $2F, $00, $F0, $2F, $00, $47, $11, $C9, $0F, $81, $10, $3F ; /././../.G.....?
+  72ED: DB $00, $40, $00, $7F, $BF, $3F, $B0, $3F, $AF, $30, $A8, $22, $00, $F0, $00, $1D ; .@...?.?.0."....
+  72FD: DB $51, $13, $81, $13, $D2, $22, $FC, $00, $02, $00, $7F, $FD, $FE, $0D, $FE, $F5 ; Q...."..........
+  730D: DB $06, $15, $22, $00, $FE, $63, $02, $AF, $30, $B0, $30, $BF, $3F, $40, $E3, $3F ; .."..c..0.0.?@.?
+  731D: DB $3F, $66, $24, $65, $03, $63, $02, $F5, $06, $0D, $7F, $0E, $FD, $FE, $02, $FC ; ?f$e.c..........
+  732D: DB $FC, $00, $63, $05, $F8, $67, $00, $63, $04, $67, $00, $00, $00, $80, $00, $E0 ; ..c..g.c.g......
+  733D: DB $AF, $00, $F8, $00, $FE, $40, $00, $E0, $C0, $00, $0F, $7F, $00, $1F, $0F, $1B ; .....@..........
+  734D: DB $0C, $1F, $0B, $25, $00, $FF, $E0, $00, $D0, $E0, $90, $60, $D0, $A0, $FC, $25 ; ...%.......`...%
+  735D: DB $00, $A7, $01, $1B, $0C, $10, $0F, $0F, $00, $3E, $A7, $01, $90, $60, $10, $E0 ; .........>...`..
+  736D: DB $E0, $1F, $2E, $1F, $00, $FE, $0C, $30, $40, $BF, $8F, $70, $9C, $68, $9C, $F5 ; .......0@..p.h..
+  737D: DB $69, $22, $00, $68, $01, $2D, $F8, $07, $08, $07, $AF, $08, $E7, $08, $27, $40 ; i".h.-........'@
+  738D: DB $00, $07, $01, $2E, $19, $FF, $E6, $3F, $D8, $3F, $D0, $1F, $E0, $1F, $F7, $E1 ; .......?.?......
+  739D: DB $3F, $C3, $03, $02, $E0, $1F, $C0, $3F, $FE, $61, $2B, $C0, $BF, $FF, $00, $BC ; ?......?.a+.....
+  73AD: DB $03, $67, $FF, $A4, $59, $99, $5E, $9E, $6F, $AF, $2F, $F7, $CF, $37, $D7, $03 ; .g..Y.^.o./..7..
+  73BD: DB $27, $C0, $3F, $60, $5F, $FF, $30, $2F, $98, $97, $CC, $CB, $FF, $00, $FF, $07 ; '.?`_.0/........
+  73CD: DB $F9, $07, $FA, $0E, $F5, $1C, $EB, $FF, $38, $D7, $38, $D7, $70, $AF, $FF, $00 ; ........8.8.p...
+  73DD: DB $FF, $FA, $81, $E1, $40, $DD, $20, $0D, $F0, $BF, $23, $C0, $1D, $C2, $11, $CE ; ....@. ...#.....
+  73ED: DB $01, $30, $9F, $FF, $60, $BF, $45, $BF, $4A, $BF, $55, $BF, $F7, $4A, $8F, $70 ; .0..`.E.J.U..J.p
+  73FD: DB $05, $04, $C0, $BF, $E0, $1F, $EF, $F8, $27, $FC, $13, $01, $36, $0F, $F0, $3A ; ........'...6..:
+  740D: DB $7F, $CA, $35, $D5, $2A, $CA, $15, $E5, $01, $34, $FE, $03, $06, $40, $3F, $E0 ; ..5.*....4...@?.
+  741D: DB $9F, $D8, $47, $EC, $D1, $2B, $0F, $02, $0F, $02, $06, $02, $E1, $03, $38, $01 ; ..G..+........8.
+  742D: DB $FE, $FF, $81, $7E, $41, $3E, $E1, $9E, $D9, $46, $FB, $ED, $2A, $A2, $0F, $68 ; ...~A>...F..*..h
+  743D: DB $9F, $60, $90, $6F, $BF, $90, $6F, $8F, $70, $80, $7F, $A2, $0F, $07, $FF, $F8 ; .`.o..o.p.......
+  744D: DB $07, $18, $E7, $18, $E7, $F8, $07, $FF, $00, $FF, $3F, $C1, $79, $86, $70, $8F ; ..........?.y.p.
+  745D: DB $BF, $60, $9F, $40, $BF, $40, $BF, $A1, $35, $E0, $FF, $DF, $F0, $EF, $F8, $77 ; .`.@.@..5......w
+  746D: DB $7C, $BB, $3E, $FF, $DD, $1D, $EA, $09, $F6, $06, $F9, $13, $FF, $E3, $19, $E9 ; |.>.............
+  747D: DB $0C, $F4, $06, $FA, $03, $FC, $60, $35, $A1, $37, $FC, $E3, $FE, $E9, $F9, $E0 ; ......`5.7......
+  748D: DB $FF, $EB, $02, $F3, $52, $DF, $2C, $0E, $F1, $FF, $00, $FF, $70, $AF, $78, $87 ; ....R.,.....p.x.
+  749D: DB $A4, $02, $FF, $A5, $00, $9D, $00, $92, $0C, $61, $9E, $FF, $00, $FF, $09, $E6 ; .........a......
+  74AD: DB $05, $F2, $07, $30, $FF, $CB, $00, $3D, $C0, $D3, $2C, $11, $0E, $EF, $E1, $1E ; ...0...=..,.....
+  74BD: DB $9F, $68, $81, $0F, $BF, $55, $9F, $F7, $6A, $9F, $61, $01, $08, $FE, $09, $FE ; .h...U..j.a.....
+  74CD: DB $55, $FF, $FE, $A9, $FE, $55, $FC, $AB, $F8, $57, $7F, $F0, $0F, $00, $FF, $17 ; U....U...W......
+  74DD: DB $E5, $2A, $C2, $0D, $FF, $35, $C5, $1E, $E2, $07, $F8, $00, $FF, $FF, $F6, $55 ; .*...5.........U
+  74ED: DB $AA, $89, $56, $55, $AA, $A9, $8F, $54, $53, $A8, $A7, $0F, $02, $0F, $02, $05 ; ..VU...TS.......
+  74FD: DB $02, $15, $F7, $E5, $0E, $F2, $21, $3A, $F7, $54, $AB, $88, $FF, $57, $54, $AB ; ......!:.T...WT.
+  750D: DB $A8, $55, $52, $A9, $A6, $BF, $F1, $0E, $01, $FE, $FF, $6F, $20, $00, $68, $FB ; .UR........o .h.
+  751D: DB $FF, $6A, $22, $00, $9A, $FF, $FF, $FF, $EF, $BE, $20, $00, $6F, $FF, $A3, $FF ; .j"....... .o...
+  752D: DB $AD, $20, $00, $A3, $FC, $00, $01, $31, $00, $59, $FF, $36, $FF, $70, $FF, $D7 ; . .....1.Y.6.p..
+  753D: DB $77, $FF, $79, $00, $02, $DB, $2A, $00, $FF, $F8, $FE, $11, $00, $98, $F8, $E8 ; w.y...*.........
+  754D: DB $F8, $88, $F8, $68, $FE, $40, $00, $F8, $FF, $0F, $FF, $7B, $FF, $7F, $BB, $FF ; ...h.@.....{....
+  755D: DB $1A, $60, $00, $7B, $FF, $7A, $00, $05, $F7, $2E, $20, $00, $15, $FF, $F2, $20 ; .`.{.z.... .... 
+  756D: DB $04, $D6, $60, $04, $11, $05, $E7, $BF, $FF, $E3, $E2, $05, $21, $06, $FF, $FF ; ..`.........!...
+  757D: DB $FC, $BF, $FF, $ED, $FF, $8D, $FF, $6C, $40, $00, $ED, $EB, $FF, $9D, $00, $08 ; .......l@.......
+  758D: DB $7F, $00, $02, $B3, $FF, $6D, $0A, $02, $08, $B3, $00, $06, $E8, $22, $00, $E1 ; .....m......."..
+  759D: DB $05, $02, $06, $2F, $2C, $00, $1F, $00, $1F, $00, $1F, $00, $15, $00, $00, $08 ; .../,...........
+  75AD: DB $7F, $00, $00, $20, $00, $10, $00, $7C, $40, $00, $01, $38, $82, $00, $0F, $01 ; ... ...|@..8....
+  75BD: DB $0F, $01, $0F, $01, $0F, $01, $0F, $01, $0F, $01, $00, $03, $01, $1F, $00, $1F ; ................
+  75CD: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $90, $1F, $00, $1F, $00 ; ................
+  75DD: DB $1F, $00, $E7, $13, $01, $1C, $00, $CB, $15, $FF, $7D, $F7, $0C, $01, $FF, $0F ; ..........}.....
+  75ED: DB $08, $0F, $0E, $28, $00, $7F, $0F, $FF, $3F, $FF, $FF, $FF, $DA, $24, $00, $F9 ; ...(....?....$..
+  75FD: DB $E6, $C0, $00, $31, $00, $A3, $FF, $6D, $FF, $ED, $FC, $22, $00, $11, $01, $57 ; ...1...m..."...W
+  760D: DB $FF, $CB, $FF, $5B, $FF, $F5, $4B, $80, $00, $5F, $C0, $02, $9F, $FF, $6F, $FF ; ...[..K.._....o.
+  761D: DB $FF, $7C, $FF, $9B, $FF, $E8, $FF, $6B, $FF, $75, $9C, $04, $03, $E7, $00, $02 ; .|.....k.u......
+  762D: DB $42, $FF, $DE, $80, $00, $77, $FF, $FF, $DF, $20, $00, $DC, $FF, $1B, $40, $00 ; B....w... ....@.
+  763D: DB $BF, $DF, $FF, $18, $FF, $FF, $C0, $11, $00, $40, $5E, $67, $00, $3F, $21, $3F ; .........@^g.?!?
+  764D: DB $2F, $20, $00, $22, $62, $00, $AB, $21, $3F, $E1, $07, $DE, $80, $02, $D6, $C0 ; / ."b..!?.......
+  765D: DB $02, $DE, $FB, $FF, $39, $C0, $08, $FD, $FF, $AD, $FF, $95, $BB, $FF, $B5, $40 ; ....9..........@
+  766D: DB $00, $AD, $FF, $BD, $04, $09, $98, $AF, $FF, $EB, $FF, $8B, $00, $07, $8B, $C0 ; ................
+  767D: DB $0A, $EF, $F2, $20, $00, $C7, $40, $08, $21, $00, $77, $FF, $FF, $1F, $77, $11 ; ... ..@.!.w...w.
+  768D: DB $1F, $16, $20, $00, $11, $1F, $17, $22, $00, $55, $1F, $00, $04, $FD, $00, $03 ; .. ....".U......
+  769D: DB $6D, $22, $00, $9E, $C0, $0D, $FD, $FE, $20, $00, $CC, $FF, $F6, $FF, $C6, $FF ; m"...... .......
+  76AD: DB $B9, $B6, $80, $03, $13, $0E, $67, $FF, $DB, $22, $00, $67, $52, $00, $04, $19 ; ......g..".gR...
+  76BD: DB $00, $04, $C3, $03, $16, $C0, $00, $1F, $22, $10, $97, $CD, $FF, $B4, $20, $08 ; ........"..... .
+  76CD: DB $B5, $80, $00, $13, $11, $47, $BA, $04, $03, $DB, $C0, $12, $8F, $FF, $B7, $A0 ; .....G..........
+  76DD: DB $04, $8D, $AB, $FF, $BC, $E0, $09, $BE, $04, $13, $73, $A0, $0A, $31, $4A, $20 ; ..........s..1J 
+  76ED: DB $13, $71, $04, $14, $1B, $C0, $11, $21, $00, $6C, $04, $0B, $55, $47, $04, $0B ; .q.....!.l..UG..
+  76FD: DB $F7, $C0, $16, $83, $20, $0C, $EE, $E4, $15, $5D, $EE, $04, $17, $61, $FF, $AA ; .... ....]...a..
+  770D: DB $22, $00, $6A, $0F, $0B, $5C, $0D, $0B, $04, $0A, $F4, $FF, $C5, $40, $12, $C5 ; ".j..\.......@..
+  771D: DB $04, $1B, $55, $56, $20, $0B, $DD, $20, $00, $DE, $C0, $1C, $F7, $60, $06, $E9 ; ..UV .. .....`..
+  772D: DB $63, $40, $0A, $21, $00, $7B, $00, $12, $03, $1F, $0D, $B8, $20, $00, $65, $00 ; c@.!.{...... .e.
+  773D: DB $03, $0E, $53, $FF, $2D, $22, $12, $73, $D2, $04, $1F, $99, $A0, $14, $21, $00 ; ..S.-".s......!.
+  774D: DB $99, $C0, $20, $FB, $FF, $D5, $FA, $E0, $1D, $6A, $22, $00, $9A, $04, $1F, $7A ; .. ......j"....z
+  775D: DB $FF, $51, $49, $22, $0D, $01, $18, $31, $22, $9C, $00, $19, $8C, $80, $20, $95 ; .QI"...1"..... .
+  776D: DB $88, $04, $23, $63, $60, $1F, $E7, $E0, $06, $01, $0B, $9F, $AA, $80, $21, $7F ; ..#c`.........!.
+  777D: DB $A0, $03, $EA, $E0, $0C, $9B, $C0, $25, $EE, $EA, $E0, $0E, $2A, $E0, $00, $E6 ; .......%....*...
+  778D: DB $20, $01, $2A, $FF, $FF, $FD, $FC, $11, $00, $CC, $FC, $B4, $FC, $84, $FC, $75 ;  .*............u
+  779D: DB $BC, $80, $00, $FC, $A2, $1C, $6C, $FF, $0B, $05, $13, $FD, $FE, $11, $00, $E6 ; ......l.........
+  77AD: DB $FE, $5A, $FE, $42, $FE, $25, $5E, $80, $00, $FE, $02, $27, $E1, $14, $0C, $42 ; .Z.B.%^....'...B
+  77BD: DB $15, $05, $25, $88, $21, $25, $62, $00, $04, $04, $0F, $C0, $16, $03, $17, $31 ; ..%.!%b........1
+  77CD: DB $2C, $C3, $53, $FF, $55, $24, $00, $13, $2D, $0E, $00, $01, $54, $40, $01, $FD ; ,.S.U$..-...T@..
+  77DD: DB $56, $04, $06, $6A, $FE, $A6, $FE, $2E, $FE, $FF, $EE, $FE, $6E, $FE, $FE, $03 ; V..j........n...
+  77ED: DB $03, $03, $A1, $02, $20, $00, $11, $00, $62, $00, $00, $31, $DF, $E0, $17, $36 ; .... ...b..1...6
+  77FD: DB $FA, $20, $29, $D6, $02, $29, $FF, $FF, $AF, $FF, $96, $F2, $00, $29, $94, $80 ; . )..).......)..
+  780D: DB $29, $05, $1F, $6B, $FF, $A7, $FF, $75, $2F, $A0, $28, $6F, $C0, $33, $BB, $FF ; )..k...u/.(o.3..
+  781D: DB $93, $20, $00, $95, $AB, $20, $00, $BB, $C0, $00, $FF, $80, $33, $C1, $33, $6D ; . ... ......3.3m
+  782D: DB $F8, $C0, $1F, $41, $28, $13, $35, $66, $FF, $5A, $FF, $C2, $DB, $FF, $5E, $80 ; ...A(.5f.Z....^.
+  783D: DB $00, $FF, $E0, $11, $00, $A0, $E0, $91, $60, $82, $00, $D0, $00, $04, $35, $7B ; ........`.....5{
+  784D: DB $C0, $1A, $07, $35, $DD, $92, $04, $0C, $EB, $08, $27, $21, $29, $8E, $02, $06 ; ...5......'!)...
+  785D: DB $21, $06, $AD, $7C, $20, $1C, $A1, $06, $FF, $FF, $87, $FF, $BF, $80, $28, $CE ; !..| .........(.
+  786D: DB $0D, $29, $AD, $FF, $21, $A0, $32, $00, $1E, $F8, $E8, $EE, $22, $00, $88, $F8 ; .)..!.2....."...
+  787D: DB $68, $20, $00, $88, $F8, $F8, $BF, $7F, $66, $7F, $5A, $7F, $5E, $22, $00, $5A ; h ......f.Z.^".Z
+  788D: DB $AA, $C0, $00, $7F, $22, $23, $BE, $00, $13, $D5, $20, $00, $D6, $0A, $04, $3C ; ...."#.... ....<
+  789D: DB $56, $E0, $00, $CC, $20, $01, $00, $13, $04, $1E, $07, $07, $FA, $A1, $22, $56 ; V... ........."V
+  78AD: DB $40, $41, $26, $FF, $25, $FF, $76, $BA, $06, $27, $B6, $20, $13, $B6, $FF, $3B ; @A&.%.v..'. ...;
+  78BD: DB $04, $44, $35, $AF, $FF, $D3, $FF, $17, $E0, $2E, $37, $C0, $45, $CF, $3A, $00 ; .D5.......7.E.:.
+  78CD: DB $33, $BE, $42, $0A, $B5, $FF, $CE, $0A, $05, $41, $0C, $56, $0E, $1D, $01, $00 ; 3.B......A.V....
+  78DD: DB $2A, $00, $01, $00, $3F, $4F, $20, $00, $55, $AF, $60, $18, $EB, $02, $11, $1F ; *...?O .U.`.....
+  78ED: DB $02, $23, $1B, $22, $13, $25, $7C, $02, $41, $ED, $00, $41, $03, $3F, $F5, $06 ; .#.".%|.A..A.?..
+  78FD: DB $43, $03, $38, $AA, $00, $28, $F0, $13, $00, $70, $24, $00, $F0, $00, $4C, $6A ; C.8..(...p$...Lj
+  790D: DB $CB, $FF, $79, $00, $4C, $E9, $04, $2A, $21, $47, $57, $FF, $E7, $4D, $FF, $5D ; ..y.L..*!GW..M.]
+  791D: DB $22, $34, $01, $30, $FB, $FF, $1A, $EA, $A0, $38, $69, $42, $30, $FF, $E0, $15 ; "4.0.....8iB0...
+  792D: DB $BF, $FF, $B3, $EA, $40, $49, $A1, $80, $20, $B3, $04, $05, $50, $F0, $30, $5E ; ....@I.. ...P.0^
+  793D: DB $05, $05, $3F, $33, $3F, $2D, $22, $4D, $2F, $80, $00, $D5, $33, $02, $4D, $FF ; ..?3?-"M/...3.M.
+  794D: DB $06, $34, $9D, $02, $39, $F2, $FF, $25, $B2, $E2, $44, $B7, $01, $4B, $C0, $31 ; .4..9..%..D..K.1
+  795D: DB $7F, $00, $48, $01, $53, $5D, $5E, $02, $3D, $DF, $FF, $D7, $A0, $53, $15, $02 ; ..H.S]^.=....S..
+  796D: DB $18, $25, $16, $02, $58, $DF, $80, $44, $E1, $27, $D6, $01, $2B, $0E, $33, $AE ; .%..X..D.'..+.3.
+  797D: DB $01, $10, $6A, $FF, $19, $22, $46, $1B, $04, $5B, $B6, $EA, $00, $53, $B6, $80 ; ..j.."F..[...S..
+  798D: DB $49, $CC, $04, $52, $2B, $FF, $E5, $54, $42, $22, $01, $28, $1F, $80, $5A, $6F ; I..R+..TB".(..Zo
+  799D: DB $20, $0D, $7A, $60, $3C, $94, $00, $41, $04, $02, $EB, $40, $5B, $EB, $80, $02 ;  .z`<..A...@[...
+  79AD: DB $13, $5F, $9B, $58, $02, $3D, $02, $56, $ED, $79, $FF, $F1, $C0, $48, $F6, $60 ; ._.X.=.V.y...H.`
+  79BD: DB $00, $28, $81, $45, $01, $4C, $01, $0D, $F2, $A0, $16, $F5, $42, $46, $0F, $0D ; .(.E.L......BF..
+  79CD: DB $00, $0F, $0D, $0F, $0D, $08, $40, $00, $04, $5B, $F0, $F1, $1E, $00, $F2, $AF ; ......@..[......
+  79DD: DB $18, $00, $F6, $D9, $00, $02, $93, $01, $F7, $0F, $02, $0F, $02, $0F, $02, $0F ; ................
+  79ED: DB $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F, $02 ; ................
+  79FD: DB $0F, $02, $0F, $02, $0F, $02, $60, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $45 ; ......`........E
+  7A0D: DB $02, $F3, $F4, $1E, $00, $01, $F5, $09, $04, $0F, $1A, $0F, $1A, $0F, $06, $0F ; ................
+  7A1D: DB $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $0A, $0D, $0A, $0F, $04, $0F, $06 ; ................
+  7A2D: DB $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $02, $0F, $02, $0F, $02, $0F ; ................
+  7A3D: DB $02, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $02, $0F, $02, $0F, $02 ; ................
+  7A4D: DB $0F, $02, $0F, $02, $0F, $02, $0F, $02, $00, $0F, $02, $0F, $02, $0F, $02, $0D ; ................
+  7A5D: DB $02, $AD, $AD, $FA, $FA, $7F, $7F, $D7, $D4, $FD, $E3, $77, $0F, $B7, $67, $F7 ; ...........w..g.
+  7A6D: DB $6F, $AD, $AD, $FA, $FA, $7F, $40, $FF, $1F, $FF, $DF, $EF, $CF, $EF, $DF, $BF ; o.....@.........
+  7A7D: DB $DF, $AD, $AD, $FA, $FA, $FF, $03, $FF, $F8, $FF, $FB, $F7, $F3, $D5, $FB, $FD ; ................
+  7A8D: DB $FB, $AD, $AD, $FA, $FA, $7F, $7F, $D6, $16, $F9, $C1, $FF, $F1, $EF, $E6, $EF ; ................
+  7A9D: DB $F6, $BF, $2F, $BE, $6F, $D7, $6F, $D7, $67, $B6, $2F, $B7, $6F, $9E, $6F, $BA ; ../.o.o.g./.o.o.
+  7AAD: DB $6F, $FB, $DF, $BA, $DF, $A6, $CF, $E7, $DF, $ED, $DF, $EF, $DF, $E7, $DF, $EB ; o...............
+  7ABD: DB $DF, $DF, $FB, $FF, $FB, $D7, $F3, $D5, $FB, $D5, $FB, $45, $FB, $05, $FB, $96 ; ...........E....
+  7ACD: DB $FB, $FD, $F4, $FD, $F6, $FF, $F6, $ED, $E6, $AD, $F4, $FD, $F6, $BF, $F6, $EB ; ................
+  7ADD: DB $F6, $D9, $6F, $DA, $6F, $F9, $6F, $D3, $67, $B5, $2F, $B9, $6F, $BA, $6F, $92 ; ..o.o.o.g./.o.o.
+  7AED: DB $6F, $EB, $DF, $E7, $DF, $E5, $CF, $65, $DF, $A8, $DF, $2A, $DF, $20, $DF, $28 ; o......e...*. .(
+  7AFD: DB $DF, $57, $FB, $56, $FB, $55, $F3, $14, $FB, $14, $FB, $25, $FB, $A4, $FB, $86 ; .W.V.U.....%....
+  7B0D: DB $FB, $6F, $F6, $ED, $F6, $6F, $F6, $CF, $E6, $49, $F4, $59, $F6, $1B, $F6, $8F ; .o...o...I.Y....
+  7B1D: DB $F6, $D0, $6F, $92, $67, $90, $2F, $97, $68, $B8, $47, $C0, $3F, $E0, $DF, $7F ; ..o.g./.h.G.?...
+  7B2D: DB $60, $62, $CF, $60, $DF, $3F, $C0, $E0, $1F, $20, $DF, $60, $DF, $30, $EF, $FF ; `b.`.?... .`.0..
+  7B3D: DB $00, $26, $F3, $04, $FB, $FC, $03, $07, $F8, $0C, $FB, $0C, $FB, $18, $F7, $FF ; .&..............
+  7B4D: DB $00, $8B, $F6, $09, $E6, $09, $F4, $E9, $16, $1D, $E2, $03, $FC, $0E, $FA, $FD ; ................
+  7B5D: DB $05, $AD, $AD, $FB, $FA, $7E, $79, $DD, $C3, $ED, $D9, $3D, $1B, $EF, $CB, $6F ; .....~y....=...o
+  7B6D: DB $5B, $BF, $A0, $FF, $0F, $FF, $EF, $F7, $E7, $F7, $EF, $DF, $EF, $FD, $EF, $5D ; [..............]
+  7B7D: DB $EF, $FD, $05, $FF, $F0, $FF, $F7, $EF, $E7, $AB, $F7, $FB, $F7, $BF, $F7, $FF ; ................
+  7B8D: DB $F7, $AD, $AD, $FA, $7A, $FF, $9F, $FE, $C6, $BD, $99, $BF, $DB, $F6, $D2, $F5 ; ....z...........
+  7B9D: DB $D9, $B5, $9B, $F5, $D9, $6D, $4B, $ED, $DB, $E7, $DB, $2E, $1B, $F6, $DB, $76 ; .....mK........v
+  7BAD: DB $5B, $D3, $E7, $F3, $EF, $77, $EF, $F6, $EF, $B2, $EF, $B5, $EF, $75, $EF, $B3 ; [....w.......u..
+  7BBD: DB $EF, $EF, $E7, $AB, $F7, $AA, $F7, $8B, $F7, $0B, $F7, $2D, $F7, $AE, $F7, $AD ; ...........-....
+  7BCD: DB $F7, $FD, $D9, $B6, $9A, $B7, $D3, $F6, $DA, $FD, $D9, $AF, $DB, $BE, $DA, $B5 ; ................
+  7BDD: DB $D9, $BE, $9B, $F4, $D9, $6D, $4B, $EE, $DB, $EE, $DB, $24, $1B, $F4, $DB, $64 ; .....mK....$...d
+  7BED: DB $59, $72, $E7, $F2, $EF, $54, $EF, $55, $EF, $90, $EF, $94, $EF, $31, $E7, $B0 ; Yr...T.U.....1..
+  7BFD: DB $EF, $AA, $E7, $A9, $F7, $28, $F7, $4A, $F7, $48, $F7, $0D, $F7, $0D, $E7, $08 ; .....(.J.H......
+  7C0D: DB $F7, $BD, $D9, $3E, $9A, $27, $D3, $66, $DA, $6D, $D9, $3F, $DB, $2E, $DA, $25 ; ...>.'.f.m.?...%
+  7C1D: DB $99, $A4, $8B, $E5, $DA, $6E, $51, $F0, $CF, $F0, $EF, $30, $2F, $D0, $CF, $7F ; .....nQ....0/...
+  7C2D: DB $70, $1F, $E0, $F0, $0F, $10, $EF, $30, $EF, $30, $EF, $30, $EF, $30, $EF, $FF ; p......0.0.0.0..
+  7C3D: DB $00, $F8, $07, $0F, $F0, $18, $F7, $18, $F7, $18, $F7, $18, $F7, $18, $F7, $FF ; ................
+  7C4D: DB $00, $25, $D1, $A6, $5A, $77, $8B, $0E, $F2, $19, $F1, $1F, $F7, $1A, $F2, $FD ; .%..Zw..........
+  7C5D: DB $0D, $00, $04, $B9, $01, $1F, $00, $2D, $00, $03, $04, $05, $53, $01, $0E, $FB ; .......-....S...
+  7C6D: DB $0F, $10, $6E, $01, $06, $07, $08, $09, $0A, $FF, $0B, $0C, $0D, $02, $11, $12 ; ..n.............
+  7C7D: DB $13, $14, $9F, $15, $16, $17, $18, $02, $11, $00, $66, $01, $02, $87, $1A, $19 ; ..........f.....
+  7C8D: DB $1A, $11, $00, $62, $00, $BD, $00, $B1, $01, $1E, $87, $1B, $1D, $1E, $20, $00 ; ...b.......... .
+  7C9D: DB $62, $00, $BD, $00, $B1, $01, $20, $87, $1C, $1F, $20, $20, $00, $62, $00, $BD ; b..... ...  .b..
+  7CAD: DB $00, $B1, $01, $21, $1F, $22, $23, $24, $24, $24, $62, $00, $BD, $00, $B2, $01 ; ...!."#$$$b.....
+  7CBD: DB $3F, $25, $26, $27, $28, $28, $28, $62, $00, $BD, $00, $02, $B2, $01, $29, $1F ; ?%&'(((b......).
+  7CCD: DB $00, $5A, $00, $2F, $13, $1F, $00, $1F, $00, $1F, $00, $38, $1F, $00, $1F, $00 ; .Z./.......8....
+  7CDD: DB $1F, $00, $00, $00, $2A, $1F, $00, $5A, $00, $81, $2B, $1F, $00, $1F, $00, $1F ; ....*..Z..+.....
+  7CED: DB $00, $1F, $00, $1F, $00, $D2, $00, $2C, $00, $1F, $00, $5A, $00, $2F, $0B, $1F ; .......,...Z./..
+  7CFD: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F, $00 ; ................
+  7D0D: DB $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00, $1F ; ................
+  7D1D: DB $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $1F, $00, $00, $1F, $00, $1F, $00 ; ................
+  7D2D: DB $1D, $00, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D3D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D4D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D5D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D6D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D7D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D8D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7D9D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DAD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DBD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DCD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DDD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DED: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7DFD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E0D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E1D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E2D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E3D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E4D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E5D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E6D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E7D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E8D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7E9D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7EAD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7EBD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7ECD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7EDD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7EED: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7EFD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F0D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F1D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F2D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F3D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F4D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F5D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F6D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F7D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F8D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7F9D: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FAD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FBD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FCD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FDD: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FED: DB $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
+  7FFD: DB $FF, $FF, $FF                                   ; ...
 

@@ -25,7 +25,7 @@ generated from the ROM in the repository root; no network access is required.
 
 ```
 Disassemblies/Harvest Moon GBC/
-├── README.md            ← this file
+├── README               ← this file
 ├── tools/
 │   ├── gb_rom.py        ← header/bank parsing + checksum verification
 │   ├── sm83.py          ← SM83/LR35902 instruction decoder (main + CB tables)
@@ -75,7 +75,7 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 * Reset / interrupt vectors (`$0000`-`$0060`), header (`$0100`-`$014F`).
 * Auto-generated labels (`loc_XXXX`) for every jump/call target.
 * Curated names for the engine routines discovered so far (see
-  `BANK0_SYMBOLS` in `tools/disasm.py`).
+  `BANK0_SYMBOLS` and `BANK_SYMBOLS` in `tools/disasm.py`).
 * Hardware registers (`LCDC`, `BGP`, `IF`, `IE`, MBC3 registers, …) and
   inferred game RAM/HRAM names.
 * RST dispatch tables rendered entry-by-entry with their targets and banks.
@@ -86,8 +86,8 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 ## Boot path (bank 0, `$0150`)
 
 1. `DI`, clear `$DFF7`, reset MBC3 (`$4000`=0, `$2000`=1), `SP=$DFEF`.
-2. Clear `$FF80-$FFFF` and `$DD00-$DDFF`, SGB-reset the Palettes/PI
-   (`$2242`), clear palette/OAM regs.
+2. Clear `$FF80-$FFFF` and `$DD00-$DDFF`, install the OAM DMA stub into HRAM
+   `$FF80` (`install_oam_dma_stub`, `$2242`), clear palette/OAM regs.
 3. `sound_init` (`$2527`), set `$8D` (vblank counter) = 2, wait for VBlank.
 4. Clear VRAM `$8000-$9FFF` and WRAM `$C000-$DBFF`.
 5. Read `$DFF7`; if it equals `$11`, set `($C0BB)=1`, `($C0BC)=0`, else
@@ -102,11 +102,179 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 
 | Vector | Address | Purpose |
 |---|---|---|
-| `$0040` | `$04C7` | VBlank — main game tick |
+| `$0040` | `$04C7` (`vblank_handler`) | VBlank — main game tick |
 | `$0048` | `$3311` | STAT / LCD |
 | `$0050` | `$33F9` | Timer (reloads `TIMA`/`TAC`) |
 | `$0058` | `$3408` | Serial (calls far bank `$1F` `$67A7`) |
 | `$0060` | `$0060` | Joypad (`RETI` only; manual polling at `$0061`) |
+
+## Engine routines (bank 0)
+
+Named in `BANK0_SYMBOLS` (`tools/disasm.py`):
+
+| Address | Name | Notes |
+|---|---|---|
+| `$04C7` | `vblank_handler` | pushes regs, sets LCDC bit 1, runs the per-frame tick |
+| `$055C` | `vblank_exit` | pops regs and returns (shared exit path) |
+| `$0561` | `vblank_counter_tick` | increments `$FF8D`, calls `sound_update`, jumps to exit |
+| `$056C` | `mode_dispatch` | `A = ($C0A7)+($C0BC)`, then `RST $08` through the table at `$0576` |
+| `$0673` | `time_tick` | calendar clock; see below |
+| `$070B` | `set_hour_data` | indexes the 3-byte hour table at `$0763` |
+| `$07AB` | `set_day_data` | indexes the day table at `$087B` |
+| `$08B7` | `set_season_data` | indexes the 6-byte season table at `$08E1` |
+| `$09C9` | `div_hl_a` | 16-bit ÷ 8-bit division |
+| `$0A19` | `mul_bc_a` | 16-bit × 8-bit multiply |
+| `$0A2D` | `apply_scroll_window` | copies HRAM scroll/window regs to `SCY/SCX/WY/WX` |
+| `$0A3E` | `lookup_u16_table` | `HL = table[A*2]` |
+| `$0A47` | `lookup_u24_table` | `HL = table[A*3]` (addr + bank byte) |
+| `$0A55` | `apply_palettes` | copies `$C0A3` block to `BGP/OBP0/OBP1` |
+| `$0A62`/`$0A69` | `copy_tilemap_rows`/`copy_tilemap_row` | copies `B` bytes per row, `HL += $20` |
+| `$0A78` | `copy_map_stream` | `$FF`-terminated stream; `$45`/`$43` switch to HRAM |
+| `$0B0E` | `rng_update_9c` | `$FF9C = $FF9C*5 + $11` (tentative PRNG) |
+| `$0D22` | `load_save_header` | reads SRAM `$A000` through RAM-bank switching into `$C902-$C905` |
+| `$0D90` | `save_slot_time_sram` | copies `$C902-$C905` (slot time) into SRAM `$B886-$B889` |
+| `$2242` | `install_oam_dma_stub` | copies the 10-byte DMA routine at `$2250` to HRAM `$FF80` |
+| `$20DE` | `build_oam_sprite` | appends one sprite to shadow OAM; `$FF99` index, `$FF9B` attr flags |
+| `$2D67` | `update_object_pool` | per-frame loop over the 24-object pool at `$C600` |
+| `$2DA4` | `object_type_dispatch` | RST $08 call of the object-type update table at `$2DA7` |
+| `$2DF2` | `update_object_attrs` | copies object fields into the `$FFA4+` attr scratch block |
+| `$33C4` | `frame_input_tick` | decrements countdown `$CD26`; latches joypad into `$CD24` |
+| `$36F4` | `scene_state_step` | tentative: runs state machine over banked table `$3421` |
+| `$3CF8` | `dialog_frame_update` | tentative: `$CB52/$CB56/$CB57` dialog state machine |
+
+## Time / calendar
+
+`time_tick` (`$0673`) is called from the VBlank handler every 16 frames
+(`($C0BA) & $10`). It is gated by `($CB81)`, `($CB4E)`, `($CB56)` — all must be
+zero — then advances a cascade of SRAM counters:
+
+| SRAM | Name | Wraps at | Meaning |
+|---|---|---|---|
+| `$B880` | `time_subtick` | 30 (`$1E`) | sub-tick |
+| `$B881` | `time_tick2` | 15 (`$0F`) | tick |
+| `$B882` | `time_hour` | 24 (`$18`) | hour of day |
+| `$B883` | `time_day` | 30 (`$1E`) | day of month |
+| `$B884` | `time_season` | 4 | season |
+| `$B885` | `time_year` | 99 (`$63`) | year |
+
+On hour change it calls `set_hour_data` twice (once for the new hour, once
+because the day rolls over at midnight). On day change it calls
+`set_day_data` and `set_season_data`. The derived values land in
+`$B912-$B91A` and `$BA4F-$BA54`.
+
+## Save / SRAM
+
+The cartridge has 8 KiB of battery-backed RAM (MBC3, single RAM bank), so the
+**entire SRAM is visible at `$A000-$BFFF` at all times** (enabled once at boot,
+`$0000=$0A`). The game reads and writes its save state *directly* at absolute
+addresses — there is no copy step. The used region clusters in
+**`$B880-$BA55`**; the time counters above are its first six bytes.
+
+* `load_save_header` (`$0D22`) reads the first bytes of SRAM (`$A000`) and
+  masks them into `$C902-$C905` — the "which save slot / version" header.
+* `rtc_reset` (`$0CD5`) enables SRAM, writes `$6000`=1 and zeroes the MBC3
+  RTC registers (RAM banks `$08-$0C` at `$A000`) — the "set the clock" path.
+* `save_slot_time_sram` (`$0D90`) copies the header time
+  (`$C902-$C905`) into `$B886-$B889`.
+* All other SRAM traffic is direct absolute access from every bank, so the
+  `$B8xx/$B9xx/$BAxx` references throughout the listings are save-state
+  variables, not copies.
+
+Player/screen position block (WRAM, not saved):
+`$C606/$C607` = `player_x` (16-bit), `$C608/$C609` = `player_y` (16-bit),
+`$C60A/$C60B` = screen/draw coords, `$C60D` = facing. Bank 1's
+`player_walk_probe` (`$4A92`) tests a move with `add_bc_hl16` (`$0CCE`)
+and checks collision flags `$CB38/$CB3A`; bank 5 (`$58C3`, `$5965`, `$5A0B`,
+`$5AB5`, `$5B5F`, `$5DC8`) holds the per-direction walk animations.
+
+Hot WRAM (most-referenced absolute addresses across all banks):
+`$C912`, `$C60D`, `$C606`, `$C60A`, `$C60B`, `$C608`, `$CB32`, `$CC17`,
+`$C90E`, `$C64A`, `$C64B`.
+
+### Variable map highlights (via `tools/varmap.py`)
+
+* `$CC16-$CC2A` — menu/dialog state block: `$CC16` state, `$CC17` cursor
+  (index ×8 into the bank-3 page table at `$4380`; wraps at 4).
+* `$B90C-$B90E` — current-map geometry in the save image: width in tiles and
+  a 16-bit offset (bank 1 `$5A83` computes `width × tile + offset`).
+* `$B949/$B95F/$B975/$B98B` — four 22-byte-stride records (48 reads / 6
+  writes each, banks 3/16/35/48) plus a parallel 12-byte-stride set
+  (`$B9A7/$B9B3/$B9BF/$B9CB`) — semantics TBD (animal/crop/NPC records?).
+* `$C80C-$C813` — heavily written per-frame block (banks 1/5/33).
+* `$C64A/$C64B` — two bytes with very heavy write traffic (banks 1/6/8/18/33),
+  likely a tilemap/DMA scratch pair.
+* `$B8EC` — read in 21 banks, written almost never: a global gate flag.
+* `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
+
+## Game object / sprite system
+
+* **Shadow OAM**: WRAM `$C000-$C09F` (40 sprites × 4 bytes). Rebuilt every
+  frame; `vblank_handler` runs the HRAM DMA stub (`CALL $FF80`, installed by
+  `$2242`) to copy it to real OAM.
+* `$FF99` = current shadow-OAM byte index (reset to 0 each frame at `$04F4`;
+  `build_oam_sprite` refuses to add sprite #41, `CP $A0`).
+* `$FF9B` = per-sprite attribute flags used while building (bit 5 = flip).
+* **Object pool**: WRAM `$C600`, 24 records × 32 bytes (`$C600-$C8FF`),
+  walked by `update_object_pool` (`$2D67`) each frame. Record fields (so far):
+  `+0` active flag, `+1` type (indexes the `object_type_dispatch` RST $08
+  table at `$2DA7` → per-type far-call update routines in banks 8/18/5),
+  `+$0E` → `$CB59`, `+$10` → `$CB4B`, `+$14` checked by
+  `update_object_attrs` for attr types 2/3.
+
+## Mode handlers (banks 1-9)
+
+`mode_dispatch` (`$056C`) computes `A = ($C0A7) + ($C0BC)` and `RST $08`s
+into the 84-entry table at `$0576`. The entries resolved so far — each is the
+per-frame handler of one game mode; `$C0A7` is the current mode id, `$C0BC` a
+base offset:
+
+| Index | Bank | Entry | Notes |
+|---|---|---|---|
+| `$00` | 31 | `$702A` | |
+| `$01` | 1 | `$41E2` (`mode01_handler`) | big init sequence, then far bank `$1F` `$789E` |
+| `$02` | 2 | `$52A0` (`mode02_handler`) | far bank `$20` `$5C18` first, then `$0D90` and 9 init calls |
+| `$03` | 3 | `$4128` (`mode03_handler`) | branches on `($B9A1)` nibbles → `$4285`/`$42D7`/`$51EC` |
+| `$04` | 4 | `$4121` (`mode04_handler`) | far bank 1 `$6BA5`; RST $00 state table at `$4157` |
+| `$05` | 5 | `$40C8` (`mode05_handler`) | waits on `$CB4E/$CB4F/$CB56/$CB52` |
+| `$06` | 6 | `$40B9` (`mode06_handler`) | guard on `$CB4E/$CB4F`; body `$40C5` calls `frame_input_tick` |
+| `$0D`/`$0E` | 16 | `$5067`/`$507B` | |
+| `$08`-`$0C` | 14 | `$4140`, `$55DB`, `$5BED`, `$6296`, `$6792` | |
+| `$0F` | 15 | `$6480` | |
+| `$10`-`$12` | 29 | `$40A4`, `$4458`, `$47E2` | |
+| `$13`-`$1B` | 9 | `$40C6` (`mode13_handler`) … `$5733` | guard on `$CB4E/$CB4F`; body `$40D2` calls `frame_input_tick` |
+| `$1C`/`$1D` | 29 | `$533D` | |
+
+Other identified routines outside bank 0:
+
+| Bank | Address | Name | Notes |
+|---|---|---|---|
+| 2 | `$4001` | `farm_screen_init` | mode-2 (farm) screen setup: loads font from bank `$11` to VRAM, builds HUD tilemap at `$9800+`, caches time into `$CBDD-$CBE1`, latches RTC |
+| 2 | `$41DC` | `copy_tile_block` | copies a small tile block to a `$9800+` tilemap address |
+| 2 | `$42B8` | `draw_date_hud` | weekday = (season*30 + day) / 7; writes 4 tiles from the table at `$42EE` |
+| 2 | `$4464` | `compute_day_elapsed` | tentative: computes elapsed-work value into `$CBE4/$CBE5`; init adds it to `$BA10` |
+| 5 | `$58C3` etc. | walk animations | one entry per direction, called via bank 1 wrappers `$69CA`+ |
+
+Bank 2 is the farm/map gameplay mode. Its init accumulates the day's elapsed
+value into `$BA10` (16-bit, in the save image) and refreshes the date/time HUD
+tiles directly at `$9863`/`$9865`/`$986B`/`$986F`.
+
+All handlers start with `save_slot_time_sram` (`$0D90`) and clear
+`$CB5A`/`$CB5B` — `$CB5A/$CB5B` is a per-mode "skip frame" pair set by some
+transitions.
+
+## Dispatch tables (bank 0)
+
+| Table | Kind | Entries | Reached from |
+|---|---|---|---|
+| `$0066` | `RST $08` | 42 | boot-time far calls |
+| `$0297` | `RST $08` | 84 | `boot_dispatch` (`$0278`) |
+| `$0576` | `RST $08` | 84 | `mode_dispatch` (`$056C`) |
+| `$1659` | `RST $08` | 40 | — |
+| `$16E5` | `RST $08` | 121 | — |
+| `$1851` | `RST $08` | 18 | — |
+| `$1888` | `RST $08` | 24 | — |
+| `$18D1` | `RST $08` | 7 | — |
+| `$2DA7` | `RST $08` | 25 | `object_type_dispatch` — per-object-type update routines (banks 8/18/5) |
 
 ## Progress
 
@@ -114,12 +282,26 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 * [x] Full SM83 instruction decoder (all 256 main opcodes + all 256 CB opcodes;
       invalid DMG opcodes render as `DB`).
 * [x] Recursive-traversal disassembler with RST far-call table following.
-* [x] Multi-bank trace across all reachable banks (29 banks, ~79k instructions).
+* [x] Multi-bank trace across all reachable banks (29 banks, ~100.7k
+      instructions; conditional `RET NZ/Z/NC/C` fall-through traced, which
+      recovered 20k more instructions than the previous pass).
 * [x] Code-island recovery for indirectly-reached routines.
-* [ ] Full named symbol table (currently only bank-0 engine routines are named).
+* [x] Bank-0 engine routines named (VBlank, dispatch, time, math, copy, save,
+      OAM/object system, input tick).
+* [x] Time/calendar system identified (`time_tick` + SRAM counters).
+* [x] Save/SRAM region located (`$B880-$BA55`).
+* [x] Sprite/OAM system identified (shadow OAM `$C000`, DMA stub `$FF80`,
+      object pool `$C600` 24×32).
+* [x] Mode handlers named for banks 1-9 (indices `$01`-`$1B` of `$0576`).
+* [x] SRAM addressing model confirmed (direct access, no copy step) and
+      RTC-reset path found (`$0CD5`).
+* [x] Player position block (`$C606-$C60D`) and walk-probe routine found.
+* [x] Variable-reference map tool (`tools/varmap.py`) for systematic
+      read/write analysis of candidate variables.
+* [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
-* [ ] Gameplay-relevant structures: inventory, money, calendar, shipping bin,
-      animal state, etc.
+* [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal
+      state, etc.
 
 ## Conventions
 
