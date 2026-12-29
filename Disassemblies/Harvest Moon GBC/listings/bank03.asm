@@ -337,7 +337,7 @@ loc_42D7:
   42EE: FA EC B8    LD A, ($B8EC)
   42F1: B7          OR A
   42F2: 20 07       JR NZ, $42FB	; JR NZ +7
-  42F4: 3E A9       LD A, $A9
+  42F4: 3E A9       LD A, $A9	; obj_record_id
   42F6: CD 52 3F    CALL $3F52
   42F9: 18 05       JR $4300	; JR +5
 loc_42FB:
@@ -1541,7 +1541,7 @@ loc_4BC9:
   4BF6: CD 58 16    CALL $1658
   4BF9: 18 0A       JR $4C05	; JR +10
 loc_4BFB:
-  4BFB: 3E AA       LD A, $AA
+  4BFB: 3E AA       LD A, $AA	; obj_slot_index
   4BFD: CD 52 3F    CALL $3F52
   4C00: 3E 00       LD A, $00	; P1
   4C02: CD 58 16    CALL $1658

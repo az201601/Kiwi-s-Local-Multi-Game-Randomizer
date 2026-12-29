@@ -1143,7 +1143,7 @@ loc_48C3:
   48D1: C9          RET
 loc_48D2:
   48D2: 7C          LD A, H
-  48D3: FE A9       CP $A9
+  48D3: FE A9       CP $A9	; obj_record_id
   48D5: 30 09       JR NC, $48E0	; JR NC +9
   48D7: FE A8       CP $A8	; mul_scratch_a8
   48D9: 38 08       JR C, $48E3	; JR C +8

@@ -538,7 +538,7 @@ loc_442E:
   445E: 3E 63       LD A, $63
   4460: EA 85 B8    LD ($B885), A
   4463: C9          RET
-compute_day_elapsed:
+time_catchup_newyear:
   4464: FA DD CB    LD A, ($CBDD)
   4467: 47          LD B, A
   4468: FA 85 B8    LD A, ($B885)
@@ -596,7 +596,7 @@ loc_4482:
   44CE: EA 81 B8    LD ($B881), A
   44D1: EA 80 B8    LD ($B880), A
   44D4: C9          RET
-loc_44D5:
+day_tick_reset6:
   44D5: FA 82 B8    LD A, ($B882)
   44D8: D6 06       SUB $06	; TMA
   44DA: 47          LD B, A
@@ -612,7 +612,7 @@ loc_44D5:
   44F0: EA 81 B8    LD ($B881), A
   44F3: EA 80 B8    LD ($B880), A
   44F6: C9          RET
-loc_44F7:
+final_phase_check:
   44F7: FA 9C B8    LD A, ($B89C)
   44FA: FE 01       CP $01	; SB
   44FC: 28 08       JR Z, $4506	; JR Z +8
@@ -645,7 +645,7 @@ loc_4528:
   452D: 3E 80       LD A, $80
   452F: EA EB B8    LD ($B8EB), A
   4532: C9          RET
-loc_4533:
+newyear_stamina_reset:
   4533: FA 84 B8    LD A, ($B884)
   4536: FE 03       CP $03
   4538: C0          RET NZ
@@ -1153,7 +1153,7 @@ loc_48D1:
   48DF: C9          RET
 loc_48E0:
   48E0: 7C          LD A, H
-  48E1: FE A9       CP $A9
+  48E1: FE A9       CP $A9	; obj_record_id
   48E3: 30 09       JR NC, $48EE	; JR NC +9
   48E5: FE A8       CP $A8	; mul_scratch_a8
   48E7: 38 08       JR C, $48F1	; JR C +8
@@ -2618,7 +2618,7 @@ loc_5315:
   533E: DB $00, $00, $00, $00, $00, $00, $00, $00, $FF, $FF, $FF, $FF, $FF, $FF, $FF, $FF ; ................
   534E: DB $FF, $FF, $FF, $FF, $FF, $00, $00, $00          ; ........
 
-loc_5356:
+fade_update:
   5356: FA 73 CB    LD A, ($CB73)
   5359: B7          OR A
   535A: C8          RET Z
@@ -3391,7 +3391,7 @@ loc_58EA:
   590E: AF          XOR A
   590F: EA 11 C9    LD ($C911), A
   5912: C9          RET
-loc_5913:
+farm_interact_dispatch:
   5913: FA 4F CB    LD A, ($CB4F)
   5916: B7          OR A
   5917: C0          RET NZ
@@ -3825,7 +3825,7 @@ loc_5C69:
   5E31: DB $08, $40, $09, $41, $0A, $42, $0B, $43, $18, $50, $19, $51, $1A, $52, $1B, $53 ; .@.A.B.C.P.Q.R.S
   5E41: DB $58, $40, $59, $41, $5A, $42, $5B, $43, $68, $50, $69, $51, $6A, $52, $6B, $53 ; X@YAZB[ChPiQjRkS
 
-loc_5E51:
+grass_variant_step:
   5E51: FA 76 CB    LD A, ($CB76)
   5E54: B7          OR A
   5E55: C8          RET Z

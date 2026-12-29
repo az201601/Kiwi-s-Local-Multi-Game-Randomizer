@@ -4598,7 +4598,7 @@ loc_64C7:
   64C7: AF          XOR A
   64C8: EA 0E C9    LD ($C90E), A
   64CB: FA 06 C6    LD A, ($C606)
-  64CE: FE A9       CP $A9
+  64CE: FE A9       CP $A9	; obj_record_id
   64D0: 30 1B       JR NC, $64ED	; JR NC +27
   64D2: FA 07 C6    LD A, ($C607)
   64D5: FE 00       CP $00	; P1

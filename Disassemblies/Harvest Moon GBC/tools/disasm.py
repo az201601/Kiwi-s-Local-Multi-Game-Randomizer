@@ -561,6 +561,8 @@ HRAM_NAMES: dict[int, str] = {
     0x00A6: "mul_scratch_a6",
     0x00A7: "mul_scratch_a7",
     0x00A8: "mul_scratch_a8",
+    0x00A9: "obj_record_id",   # object state echoed during hitbox checks (bank4)
+    0x00AA: "obj_slot_index",  # interactable slot index 0-3 (bank4)
     0x00F0: "hram_f0",
     0x00F1: "hram_f1",
     0x00F2: "hram_f2",
@@ -595,6 +597,7 @@ SRAM_NAMES: dict[int, str] = {
     0xBA1F: "timer_event_p2",
     0xB943: "b943_flag",
     0xB944: "b944_flag",
+    0xB924: "b924_event",      # event result triple written at day-9 event (bank2 $4713)
     0xB9A1: "b9a1_state",      # hi/lo nibbles drive mode-3 branch selection
     0xB9A2: "b9a2_state",
     0xB9A7: "interact0_state", # 12-byte-stride records; byte0 $01/$FF = inactive
@@ -602,6 +605,9 @@ SRAM_NAMES: dict[int, str] = {
     0xB9BF: "interact2_state",
     0xB9CB: "interact3_state",
     0xB8DB: "obj_behavior",    # bank08 steering: chooses behavior branch (tentative)
+    0xB8EA: "game_phase",      # $2 = final evaluation phase (bank2 $4528)
+    0xB8EB: "final_deadline",  # final-phase deadline day; $80 = none
+    0xB89C: "b89c_flag",       # gates stamina/final checks (bank2 $44F7)
     0xB8EC: "global_gate",     # read in 21 banks, almost never written
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
@@ -670,6 +676,11 @@ RAM_NAMES: dict[int, str] = {
     0xC600: "object_pool",     # 24 records x 32 bytes
     0xCB59: "obj_field_0e",
     0xCB4B: "obj_field_10",
+    0xCB33: "interact_state",   # farm A-press interaction sub-state (bank2 $5913)
+    0xCB73: "fade_countdown",   # screen fade counter (bank2 $5356)
+    0xCB76: "grass_var_active",
+    0xCB77: "grass_var_idx",
+    0xCB78: "grass_var_req",
     0xCB4E: "cb4e_gate",
     0xCB4F: "scene_transition", # $1D while a mode change is in progress (tentative)
     0xCB50: "mode_override",    # next mode delta written by collapse/event paths (tentative)
@@ -811,8 +822,11 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
     8: {0x5A38: "obj_type05_follow"},   # steering toward $C7A6/$C7A8 target
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
         0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
-        0x4464: "compute_day_elapsed", 0x46E4: "season_event_step",
-        0x4742: "season_event_step2"},
+        0x4464: "time_catchup_newyear", 0x44D5: "day_tick_reset6",
+        0x44F7: "final_phase_check", 0x4533: "newyear_stamina_reset",
+        0x46E4: "season_event_step",
+        0x4742: "season_event_step2", 0x5356: "fade_update",
+        0x5913: "farm_interact_dispatch", 0x5E51: "grass_variant_step"},
     3: {0x4128: "mode03_handler",
         0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
         0x4195: "slot0_step", 0x41D1: "slot1_step",

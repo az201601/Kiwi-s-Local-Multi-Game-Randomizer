@@ -280,7 +280,7 @@ loc_423D:
   426A: 0E E0       LD C, $E0
   426C: CD 5E 19    CALL $195E
   426F: CD A9 0D    CALL $0DA9
-  4272: 3E A9       LD A, $A9
+  4272: 3E A9       LD A, $A9	; obj_record_id
   4274: CD B5 1F    CALL $1FB5
   4277: 22          LD (HL+), A
   4278: CD B5 1F    CALL $1FB5
@@ -293,7 +293,7 @@ loc_423D:
   4283: 67          LD H, A
   4284: CD 9A 19    CALL $199A
   4287: CD A9 0D    CALL $0DA9
-  428A: 3E A9       LD A, $A9
+  428A: 3E A9       LD A, $A9	; obj_record_id
   428C: CD B5 1F    CALL $1FB5
   428F: 22          LD (HL+), A
   4290: CD B5 1F    CALL $1FB5
@@ -306,7 +306,7 @@ loc_423D:
   429B: 67          LD H, A
   429C: CD 9A 19    CALL $199A
   429F: CD A9 0D    CALL $0DA9
-  42A2: 3E A9       LD A, $A9
+  42A2: 3E A9       LD A, $A9	; obj_record_id
   42A4: CD B5 1F    CALL $1FB5
   42A7: 22          LD (HL+), A
   42A8: CD B5 1F    CALL $1FB5

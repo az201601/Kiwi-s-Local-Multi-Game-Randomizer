@@ -210,7 +210,24 @@ Hot WRAM (most-referenced absolute addresses across all banks):
   `season_event_step` (`$46E4`) arms/fires them and writes result flags to
   the save image (`$BA08-$BA0A`, `$BA0C/$BA0D` bit flags, which farm mode
   bit-tests at `$430A`).
+* `$B8EA`/`$B8EB` — game phase / final deadline: bank 2
+  `final_phase_check` (`$44F7`) switches to phase `$02` once the deadline
+  passes (final evaluation), gated by year (`$B885`) == 0.
+* `$CBE4/$CBE5` — 16-bit deadline counter in **game-hours**: decremented by
+  `time_catchup_newyear` (`$4464`) on load catch-up (which also handles the
+  winter-30 6:00 year boundary) and by `day_tick_reset6` (`$44D5`) each
+  day rollover (resets `time_hour` to 6).
 * `$B8EC` — read in 21 banks, written almost never: a global gate flag.
+
+### Pointer tables (16-bit, in-bank)
+
+The varmap companion scan found the major pointer arrays; notable:
+bank 3 `$4E2D` (43 entries, `$4E83-$5143`), bank 18's dialog/cutscene
+table cluster (`$4499`, `$45E5` with 56, `$491D`, `$589A`, …), bank 15/47
+mirror pairs of 15-entry tables, bank 61 `$4C14` (25 entries) and
+`$6E2A` (15), bank 2/34 `$42EE`+ mirrors, and the (page, entry) pair
+table at bank 61 `$4CB1` with 20-byte-stride records at `$CD9F+`.
+Full list reproducible from the scan script in the session notes.
 * `$BA0C/$BA0D` — bit-tested status flags (`BIT 7/BIT 6` of `$BA0C`).
 
 ## Game object / sprite system
@@ -396,6 +413,8 @@ transitions.
 * [x] Stamina/collapse system outlined (`$C90F-$C912`, `$B88D`) and the
       mode-transition convention (`$CB4F`/`$CB50`).
 * [x] Bank 8 identified as object-AI bank (steering toward `$C7A6/$C7A8`).
+* [x] Day-rollover/deadline system mapped (`$CBE4/$CBE5` game-hour counter,
+      final phase `$B8EA/$B8EB`), pointer-table inventory started.
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

@@ -3810,7 +3810,7 @@ loc_5CB8:
   5CC0: 30 2A       JR NC, $5CEC	; JR NC +42
   5CC2: 3E A8       LD A, $A8	; mul_scratch_a8
   5CC4: 22          LD (HL+), A
-  5CC5: 3E A9       LD A, $A9
+  5CC5: 3E A9       LD A, $A9	; obj_record_id
   5CC7: 77          LD (HL), A
   5CC8: 3E 1F       LD A, $1F
   5CCA: 85          ADD A, L
@@ -3818,7 +3818,7 @@ loc_5CB8:
   5CCC: 3E 00       LD A, $00	; P1
   5CCE: 8C          ADC A, H
   5CCF: 67          LD H, A
-  5CD0: 3E AA       LD A, $AA
+  5CD0: 3E AA       LD A, $AA	; obj_slot_index
   5CD2: 22          LD (HL+), A
   5CD3: 3E AB       LD A, $AB
   5CD5: 77          LD (HL), A
