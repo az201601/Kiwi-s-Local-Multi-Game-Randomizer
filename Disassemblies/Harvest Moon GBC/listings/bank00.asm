@@ -468,7 +468,7 @@ loc_0420:
   04B3: DB $A3, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B, $5B ; .[[[[[[[[[[[[[[[
   04C3: DB $5B, $5B, $5B, $A4                              ; [[[.
 
-loc_04C7:
+vblank_handler:
   04C7: F5          PUSH AF
   04C8: C5          PUSH BC
   04C9: D5          PUSH DE
@@ -542,20 +542,20 @@ loc_0529:
   0556: CA B1 01    JP Z, $01B1
   0559: AF          XOR A
   055A: E0 8D       LDH ($8D), A
-loc_055C:
+vblank_exit:
   055C: E1          POP HL
   055D: D1          POP DE
   055E: C1          POP BC
   055F: F1          POP AF
   0560: C9          RET
-loc_0561:
+vblank_counter_tick:
   0561: F0 8D       LDH A, ($8D)
   0563: 3C          INC A
   0564: E0 8D       LDH ($8D), A
   0566: FB          EI
   0567: CD 3A 26    CALL $263A
   056A: 18 F0       JR $055C	; JR -16
-loc_056C:
+mode_dispatch:
   056C: FA BC C0    LD A, ($C0BC)
   056F: 47          LD B, A
   0570: FA A7 C0    LD A, ($C0A7)
@@ -651,7 +651,7 @@ loc_056C:
 ; data $0672-$0672 (1 bytes)
   0672: DB $C9                                             ; .
 
-loc_0673:
+time_tick:
   0673: FA 81 CB    LD A, ($CB81)
   0676: B7          OR A
   0677: C0          RET NZ
@@ -726,7 +726,7 @@ loc_0673:
   0705: 3E 62       LD A, $62
   0707: EA 85 B8    LD ($B885), A
   070A: C9          RET
-loc_070B:
+set_hour_data:
   070B: FA 82 B8    LD A, ($B882)
   070E: 6F          LD L, A
   070F: 26 00       LD H, $00	; P1
@@ -755,7 +755,7 @@ loc_070B:
   078B: DB $34, $35, $0F, $34, $36, $0F, $34, $37, $0F, $34, $38, $0F, $34, $39, $0F, $34 ; 45.46.47.48.49.4
   079B: DB $3A, $0F, $34, $3B, $0F, $34, $3C, $0F, $34, $3D, $0F, $35, $34, $0F, $35, $35 ; :.4;.4<.4=.54.55
 
-loc_07AB:
+set_day_data:
   07AB: FA 83 B8    LD A, ($B883)
   07AE: 6F          LD L, A
   07AF: 26 00       LD H, $00	; P1
@@ -811,7 +811,7 @@ loc_07AB:
   08A4: DB $35, $36, $36, $36, $37, $36, $38, $36, $39, $36, $3A, $36, $3B, $36, $3C, $36 ; 5666768696:6;6<6
   08B4: DB $3D, $37, $34                                   ; =74
 
-loc_08B7:
+set_season_data:
   08B7: FA 84 B8    LD A, ($B884)
   08BA: 6F          LD L, A
   08BB: 26 00       LD H, $00	; P1
@@ -1007,7 +1007,7 @@ loc_0924:
   09C4: C6 13       ADD A, $13
   09C6: E0 97       LDH ($97), A
   09C8: C9          RET
-loc_09C9:
+div_hl_a:
   09C9: D5          PUSH DE
   09CA: 16 10       LD D, $10
   09CC: 5F          LD E, A
@@ -1073,7 +1073,7 @@ loc_09D7:
   0A15: 7A          LD A, D
   0A16: E0 A5       LDH ($A5), A
   0A18: C9          RET
-loc_0A19:
+mul_bc_a:
   0A19: D5          PUSH DE
   0A1A: 21 00 00    LD HL, $0000	; P1
   0A1D: 45          LD B, L
@@ -1089,7 +1089,7 @@ loc_0A24:
   0A29: 20 F5       JR NZ, $0A20	; JR NZ -11
   0A2B: D1          POP DE
   0A2C: C9          RET
-loc_0A2D:
+apply_scroll_window:
   0A2D: F0 91       LDH A, ($91)
   0A2F: E0 42       LDH ($42), A
   0A31: F0 93       LDH A, ($93)
@@ -1099,7 +1099,7 @@ loc_0A2D:
   0A39: F0 96       LDH A, ($96)
   0A3B: E0 4B       LDH ($4B), A
   0A3D: C9          RET
-loc_0A3E:
+lookup_u16_table:
   0A3E: 4F          LD C, A
   0A3F: 06 00       LD B, $00	; P1
   0A41: 09          ADD HL, BC
@@ -1109,6 +1109,7 @@ loc_0A3E:
   0A45: 6F          LD L, A
   0A46: C9          RET
 ; --- code island (reached via indirect/function-pointer call) ---
+lookup_u24_table:
   0A47: 4F          LD C, A
   0A48: 06 00       LD B, $00	; P1
   0A4A: 09          ADD HL, BC
@@ -1122,7 +1123,7 @@ loc_0A3E:
   0A52: 69          LD L, C
   0A53: 60          LD H, B
   0A54: C9          RET
-loc_0A55:
+apply_palettes:
   0A55: 21 A3 C0    LD HL, $C0A3
   0A58: 2A          LD A, (HL+)
   0A59: E0 47       LDH ($47), A
@@ -1131,12 +1132,12 @@ loc_0A55:
   0A5E: 7E          LD A, (HL)
   0A5F: E0 49       LDH ($49), A
   0A61: C9          RET
-loc_0A62:
+copy_tilemap_rows:
   0A62: CD 69 0A    CALL $0A69
   0A65: 0D          DEC C
   0A66: 20 FA       JR NZ, $0A62	; JR NZ -6
   0A68: C9          RET
-loc_0A69:
+copy_tilemap_row:
   0A69: C5          PUSH BC
   0A6A: E5          PUSH HL
 loc_0A6B:
@@ -1151,6 +1152,7 @@ loc_0A6B:
   0A76: C1          POP BC
   0A77: C9          RET
 ; --- code island (reached via indirect/function-pointer call) ---
+copy_map_stream:
   0A78: 1A          LD A, (DE)
   0A79: 13          INC DE
   0A7A: FE FF       CP $FF	; IE
@@ -1256,7 +1258,7 @@ loc_0AC1:
   0B09: 3E 07       LD A, $07	; TAC
   0B0B: FF          RST $38
   0B0C: 18 E1       JR $0AEF	; JR -31
-loc_0B0E:
+rng_update_9c:
   0B0E: F0 9C       LDH A, ($9C)
   0B10: CB 27       SLA A
   0B12: CB 27       SLA A
@@ -1471,7 +1473,7 @@ loc_0CC9:
   0D1D: AF          XOR A
   0D1E: EA 00 40    LD ($4000), A
   0D21: C9          RET
-loc_0D22:
+load_save_header:
   0D22: 3E 0A       LD A, $0A
   0D24: EA FF 1F    LD ($1FFF), A
   0D27: AF          XOR A

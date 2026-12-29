@@ -562,6 +562,32 @@ HRAM_NAMES: dict[int, str] = {
     0x00F5: "hram_f5",
 }
 
+# Game-specific SRAM ($A000-$BFFF, cartridge RAM) names. The save image lives
+# roughly in $B880-$BA55; the time/calendar counters are at $B880-$B885.
+SRAM_NAMES: dict[int, str] = {
+    0xB880: "time_subtick",
+    0xB881: "time_tick2",
+    0xB882: "time_hour",
+    0xB883: "time_day",
+    0xB884: "time_season",
+    0xB885: "time_year",
+    0xB912: "season_data_12",
+    0xB913: "season_data_13",
+    0xB914: "day_data_14",
+    0xB915: "hour_data_15",
+    0xB917: "hour_data_17",
+    0xB918: "hour_data_18",
+    0xB919: "day_data_19",
+    0xB91A: "day_data_1a",
+    0xBA40: "ba40_flag",
+    0xBA4F: "season_data_4f",
+    0xBA50: "season_data_50",
+    0xBA51: "season_data_51",
+    0xBA52: "season_data_52",
+    0xBA53: "day_data_53",
+    0xBA54: "day_data_54",
+}
+
 # Game-specific WRAM ($C000-$DFFF) names observed in bank 0.
 RAM_NAMES: dict[int, str] = {
     0xC0A0: "wram_c0a0",
@@ -607,8 +633,8 @@ RAM_NAMES: dict[int, str] = {
     0xDFF7: "boot_magic",
 }
 
-# Merge hardware + game HRAM/WRAM names for annotation.
-ALL_HW_NAMES = {**HW_NAMES, **HRAM_NAMES, **RAM_NAMES}
+# Merge hardware + game HRAM/WRAM/SRAM names for annotation.
+ALL_HW_NAMES = {**HW_NAMES, **HRAM_NAMES, **RAM_NAMES, **SRAM_NAMES}
 
 BANK0_SYMBOLS: dict[int, str] = {
     0x0000: "rst_00",       # RST $00 vector -> $2160 jump-table dispatcher
@@ -655,6 +681,25 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x263A: "sound_update",
     0x25C5: "sound_far",
     0x25CE: "sound_load",
+    0x04C7: "vblank_handler",
+    0x055C: "vblank_exit",
+    0x0561: "vblank_counter_tick",
+    0x056C: "mode_dispatch",
+    0x0673: "time_tick",
+    0x070B: "set_hour_data",
+    0x07AB: "set_day_data",
+    0x08B7: "set_season_data",
+    0x09C9: "div_hl_a",
+    0x0A19: "mul_bc_a",
+    0x0A2D: "apply_scroll_window",
+    0x0A3E: "lookup_u16_table",
+    0x0A47: "lookup_u24_table",
+    0x0A55: "apply_palettes",
+    0x0A62: "copy_tilemap_rows",
+    0x0A69: "copy_tilemap_row",
+    0x0A78: "copy_map_stream",
+    0x0B0E: "rng_update_9c",
+    0x0D22: "load_save_header",
 }
 
 

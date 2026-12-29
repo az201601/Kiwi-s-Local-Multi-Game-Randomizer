@@ -25,7 +25,7 @@ generated from the ROM in the repository root; no network access is required.
 
 ```
 Disassemblies/Harvest Moon GBC/
-├── README.md            ← this file
+├── README               ← this file
 ├── tools/
 │   ├── gb_rom.py        ← header/bank parsing + checksum verification
 │   ├── sm83.py          ← SM83/LR35902 instruction decoder (main + CB tables)
@@ -102,11 +102,83 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 
 | Vector | Address | Purpose |
 |---|---|---|
-| `$0040` | `$04C7` | VBlank — main game tick |
+| `$0040` | `$04C7` (`vblank_handler`) | VBlank — main game tick |
 | `$0048` | `$3311` | STAT / LCD |
 | `$0050` | `$33F9` | Timer (reloads `TIMA`/`TAC`) |
 | `$0058` | `$3408` | Serial (calls far bank `$1F` `$67A7`) |
 | `$0060` | `$0060` | Joypad (`RETI` only; manual polling at `$0061`) |
+
+## Engine routines (bank 0)
+
+Named in `BANK0_SYMBOLS` (`tools/disasm.py`):
+
+| Address | Name | Notes |
+|---|---|---|
+| `$04C7` | `vblank_handler` | pushes regs, sets LCDC bit 1, runs the per-frame tick |
+| `$055C` | `vblank_exit` | pops regs and returns (shared exit path) |
+| `$0561` | `vblank_counter_tick` | increments `$FF8D`, calls `sound_update`, jumps to exit |
+| `$056C` | `mode_dispatch` | `A = ($C0A7)+($C0BC)`, then `RST $08` through the table at `$0576` |
+| `$0673` | `time_tick` | calendar clock; see below |
+| `$070B` | `set_hour_data` | indexes the 3-byte hour table at `$0763` |
+| `$07AB` | `set_day_data` | indexes the day table at `$087B` |
+| `$08B7` | `set_season_data` | indexes the 6-byte season table at `$08E1` |
+| `$09C9` | `div_hl_a` | 16-bit ÷ 8-bit division |
+| `$0A19` | `mul_bc_a` | 16-bit × 8-bit multiply |
+| `$0A2D` | `apply_scroll_window` | copies HRAM scroll/window regs to `SCY/SCX/WY/WX` |
+| `$0A3E` | `lookup_u16_table` | `HL = table[A*2]` |
+| `$0A47` | `lookup_u24_table` | `HL = table[A*3]` (addr + bank byte) |
+| `$0A55` | `apply_palettes` | copies `$C0A3` block to `BGP/OBP0/OBP1` |
+| `$0A62`/`$0A69` | `copy_tilemap_rows`/`copy_tilemap_row` | copies `B` bytes per row, `HL += $20` |
+| `$0A78` | `copy_map_stream` | `$FF`-terminated stream; `$45`/`$43` switch to HRAM |
+| `$0B0E` | `rng_update_9c` | `$FF9C = $FF9C*5 + $11` (tentative PRNG) |
+| `$0D22` | `load_save_header` | reads SRAM `$A000` through RAM-bank switching into `$C902-$C905` |
+
+## Time / calendar
+
+`time_tick` (`$0673`) is called from the VBlank handler every 16 frames
+(`($C0BA) & $10`). It is gated by `($CB81)`, `($CB4E)`, `($CB56)` — all must be
+zero — then advances a cascade of SRAM counters:
+
+| SRAM | Name | Wraps at | Meaning |
+|---|---|---|---|
+| `$B880` | `time_subtick` | 30 (`$1E`) | sub-tick |
+| `$B881` | `time_tick2` | 15 (`$0F`) | tick |
+| `$B882` | `time_hour` | 24 (`$18`) | hour of day |
+| `$B883` | `time_day` | 30 (`$1E`) | day of month |
+| `$B884` | `time_season` | 4 | season |
+| `$B885` | `time_year` | 99 (`$63`) | year |
+
+On hour change it calls `set_hour_data` twice (once for the new hour, once
+because the day rolls over at midnight). On day change it calls
+`set_day_data` and `set_season_data`. The derived values land in
+`$B912-$B91A` and `$BA4F-$BA54`.
+
+## Save / SRAM
+
+Absolute references to cartridge RAM cluster tightly in **`$B880-$BA55`** —
+that is the save image. The time counters above are its first six bytes.
+`load_save_header` (`$0D22`) reads the first bytes of SRAM bank 0 (`$A000`)
+through the MBC3 RAM-bank register (`$6000`) and masks them into
+`$C902-$C905`, which is the game's "which save slot / which version" header.
+
+Hot WRAM (most-referenced absolute addresses across all banks):
+`$C912`, `$C60D`, `$C606`, `$C60A`, `$C60B`, `$C608`, `$CB32`, `$CC17`,
+`$C90E`, `$C64A`, `$C64B`. `$C606-$C60D` look like a position/coordinate
+block; `$CC17` is heavily used by bank 61 (text/script engine).
+
+## Dispatch tables (bank 0)
+
+| Table | Kind | Entries | Reached from |
+|---|---|---|---|
+| `$0066` | `RST $08` | 42 | boot-time far calls |
+| `$0297` | `RST $08` | 84 | `boot_dispatch` (`$0278`) |
+| `$0576` | `RST $08` | 84 | `mode_dispatch` (`$056C`) |
+| `$1659` | `RST $08` | 40 | — |
+| `$16E5` | `RST $08` | 121 | — |
+| `$1851` | `RST $08` | 18 | — |
+| `$1888` | `RST $08` | 24 | — |
+| `$18D1` | `RST $08` | 7 | — |
+| `$2DA7` | `RST $08` | 25 | — |
 
 ## Progress
 
@@ -114,12 +186,15 @@ single seed (the reset vector) reaches code in 29 of the 64 banks.
 * [x] Full SM83 instruction decoder (all 256 main opcodes + all 256 CB opcodes;
       invalid DMG opcodes render as `DB`).
 * [x] Recursive-traversal disassembler with RST far-call table following.
-* [x] Multi-bank trace across all reachable banks (29 banks, ~79k instructions).
+* [x] Multi-bank trace across all reachable banks (29 banks, ~80k instructions).
 * [x] Code-island recovery for indirectly-reached routines.
-* [ ] Full named symbol table (currently only bank-0 engine routines are named).
+* [x] Bank-0 engine routines named (VBlank, dispatch, time, math, copy, save).
+* [x] Time/calendar system identified (`time_tick` + SRAM counters).
+* [x] Save/SRAM region located (`$B880-$BA55`).
+* [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
-* [ ] Gameplay-relevant structures: inventory, money, calendar, shipping bin,
-      animal state, etc.
+* [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal
+      state, etc.
 
 ## Conventions
 
