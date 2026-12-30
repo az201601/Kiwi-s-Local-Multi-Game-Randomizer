@@ -195,6 +195,16 @@ farm field as a 56×56 grid of tile-state records. Record format
   growth stage (exact species-to-class mapping still TBD — this is the
   randomizer's crop hook).
 
+### Fishing minigame
+
+* `$CC75` = bite trigger; on a press during the bite bank 14 `$4694`
+  adds **+10** to `fishing_score` (`$B9D7`, clamped to 99) and sets
+  `$BA0E = 1`; five consecutive misses (`fishing_strikes` `$B9D9` counts to
+  5) cost **−10** and reset the streak.
+* Farm mode `$4330` spends the score in units of 10 to use a fishing spot
+  (only within the 6:00-20:00 window, checking the deadline counter
+  `$CBE4/$CBE5`), setting `$BA0D` bit 2.
+
 ### Money (`$B8EF-$B8F1`, 24-bit little-endian)
 
 * **money** = `$B8EF` (lo) / `$B8F0` (mid) / `$B8F1` (hi). New game gives

@@ -602,6 +602,8 @@ SRAM_NAMES: dict[int, str] = {
     0xB93E: "shipped_income_hi",
     0xB8FC: "misc_income",     # pending 16-bit credit applied at morning routine
     0xB8FD: "misc_income_hi",
+    0xB9D7: "fishing_score",   # fishing minigame accumulator 0-99 (+10 catch, -10 miss)
+    0xB9D9: "fishing_strikes", # consecutive misses 0-4 in the minigame (bank14 $46CF)
     0xB924: "b924_event",      # event result triple written at day-9 event (bank2 $4713)
     0xB9A1: "b9a1_state",      # hi/lo nibbles drive mode-3 branch selection
     0xB9A2: "b9a2_state",
@@ -615,7 +617,7 @@ SRAM_NAMES: dict[int, str] = {
     0xB8EB: "final_deadline",  # final-phase deadline day; $80 = none
     0xB89F: "weather_variant", # tile/table selector; copied to weather at morning
     0xB8A0: "weather_today",   # 0 clear, 1-3 rain/snow (auto-waters soil)
-    0xB8A1: "race_day_a",      # contest day armed at day 28 (RNG/30, bank2 $5C54)
+    0xB8A1: "contest_day",     # contest day armed at day 28 (RNG/30, bank2 $5C54)
     0xB8A2: "storm_day",       # typhoon scheduler: armed 9 (non-spring) / 29->next
     0xB89C: "b89c_flag",       # gates stamina/final checks (bank2 $44F7)
     0xB8EC: "global_gate",     # read in 21 banks, almost never written
