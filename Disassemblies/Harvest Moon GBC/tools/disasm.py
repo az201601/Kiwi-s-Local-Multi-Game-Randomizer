@@ -832,7 +832,7 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
     1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe",
         0x7821: "daily_schedule_arm",   # arms $CB90 at fixed hours
         0x78E7: "daily_request_run",    # runs the pending $CB90 request
-        0x79ED: "menu_dispatch_79ed"},  # switch on $B88C (menu id 1-10)
+        0x79ED: "delayed_action_run"},  # executes queued $B88C action after $CBF6 delay
     35: {0x4001: "slot_screen_init"},  # paired mode hosting the 4-slot timers
     8: {0x5A38: "obj_type05_follow"},   # steering toward $C7A6/$C7A8 target
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
@@ -843,7 +843,9 @@ BANK_SYMBOLS: dict[int, dict[int, str]] = {
         0x4742: "season_event_step2", 0x5356: "fade_update",
         0x5C27: "arm_random_event_days",
         0x5913: "farm_interact_dispatch", 0x5E51: "grass_variant_step",
-        0x5FC1: "consume_random_counter"},
+        0x5FC1: "consume_random_counter",
+        0x4EE1: "sram_field_scan",      # daily pass over SRAM $A000-$B87F
+        0x4F68: "field_record_growth"},  # advances crop stage hi $11/$12
     3: {0x4128: "mode03_handler",
         0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
         0x4195: "slot0_step", 0x41D1: "slot1_step",

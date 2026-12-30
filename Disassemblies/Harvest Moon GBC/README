@@ -172,6 +172,28 @@ The cartridge has 8 KiB of battery-backed RAM (MBC3, single RAM bank), so the
 addresses — there is no copy step. The used region clusters in
 **`$B880-$BA55`**; the time counters above are its first six bytes.
 
+### Field records (`$A000-$B87F`, 3136 × 2 bytes = 56×56 grid)
+
+`sram_field_scan` (bank 2 `$4EE1`, called daily from `farm_screen_init`
+`$4152`) walks **every 2-byte record of SRAM `$A000-$B87F`** — the whole
+farm field as a 56×56 grid of tile-state records. Record format:
+
+* `hi & $F0` = object type class, dispatched per season
+  (`$40`→`$4F9B`, `$50/$60`→`$4FB0`, `$70/$80`→`$4FB8`, `$90`→`$4FC1`,
+  `$A0`→`$4FCA`, `$B0`→`$4FD3`, `$C0`→`$4FDC`, `$D0`→`$4FE5`,
+  `$E0/$F0`→`$4F5A`). Each handler fires only in its season
+  (`$B884`: 0=spring, 1=summer, 2=fall, 3=winter) and may rewrite the
+  record (e.g. winter turns type-`$4x` into `$43/$48`).
+* `field_record_growth` (`$4F68`) advances **crop growth stages**: records
+  with `lo = 0` and `hi = $11/$12` get `hi` incremented/decremented
+  (direction chosen by `$B8A0` — weather/flag).
+
+This is the farm's tile-state store (soil, seeds, crops with growth stages,
+weeds, materials) — the prime randomizer target alongside the variable
+block below.
+
+Other SRAM notes:
+
 * `load_save_header` (`$0D22`) reads the first bytes of SRAM (`$A000`) and
   masks them into `$C902-$C905` — the "which save slot / version" header.
 * `rtc_reset` (`$0CD5`) enables SRAM, writes `$6000`=1 and zeroes the MBC3
@@ -488,6 +510,9 @@ transitions.
       defaults table.
 * [x] Scheduled daily-request system decoded (`$CB90`, fixed-hour arming,
       random counter consumption `$B8C5-$B8CC`, stat `$B8ED/$B8EE`).
+* [x] **Field-record array found**: SRAM `$A000-$B87F` = 56×56 grid of
+      2-byte tile-state records (crop growth stages, seasonal transforms)
+      scanned daily by `sram_field_scan`.
 * [ ] Full named symbol table for the other 28 banks.
 * [ ] Data tables (maps, item stats, text, graphics) identified and labelled.
 * [ ] Gameplay-relevant structures: inventory, money, shipping bin, animal

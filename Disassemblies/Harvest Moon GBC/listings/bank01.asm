@@ -7603,7 +7603,7 @@ loc_79BE:
   79E7: 3E 00       LD A, $00	; P1
   79E9: CD 58 16    CALL $1658
   79EC: C9          RET
-menu_dispatch_79ed:
+delayed_action_run:
   79ED: FA 8C B8    LD A, ($B88C)
   79F0: B7          OR A
   79F1: C8          RET Z

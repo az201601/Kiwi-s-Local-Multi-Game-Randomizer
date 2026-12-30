@@ -2055,7 +2055,7 @@ loc_4ECB:
   4EDA: EA 3D B9    LD ($B93D), A
   4EDD: EA 3E B9    LD ($B93E), A
   4EE0: C9          RET
-loc_4EE1:
+sram_field_scan:
   4EE1: 21 00 A0    LD HL, $A000
   4EE4: 01 40 0C    LD BC, $0C40
 loc_4EE7:
@@ -2140,7 +2140,7 @@ loc_4F5D:
   4F63: FE 00       CP $00	; P1
   4F65: 20 80       JR NZ, $4EE7	; JR NZ -128
   4F67: C9          RET
-loc_4F68:
+field_record_growth:
   4F68: FA A0 B8    LD A, ($B8A0)
   4F6B: FE 01       CP $01	; SB
   4F6D: 28 1A       JR Z, $4F89	; JR Z +26
