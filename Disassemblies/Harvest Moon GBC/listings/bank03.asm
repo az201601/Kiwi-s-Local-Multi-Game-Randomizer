@@ -171,109 +171,110 @@ loc_415D:
   4180: FA 1B CC    LD A, ($CC1B)
   4183: FE 00       CP $00	; P1
   4185: C0          RET NZ
+slot_dispatch:
   4186: 21 8D 41    LD HL, $418D
   4189: FA 62 CB    LD A, ($CB62)
   418C: C7          RST $00	; P1
 ; RST $00 jump table @ $418D (4 entries: addr lo, addr hi)
-  418D: DB $95, $41   ; [00] -> $4195
-  418F: DB $D1, $41   ; [01] -> $41D1
-  4191: DB $0D, $42   ; [02] -> $420D
-  4193: DB $49, $42   ; [03] -> $4249
+  418D: DB $95, $41   ; [00] -> $4195  ; slot0_step
+  418F: DB $D1, $41   ; [01] -> $41D1  ; slot1_step
+  4191: DB $0D, $42   ; [02] -> $420D  ; slot2_step
+  4193: DB $49, $42   ; [03] -> $4249  ; slot3_step
 
-loc_4195:
+slot0_step:
   4195: 3E 00       LD A, $00	; P1
   4197: EA 62 CB    LD ($CB62), A
   419A: 21 49 B9    LD HL, $B949	; b949_rec0
-  419D: 11 12 BA    LD DE, $BA12
+  419D: 11 12 BA    LD DE, $BA12	; channel_scratch
   41A0: 3E 16       LD A, $16
   41A2: 47          LD B, A
   41A3: CD F8 22    CALL $22F8
   41A6: 21 00 C8    LD HL, $C800
-  41A9: 11 2A CC    LD DE, $CC2A
+  41A9: 11 2A CC    LD DE, $CC2A	; slot_swap_scratch
   41AC: 06 20       LD B, $20
   41AE: CD F8 22    CALL $22F8
   41B1: CD 02 67    CALL $6702
-  41B4: 21 12 BA    LD HL, $BA12
+  41B4: 21 12 BA    LD HL, $BA12	; channel_scratch
   41B7: 11 49 B9    LD DE, $B949	; b949_rec0
   41BA: 3E 16       LD A, $16
   41BC: 47          LD B, A
   41BD: CD F8 22    CALL $22F8
-  41C0: 21 2A CC    LD HL, $CC2A
+  41C0: 21 2A CC    LD HL, $CC2A	; slot_swap_scratch
   41C3: 11 00 C8    LD DE, $C800
   41C6: 06 20       LD B, $20
   41C8: CD F8 22    CALL $22F8
   41CB: 3E 01       LD A, $01	; SB
   41CD: EA 62 CB    LD ($CB62), A
   41D0: C9          RET
-loc_41D1:
+slot1_step:
   41D1: 3E 01       LD A, $01	; SB
   41D3: EA 62 CB    LD ($CB62), A
   41D6: 21 5F B9    LD HL, $B95F	; b949_rec1
-  41D9: 11 12 BA    LD DE, $BA12
+  41D9: 11 12 BA    LD DE, $BA12	; channel_scratch
   41DC: 3E 16       LD A, $16
   41DE: 47          LD B, A
   41DF: CD F8 22    CALL $22F8
   41E2: 21 20 C8    LD HL, $C820
-  41E5: 11 2A CC    LD DE, $CC2A
+  41E5: 11 2A CC    LD DE, $CC2A	; slot_swap_scratch
   41E8: 06 20       LD B, $20
   41EA: CD F8 22    CALL $22F8
   41ED: CD 02 67    CALL $6702
-  41F0: 21 12 BA    LD HL, $BA12
+  41F0: 21 12 BA    LD HL, $BA12	; channel_scratch
   41F3: 11 5F B9    LD DE, $B95F	; b949_rec1
   41F6: 3E 16       LD A, $16
   41F8: 47          LD B, A
   41F9: CD F8 22    CALL $22F8
-  41FC: 21 2A CC    LD HL, $CC2A
+  41FC: 21 2A CC    LD HL, $CC2A	; slot_swap_scratch
   41FF: 11 20 C8    LD DE, $C820
   4202: 06 20       LD B, $20
   4204: CD F8 22    CALL $22F8
   4207: 3E 02       LD A, $02	; SC
   4209: EA 62 CB    LD ($CB62), A
   420C: C9          RET
-loc_420D:
+slot2_step:
   420D: 3E 02       LD A, $02	; SC
   420F: EA 62 CB    LD ($CB62), A
   4212: 21 75 B9    LD HL, $B975	; b949_rec2
-  4215: 11 12 BA    LD DE, $BA12
+  4215: 11 12 BA    LD DE, $BA12	; channel_scratch
   4218: 3E 16       LD A, $16
   421A: 47          LD B, A
   421B: CD F8 22    CALL $22F8
   421E: 21 40 C8    LD HL, $C840
-  4221: 11 2A CC    LD DE, $CC2A
+  4221: 11 2A CC    LD DE, $CC2A	; slot_swap_scratch
   4224: 06 20       LD B, $20
   4226: CD F8 22    CALL $22F8
   4229: CD 02 67    CALL $6702
-  422C: 21 12 BA    LD HL, $BA12
+  422C: 21 12 BA    LD HL, $BA12	; channel_scratch
   422F: 11 75 B9    LD DE, $B975	; b949_rec2
   4232: 3E 16       LD A, $16
   4234: 47          LD B, A
   4235: CD F8 22    CALL $22F8
-  4238: 21 2A CC    LD HL, $CC2A
+  4238: 21 2A CC    LD HL, $CC2A	; slot_swap_scratch
   423B: 11 40 C8    LD DE, $C840
   423E: 06 20       LD B, $20
   4240: CD F8 22    CALL $22F8
   4243: 3E 03       LD A, $03
   4245: EA 62 CB    LD ($CB62), A
   4248: C9          RET
-loc_4249:
+slot3_step:
   4249: 3E 03       LD A, $03
   424B: EA 62 CB    LD ($CB62), A
   424E: 21 8B B9    LD HL, $B98B	; b949_rec3
-  4251: 11 12 BA    LD DE, $BA12
+  4251: 11 12 BA    LD DE, $BA12	; channel_scratch
   4254: 3E 16       LD A, $16
   4256: 47          LD B, A
   4257: CD F8 22    CALL $22F8
   425A: 21 60 C8    LD HL, $C860
-  425D: 11 2A CC    LD DE, $CC2A
+  425D: 11 2A CC    LD DE, $CC2A	; slot_swap_scratch
   4260: 06 20       LD B, $20
   4262: CD F8 22    CALL $22F8
   4265: CD 02 67    CALL $6702
-  4268: 21 12 BA    LD HL, $BA12
+  4268: 21 12 BA    LD HL, $BA12	; channel_scratch
   426B: 11 8B B9    LD DE, $B98B	; b949_rec3
   426E: 3E 16       LD A, $16
   4270: 47          LD B, A
   4271: CD F8 22    CALL $22F8
-  4274: 21 2A CC    LD HL, $CC2A
+  4274: 21 2A CC    LD HL, $CC2A	; slot_swap_scratch
   4277: 11 60 C8    LD DE, $C860
   427A: 06 20       LD B, $20
   427C: CD F8 22    CALL $22F8
@@ -336,7 +337,7 @@ loc_42D7:
   42EE: FA EC B8    LD A, ($B8EC)
   42F1: B7          OR A
   42F2: 20 07       JR NZ, $42FB	; JR NZ +7
-  42F4: 3E A9       LD A, $A9
+  42F4: 3E A9       LD A, $A9	; obj_record_id
   42F6: CD 52 3F    CALL $3F52
   42F9: 18 05       JR $4300	; JR +5
 loc_42FB:
@@ -1540,7 +1541,7 @@ loc_4BC9:
   4BF6: CD 58 16    CALL $1658
   4BF9: 18 0A       JR $4C05	; JR +10
 loc_4BFB:
-  4BFB: 3E AA       LD A, $AA
+  4BFB: 3E AA       LD A, $AA	; obj_slot_index
   4BFD: CD 52 3F    CALL $3F52
   4C00: 3E 00       LD A, $00	; P1
   4C02: CD 58 16    CALL $1658
@@ -5069,7 +5070,7 @@ loc_63BD:
   66FA: 3E F6       LD A, $F6
   66FC: CD 47 0F    CALL $0F47
   66FF: C3 E9 64    JP $64E9
-loc_6702:
+slot_timer_tick:
   6702: FA 24 CC    LD A, ($CC24)
   6705: 47          LD B, A
   6706: FA 62 CB    LD A, ($CB62)
@@ -5281,7 +5282,7 @@ loc_6896:
   689C: C7          RST $00	; P1
 ; RST $00 jump table @ $689D (7 entries: addr lo, addr hi)
   689D: DB $AB, $68   ; [00] -> $68AB
-  689F: DB $E6, $68   ; [01] -> $68E6
+  689F: DB $E6, $68   ; [01] -> $68E6  ; slot_finish
   68A1: DB $1B, $69   ; [02] -> $691B
   68A3: DB $48, $69   ; [03] -> $6948
   68A5: DB $81, $69   ; [04] -> $6981
@@ -5318,7 +5319,7 @@ loc_68DE:
   68DE: 3E 15       LD A, $15
   68E0: CD 87 18    CALL $1887
   68E3: C3 F7 69    JP $69F7
-loc_68E6:
+slot_finish:
   68E6: FA 12 BA    LD A, ($BA12)
   68E9: FE 00       CP $00	; P1
   68EB: 28 0E       JR Z, $68FB	; JR Z +14
@@ -7264,7 +7265,7 @@ loc_7684:
   7697: EA 00 C8    LD ($C800), A
   769A: 18 27       JR $76C3	; JR +39
 loc_769C:
-  769C: 21 06 C8    LD HL, $C806
+  769C: 21 06 C8    LD HL, $C806	; camera_x
   769F: 3E 38       LD A, $38
   76A1: 22          LD (HL+), A
   76A2: 3E 00       LD A, $00	; P1

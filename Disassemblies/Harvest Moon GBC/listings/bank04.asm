@@ -155,7 +155,7 @@ mode04_handler:
 loc_415F:
   415F: 3E 00       LD A, $00	; P1
   4161: EA 1F CC    LD ($CC1F), A
-  4164: 21 A7 B9    LD HL, $B9A7
+  4164: 21 A7 B9    LD HL, $B9A7	; interact0_state
   4167: 11 28 BA    LD DE, $BA28
   416A: 3E 0C       LD A, $0C
   416C: 47          LD B, A
@@ -166,7 +166,7 @@ loc_415F:
   4178: CD F8 22    CALL $22F8
   417B: CD 7F 64    CALL $647F
   417E: 21 28 BA    LD HL, $BA28
-  4181: 11 A7 B9    LD DE, $B9A7
+  4181: 11 A7 B9    LD DE, $B9A7	; interact0_state
   4184: 3E 0C       LD A, $0C
   4186: 47          LD B, A
   4187: CD F8 22    CALL $22F8
@@ -179,7 +179,7 @@ loc_415F:
 loc_419A:
   419A: 3E 01       LD A, $01	; SB
   419C: EA 1F CC    LD ($CC1F), A
-  419F: 21 B3 B9    LD HL, $B9B3
+  419F: 21 B3 B9    LD HL, $B9B3	; interact1_state
   41A2: 11 28 BA    LD DE, $BA28
   41A5: 3E 0C       LD A, $0C
   41A7: 47          LD B, A
@@ -190,7 +190,7 @@ loc_419A:
   41B3: CD F8 22    CALL $22F8
   41B6: CD 7F 64    CALL $647F
   41B9: 21 28 BA    LD HL, $BA28
-  41BC: 11 B3 B9    LD DE, $B9B3
+  41BC: 11 B3 B9    LD DE, $B9B3	; interact1_state
   41BF: 3E 0C       LD A, $0C
   41C1: 47          LD B, A
   41C2: CD F8 22    CALL $22F8
@@ -204,7 +204,7 @@ loc_419A:
 loc_41D6:
   41D6: 3E 02       LD A, $02	; SC
   41D8: EA 1F CC    LD ($CC1F), A
-  41DB: 21 BF B9    LD HL, $B9BF
+  41DB: 21 BF B9    LD HL, $B9BF	; interact2_state
   41DE: 11 28 BA    LD DE, $BA28
   41E1: 3E 0C       LD A, $0C
   41E3: 47          LD B, A
@@ -215,7 +215,7 @@ loc_41D6:
   41EF: CD F8 22    CALL $22F8
   41F2: CD 7F 64    CALL $647F
   41F5: 21 28 BA    LD HL, $BA28
-  41F8: 11 BF B9    LD DE, $B9BF
+  41F8: 11 BF B9    LD DE, $B9BF	; interact2_state
   41FB: 3E 0C       LD A, $0C
   41FD: 47          LD B, A
   41FE: CD F8 22    CALL $22F8
@@ -228,7 +228,7 @@ loc_41D6:
 loc_4211:
   4211: 3E 03       LD A, $03
   4213: EA 1F CC    LD ($CC1F), A
-  4216: 21 CB B9    LD HL, $B9CB
+  4216: 21 CB B9    LD HL, $B9CB	; interact3_state
   4219: 11 28 BA    LD DE, $BA28
   421C: 3E 0C       LD A, $0C
   421E: 47          LD B, A
@@ -239,7 +239,7 @@ loc_4211:
   422A: CD F8 22    CALL $22F8
   422D: CD 7F 64    CALL $647F
   4230: 21 28 BA    LD HL, $BA28
-  4233: 11 CB B9    LD DE, $B9CB
+  4233: 11 CB B9    LD DE, $B9CB	; interact3_state
   4236: 3E 0C       LD A, $0C
   4238: 47          LD B, A
   4239: CD F8 22    CALL $22F8
@@ -909,7 +909,7 @@ loc_4736:
 ; data $4742-$4751 (16 bytes)
   4742: DB $01, $00, $FF, $00, $00, $08, $58, $00, $80, $00, $50, $64, $00, $03, $01, $00 ; ......X...Pd....
 
-loc_4752:
+obj_hitbox_check:
   4752: FA 06 C6    LD A, ($C606)
   4755: D6 08       SUB $08
   4757: 47          LD B, A
@@ -1069,7 +1069,7 @@ loc_4884:
   4884: 3E 00       LD A, $00	; P1
   4886: E0 A4       LDH ($A4), A
   4888: C9          RET
-loc_4889:
+obj_near_flag_set:
   4889: 3E 01       LD A, $01	; SB
   488B: E0 A4       LDH ($A4), A
   488D: C9          RET
@@ -3810,7 +3810,7 @@ loc_5CB8:
   5CC0: 30 2A       JR NC, $5CEC	; JR NC +42
   5CC2: 3E A8       LD A, $A8	; mul_scratch_a8
   5CC4: 22          LD (HL+), A
-  5CC5: 3E A9       LD A, $A9
+  5CC5: 3E A9       LD A, $A9	; obj_record_id
   5CC7: 77          LD (HL), A
   5CC8: 3E 1F       LD A, $1F
   5CCA: 85          ADD A, L
@@ -3818,7 +3818,7 @@ loc_5CB8:
   5CCC: 3E 00       LD A, $00	; P1
   5CCE: 8C          ADC A, H
   5CCF: 67          LD H, A
-  5CD0: 3E AA       LD A, $AA
+  5CD0: 3E AA       LD A, $AA	; obj_slot_index
   5CD2: 22          LD (HL+), A
   5CD3: 3E AB       LD A, $AB
   5CD5: 77          LD (HL), A

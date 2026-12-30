@@ -1290,7 +1290,7 @@ loc_526C:
 loc_5271:
   5271: 06 00       LD B, $00	; P1
   5273: 0E 04       LD C, $04	; DIV
-  5275: 21 A7 B9    LD HL, $B9A7
+  5275: 21 A7 B9    LD HL, $B9A7	; interact0_state
 loc_5278:
   5278: 7E          LD A, (HL)
   5279: FE FF       CP $FF	; IE
@@ -1666,7 +1666,7 @@ loc_552B:
   5534: EA 4A BA    LD ($BA4A), A
   5537: 06 00       LD B, $00	; P1
   5539: 0E 04       LD C, $04	; DIV
-  553B: 21 A7 B9    LD HL, $B9A7
+  553B: 21 A7 B9    LD HL, $B9A7	; interact0_state
 loc_553E:
   553E: 7E          LD A, (HL)
   553F: FE FF       CP $FF	; IE

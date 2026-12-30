@@ -327,8 +327,8 @@ loc_4747:
   474E: FA A2 C0    LD A, ($C0A2)
   4751: CB 6F       BIT 5, A
   4753: C8          RET Z
-  4754: 21 EF B8    LD HL, $B8EF
-  4757: 11 CA CC    LD DE, $CCCA
+  4754: 21 EF B8    LD HL, $B8EF	; money
+  4757: 11 CA CC    LD DE, $CCCA	; money_scratch
   475A: 2A          LD A, (HL+)
   475B: 12          LD (DE), A
   475C: 13          INC DE
@@ -1315,12 +1315,12 @@ loc_5867:
   586A: 11 21 98    LD DE, $9821
   586D: 06 04       LD B, $04	; DIV
   586F: CD F8 22    CALL $22F8
-  5872: 21 EF B8    LD HL, $B8EF
-  5875: 11 CA CC    LD DE, $CCCA
+  5872: 21 EF B8    LD HL, $B8EF	; money
+  5875: 11 CA CC    LD DE, $CCCA	; money_scratch
   5878: 06 03       LD B, $03
   587A: CD F8 22    CALL $22F8
   587D: CD 68 32    CALL $3268
-  5880: 21 CD CC    LD HL, $CCCD
+  5880: 21 CD CC    LD HL, $CCCD	; money_digits
   5883: 11 6D 98    LD DE, $986D
   5886: 06 05       LD B, $05	; TIMA
   5888: CD F8 22    CALL $22F8
@@ -1728,7 +1728,7 @@ loc_592E:
   5B40: 4F          LD C, A
   5B41: 7C          LD A, H
   5B42: 47          LD B, A
-  5B43: 21 A7 B9    LD HL, $B9A7
+  5B43: 21 A7 B9    LD HL, $B9A7	; interact0_state
   5B46: 1E 00       LD E, $00	; P1
   5B48: 79          LD A, C
   5B49: 85          ADD A, L
@@ -1797,7 +1797,7 @@ loc_592E:
   5BAE: FA A5 B9    LD A, ($B9A5)
   5BB1: A7          AND A
   5BB2: CA 05 5C    JP Z, $5C05
-  5BB5: 21 A7 B9    LD HL, $B9A7
+  5BB5: 21 A7 B9    LD HL, $B9A7	; interact0_state
   5BB8: 0E 00       LD C, $00	; P1
   5BBA: 7E          LD A, (HL)
   5BBB: FE FF       CP $FF	; IE
@@ -2571,7 +2571,7 @@ loc_6696:
   67DA: 0E 05       LD C, $05	; TIMA
   67DC: 11 00 98    LD DE, $9800
   67DF: CD A0 31    CALL $31A0
-  67E2: 21 A7 B9    LD HL, $B9A7
+  67E2: 21 A7 B9    LD HL, $B9A7	; interact0_state
   67E5: 0E 0C       LD C, $0C
   67E7: CD 2F 66    CALL $662F
   67EA: 3E 83       LD A, $83

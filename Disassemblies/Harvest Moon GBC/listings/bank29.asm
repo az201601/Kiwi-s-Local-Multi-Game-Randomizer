@@ -79,6 +79,7 @@
   409F: 3E 01       LD A, $01	; SB
   40A1: E0 FF       LDH ($FF), A
   40A3: C9          RET
+mode10_handler:
   40A4: FA 4E CB    LD A, ($CB4E)
   40A7: 47          LD B, A
   40A8: FA 4F CB    LD A, ($CB4F)
@@ -104,7 +105,7 @@ loc_40BB:
   40F3: DB $F1, $40, $43, $58, $04, $58, $58, $18, $43, $58, $04, $18, $18, $00, $43, $58 ; .@CX.XX.CX....CX
   4103: DB $04, $04, $04, $04, $43, $58, $04, $00, $00, $00, $13, $43, $39, $43, $0F, $41 ; ....CX.....C9C.A
 
-loc_4113:
+mode29_common:
   4113: 21 28 CD    LD HL, $CD28
   4116: 2A          LD A, (HL+)
   4117: 66          LD H, (HL)
@@ -600,6 +601,7 @@ loc_442E:
   4438: DB $42, $61, $63, $6B, $55, $70, $5F, $43, $68, $65, $63, $6B, $21, $23, $24, $25 ; BackUp_Check!#$%
   4448: DB $0E, $01, $0E, $01, $0E, $01, $0E, $01, $0E, $01, $0E, $01, $0E, $01, $0E, $01 ; ................
 
+mode11_handler:
   4458: FA 4E CB    LD A, ($CB4E)
   445B: B7          OR A
   445C: C0          RET NZ
@@ -1079,6 +1081,7 @@ loc_474D:
   47DD: 3E 03       LD A, $03
   47DF: E0 FF       LDH ($FF), A
   47E1: C9          RET
+mode12_handler:
   47E2: FA 4E CB    LD A, ($CB4E)
   47E5: 47          LD B, A
   47E6: FA 4F CB    LD A, ($CB4F)
@@ -2391,6 +2394,7 @@ loc_521E:
   5338: 7C          LD A, H
   5339: EA 29 CD    LD ($CD29), A
   533C: C9          RET
+mode1C_handler:
   533D: CD 90 0D    CALL $0D90
   5340: FA 4E CB    LD A, ($CB4E)
   5343: 47          LD B, A

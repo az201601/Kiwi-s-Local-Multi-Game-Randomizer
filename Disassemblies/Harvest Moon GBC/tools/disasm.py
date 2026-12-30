@@ -554,6 +554,7 @@ HRAM_NAMES: dict[int, str] = {
     0x0096: "hram_96",
     0x0097: "hram_97",
     0x0099: "oam_write_index",
+    0x009D: "rng_state",       # indexed through the 256-byte s-box at $0B46
     0x009A: "hram_9a",
     0x009B: "oam_attr_flags",
     0x00A4: "far_bank",
@@ -561,6 +562,8 @@ HRAM_NAMES: dict[int, str] = {
     0x00A6: "mul_scratch_a6",
     0x00A7: "mul_scratch_a7",
     0x00A8: "mul_scratch_a8",
+    0x00A9: "obj_record_id",   # object state echoed during hitbox checks (bank4)
+    0x00AA: "obj_slot_index",  # interactable slot index 0-3 (bank4)
     0x00F0: "hram_f0",
     0x00F1: "hram_f1",
     0x00F2: "hram_f2",
@@ -589,10 +592,53 @@ SRAM_NAMES: dict[int, str] = {
     0xBA40: "ba40_flag",
     0xBA41: "ba41_flag",
     0xBA10: "ba10_worktime",   # 16-bit accumulated day-elapsed (bank2 init adds)
+    0xBA12: "channel_scratch", # 22-byte swap area; scratch[0] = slot type id 0-3
+    0xBA1D: "timer_event_id",  # written when a slot countdown expires ($01/$06)
+    0xBA1E: "timer_event_p1",  # param, armed as $3C
+    0xBA1F: "timer_event_p2",
+    0xB943: "b943_flag",
+    0xB944: "b944_flag",
+    0xB93D: "shipped_income",  # pending 16-bit credit; added into money, then zeroed
+    0xB93E: "shipped_income_hi",
+    0xB8FC: "misc_income",     # pending 16-bit credit applied at morning routine
+    0xB8FD: "misc_income_hi",
+    0xB924: "b924_event",      # event result triple written at day-9 event (bank2 $4713)
+    0xB9A1: "b9a1_state",      # hi/lo nibbles drive mode-3 branch selection
+    0xB9A2: "b9a2_state",
+    0xB9A7: "interact0_state", # 12-byte-stride records; byte0 $01/$FF = inactive
+    0xB9B3: "interact1_state",
+    0xB9BF: "interact2_state",
+    0xB9CB: "interact3_state",
+    0xB8DB: "obj_behavior",    # bank08 steering: chooses behavior branch (tentative)
+    0xB8DB: "obj_behavior",    # bank08 steering: chooses behavior branch (tentative)
+    0xB8EA: "game_phase",      # $2 = final evaluation phase (bank2 $4528)
+    0xB8EB: "final_deadline",  # final-phase deadline day; $80 = none
+    0xB89F: "weather_variant", # tile/table selector; copied to weather at morning
+    0xB8A0: "weather_today",   # 0 clear, 1-3 rain/snow (auto-waters soil)
+    0xB8A1: "race_day_a",      # contest day armed at day 28 (RNG/30, bank2 $5C54)
+    0xB8A2: "storm_day",       # typhoon scheduler: armed 9 (non-spring) / 29->next
+    0xB89C: "b89c_flag",       # gates stamina/final checks (bank2 $44F7)
+    0xB8EC: "global_gate",     # read in 21 banks, almost never written
     0xB8F8: "cycle_tbl_0",     # 3-entry table cycled by index $B8FB
     0xB8F9: "cycle_tbl_1",
     0xB8FA: "cycle_tbl_2",
+    0xB8EF: "money",           # 24-bit little-endian; 500 G at new game
+    0xB8F0: "money_mid",
+    0xB8F1: "money_hi",
     0xB8FB: "cycle_idx",
+    0xB88C: "b88c_flag",       # selects movement/option variant (bank33 $452B)
+    0xB88D: "stamina_class",   # $01 tired / $11 ok; drives stamina system (tentative)
+    0xB8EA: "stamina_gate",    # checked with stamina_class at map-mode start (tentative)
+    0xBA43: "ba43_state",      # ==2 keeps stamina_class low (tentative)
+    0xB89F: "event_day_a",     # seasonal-event scheduled days (see bank02 $46E4)
+    0xB8A0: "event_day_b",
+    0xB8A1: "event_day_c",
+    0xB8A2: "event_day_d",     # $80 = idle; event fires when time_day == value
+    0xBA08: "event_flag_08",
+    0xBA09: "event_flag_09",
+    0xBA0A: "event_flag_0a",
+    0xBA0C: "event_flag_0c",   # bit7/bit6 tested by farm mode
+    0xBA0D: "event_flag_0d",   # bit0 set by the day-9 event
     0xB90C: "map_width",       # map geometry triplet: width tiles (see bank01 $5A83)
     0xB90D: "map_off_hi",      # 16-bit offset used with map_width
     0xB90E: "map_off_lo",
@@ -627,9 +673,37 @@ RAM_NAMES: dict[int, str] = {
     0xC60A: "player_scr_x",
     0xC60B: "player_scr_y",
     0xC60D: "player_facing",
+    0xC806: "camera_x",        # 16-bit: player_x - $60 (bank33 $5522)
+    0xC807: "camera_x_hi",
+    0xC808: "camera_y",        # 16-bit
+    0xC809: "camera_y_hi",
+    0xC7A0: "obj_target_active", # object-AI scratch: 0 = no steering target
+    0xC7A6: "obj_target_x",    # 16-bit steering target X (bank08 $5A38)
+    0xC7A7: "obj_target_x_hi",
+    0xC7A8: "obj_target_y",
+    0xC7A9: "obj_target_y_hi",
+    0xC90D: "scene_gate",      # nonzero while a scene/effect is running (tentative)
+    0xC90F: "stamina_return_mode", # collapse path: copied into $CB50 (tentative)
+    0xC910: "stamina_b",       # armed $05/$01/$00 alongside stamina_hours (tentative)
+    0xC911: "stamina_hours",   # work-hours left today; init $18/$13; 0 = collapse (tentative)
+    0xC912: "scene_state",     # top-level scene/effect id ($08 common; $60/$3C/$40/$10 effect ids) (tentative)
     0xC600: "object_pool",     # 24 records x 32 bytes
     0xCB59: "obj_field_0e",
     0xCB4B: "obj_field_10",
+    0xCB33: "interact_state",   # farm A-press interaction sub-state (bank2 $5913)
+    0xCB8D: "last_counter_used", # id of the counter consume_random_counter hit
+    0xCB90: "daily_request",    # scheduled request id armed at fixed hours
+    0xCB73: "fade_countdown",   # screen fade counter (bank2 $5356)
+    0xCB76: "grass_var_active",
+    0xCB77: "grass_var_idx",
+    0xCB78: "grass_var_req",
+    0xCB4E: "cb4e_gate",
+    0xCB4F: "scene_transition", # $1D while a mode change is in progress (tentative)
+    0xCB50: "mode_override",    # next mode delta written by collapse/event paths (tentative)
+    0xCB62: "timer_slot_index", # round-robin 0-3: which 22-byte slot runs this frame
+    0xCC2A: "slot_swap_scratch", # 32-byte swap target for object-pool records
+    0xCC24: "active_slot",      # $FF = idle; else index of slot with running timer
+    0xCC25: "slot_countdown",   # decremented by slot_timer_tick; 0 = finished
     0xC500: "tile_stream_buf",
     0xCB4C: "cb4c",
     0xCB52: "cb52",
@@ -652,6 +726,8 @@ RAM_NAMES: dict[int, str] = {
     0xCBF4: "cbf4",
     0xCBF5: "cbf5",
     0xCC1B: "cc1b",
+    0xCCCA: "money_scratch",   # 3-byte copy of money for decimal conversion
+    0xCCCD: "money_digits",    # decimal digit bytes from money_to_digits
     0xCC16: "menu_state",
     0xCC17: "menu_cursor",     # selection index (x8 into page table bank03 $4380)
     0xCC18: "menu_field_18",
@@ -734,7 +810,12 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x0A62: "copy_tilemap_rows",
     0x0A69: "copy_tilemap_row",
     0x0A78: "copy_map_stream",
-    0x0B0E: "rng_update_9c",
+    0x0B0E: "rng_mix_9c",       # per-frame: $FF9C = $FF9C*5 + $11
+    0x0B1D: "rng_draw_9c",      # $FF9C = sbox[$FF9C] + (frame_count | 1)
+    0x0B37: "rng_sbox_ff9d",    # $FF9D = sbox[$FF9D] (256-byte table at $0B46)
+    0x19F7: "stat_spend_level", # $B8ED -= B; per-level table $1ABA[$B904*4]
+    0x1AE6: "stat_add_clamped", # $B8ED += B, clamped to max $B8EE
+    0x1AFE: "stat_gain_event",  # via $CB8D 1/3/5 -> stat +30/20
     0x0D22: "load_save_header",
     0x0D90: "save_slot_time_sram",  # $C902-$C905 -> SRAM $B886-$B889
     0x20DE: "build_oam_sprite",     # HL=template, B/C=tile offsets -> shadow OAM
@@ -745,11 +826,13 @@ BANK0_SYMBOLS: dict[int, str] = {
     0x36F4: "scene_state_step",     # tentative: runs state from banked table $3421
     0x3CF8: "dialog_frame_update",  # tentative: $CB52/$CB56/$CB57 dialog state
     0x0C46: "mul_step_8x16",
+    0x0B37: "rng_sbox_step",        # $FF9D = rng_table[$FF9D]
     0x0C98: "mul_16x16",
     0x0CBB: "add_16_hl",
     0x0CCE: "add_bc_hl16",          # 16-bit add used to move player position
     0x0CD5: "rtc_reset",            # clears MBC3 RTC registers ($08-$0C)
     0x323D: "clear_shadow_oam",     # fills $C000-$C09F with 0
+    0x3268: "money_to_digits",      # 24-bit $B8EF-$B8F1 -> decimal at $CCCD+
 }
 
 
@@ -759,15 +842,43 @@ BANK0_SEEDS = [0x0000, 0x0008, 0x0010, 0x0018, 0x0020, 0x0028, 0x0030, 0x0038,
 
 # Symbols for non-zero banks (mode-dispatch handlers etc.)
 BANK_SYMBOLS: dict[int, dict[int, str]] = {
-    1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe"},
+    1: {0x41E2: "mode01_handler", 0x4A92: "player_walk_probe",
+        0x7821: "daily_schedule_arm",   # arms $CB90 at fixed hours
+        0x78E7: "daily_request_run",    # runs the pending $CB90 request
+        0x79ED: "delayed_action_run"},  # executes queued $B88C action after $CBF6 delay
+    35: {0x4001: "slot_screen_init"},  # paired mode hosting the 4-slot timers
+    8: {0x5A38: "obj_type05_follow"},   # steering toward $C7A6/$C7A8 target
+    9: {0x4754: "draw_money_hud", 0x4794: "draw_money_digit"},
     2: {0x52A0: "mode02_handler", 0x42B8: "draw_date_hud",
         0x4001: "farm_screen_init", 0x41DC: "copy_tile_block",
-        0x4464: "compute_day_elapsed"},
-    3: {0x4128: "mode03_handler"},
-    4: {0x4121: "mode04_handler"},
+        0x4464: "time_catchup_newyear", 0x44D5: "day_tick_reset6",
+        0x44F7: "final_phase_check", 0x4533: "newyear_stamina_reset",
+        0x46E4: "season_event_step",
+        0x4742: "season_event_step2", 0x5356: "fade_update",
+        0x5C27: "arm_random_event_days",
+        0x5913: "farm_interact_dispatch", 0x5E51: "grass_variant_step",
+        0x5FC1: "consume_random_counter",
+        0x4EE1: "sram_field_scan",      # daily pass over SRAM $A000-$B87F
+        0x4F68: "field_record_growth"},  # advances crop stage hi $11/$12
+    3: {0x4128: "mode03_handler",
+        0x4186: "slot_dispatch",      # LD A,($CB62); RST $00 -> 4 slot handlers
+        0x4195: "slot0_step", 0x41D1: "slot1_step",
+        0x420D: "slot2_step", 0x4249: "slot3_step",
+        0x6702: "slot_timer_tick", 0x68E6: "slot_finish"},
+    4: {0x4121: "mode04_handler", 0x4752: "obj_hitbox_check",
+        0x4889: "obj_near_flag_set"},
     5: {0x40C8: "mode05_handler"},
     6: {0x40B9: "mode06_handler", 0x40C5: "mode06_body"},
     9: {0x40C6: "mode13_handler", 0x40D2: "mode13_body"},
+    14: {0x4140: "mode08_handler", 0x55DB: "mode09_handler",
+         0x5BED: "mode0A_handler", 0x6296: "mode0B_handler",
+         0x6792: "mode0C_handler"},
+    15: {0x6480: "mode0F_handler"},
+    16: {0x5067: "mode0D_handler", 0x507B: "mode0E_handler"},
+    29: {0x40A4: "mode10_handler", 0x4458: "mode11_handler",
+         0x47E2: "mode12_handler", 0x533D: "mode1C_handler",
+         0x4113: "mode29_common"},
+    61: {0x51D9: "new_game_init_save", 0x4C88: "shop_slot_lookup"},
 }
 
 

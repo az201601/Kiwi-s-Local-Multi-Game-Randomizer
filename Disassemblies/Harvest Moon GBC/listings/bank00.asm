@@ -1353,7 +1353,7 @@ loc_0AD8:
   0B09: 3E 07       LD A, $07	; TAC
   0B0B: FF          RST $38
   0B0C: 18 E1       JR $0AEF	; JR -31
-rng_update_9c:
+rng_mix_9c:
   0B0E: F0 9C       LDH A, ($9C)
   0B10: CB 27       SLA A
   0B12: CB 27       SLA A
@@ -1363,6 +1363,7 @@ rng_update_9c:
   0B18: C6 11       ADD A, $11
   0B1A: E0 9C       LDH ($9C), A
   0B1C: C9          RET
+rng_draw_9c:
   0B1D: 21 46 0B    LD HL, $0B46
   0B20: F0 9C       LDH A, ($9C)
   0B22: 85          ADD A, L
@@ -1380,6 +1381,7 @@ rng_update_9c:
   0B33: E0 9C       LDH ($9C), A
   0B35: F1          POP AF
   0B36: C9          RET
+rng_sbox_step:
   0B37: 21 46 0B    LD HL, $0B46
   0B3A: F0 9D       LDH A, ($9D)
   0B3C: 85          ADD A, L
@@ -3237,6 +3239,7 @@ loc_19F2:
   19F2: AF          XOR A
   19F3: EA 89 CB    LD ($CB89), A
   19F6: C9          RET
+stat_spend_level:
   19F7: FA ED B8    LD A, ($B8ED)
   19FA: B7          OR A
   19FB: CA AE 1A    JP Z, $1AAE
@@ -3378,7 +3381,7 @@ loc_1AB4:
   1ACA: DB $46, $2F, $18, $00, $4B, $32, $19, $00, $50, $35, $1B, $00, $55, $39, $1C, $00 ; F/..K2..P5..U9..
   1ADA: DB $5A, $3C, $1E, $00, $5F, $3F, $20, $00, $64, $43, $21, $00 ; Z<.._? .dC!.
 
-loc_1AE6:
+stat_add_clamped:
   1AE6: FA ED B8    LD A, ($B8ED)
   1AE9: 80          ADD A, B
   1AEA: 38 0B       JR C, $1AF7	; JR C +11
@@ -3392,6 +3395,7 @@ loc_1AF7:
   1AF7: FA EE B8    LD A, ($B8EE)
   1AFA: EA ED B8    LD ($B8ED), A
   1AFD: C9          RET
+stat_gain_event:
   1AFE: FA 8D CB    LD A, ($CB8D)
   1B01: FE 01       CP $01	; SB
   1B03: 28 09       JR Z, $1B0E	; JR Z +9
@@ -6285,19 +6289,19 @@ loc_325C:
   3261: EA CA CC    LD ($CCCA), A
   3264: AF          XOR A
   3265: EA CC CC    LD ($CCCC), A
-loc_3268:
+money_to_digits:
   3268: AF          XOR A
-  3269: 21 CD CC    LD HL, $CCCD
+  3269: 21 CD CC    LD HL, $CCCD	; money_digits
   326C: 22          LD (HL+), A
   326D: 22          LD (HL+), A
   326E: 22          LD (HL+), A
   326F: 22          LD (HL+), A
   3270: 77          LD (HL), A
-  3271: 21 CA CC    LD HL, $CCCA
+  3271: 21 CA CC    LD HL, $CCCA	; money_scratch
   3274: 2A          LD A, (HL+)
   3275: 66          LD H, (HL)
   3276: 6F          LD L, A
-  3277: 11 CD CC    LD DE, $CCCD
+  3277: 11 CD CC    LD DE, $CCCD	; money_digits
   327A: FA CC CC    LD A, ($CCCC)
   327D: B7          OR A
   327E: 28 08       JR Z, $3288	; JR Z +8
@@ -6354,7 +6358,7 @@ loc_32B9:
   32C4: 7D          LD A, L
   32C5: 12          LD (DE), A
   32C6: 21 FA 32    LD HL, $32FA
-  32C9: 11 CD CC    LD DE, $CCCD
+  32C9: 11 CD CC    LD DE, $CCCD	; money_digits
   32CC: 0E 04       LD C, $04	; DIV
 loc_32CE:
   32CE: 1A          LD A, (DE)

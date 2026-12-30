@@ -672,7 +672,7 @@ loc_4503:
   451B: CD D1 16    CALL $16D1
   451E: 3E 1E       LD A, $1E
   4520: EA 12 C9    LD ($C912), A
-  4523: 21 EF B8    LD HL, $B8EF
+  4523: 21 EF B8    LD HL, $B8EF	; money
   4526: 01 64 00    LD BC, $0064
   4529: CD BB 0C    CALL $0CBB
   452C: CD 56 10    CALL $1056
@@ -4550,7 +4550,7 @@ loc_646F:
   646F: AF          XOR A
   6470: EA 0E C9    LD ($C90E), A
   6473: FA 06 C6    LD A, ($C606)
-  6476: FE A9       CP $A9
+  6476: FE A9       CP $A9	; obj_record_id
   6478: 30 1B       JR NC, $6495	; JR NC +27
   647A: FA 07 C6    LD A, ($C607)
   647D: FE 00       CP $00	; P1

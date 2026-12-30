@@ -2083,22 +2083,22 @@ loc_652A:
   653B: EA 10 C8    LD ($C810), A
   653E: C9          RET
 loc_653F:
-  653F: 21 08 C8    LD HL, $C808
+  653F: 21 08 C8    LD HL, $C808	; camera_y
   6542: 01 01 00    LD BC, $0001	; SB
   6545: CD CE 0C    CALL $0CCE
   6548: C9          RET
 loc_6549:
-  6549: 21 06 C8    LD HL, $C806
+  6549: 21 06 C8    LD HL, $C806	; camera_x
   654C: 01 FF FF    LD BC, $FFFF
   654F: CD CE 0C    CALL $0CCE
   6552: C9          RET
 loc_6553:
-  6553: 21 06 C8    LD HL, $C806
+  6553: 21 06 C8    LD HL, $C806	; camera_x
   6556: 01 01 00    LD BC, $0001	; SB
   6559: CD CE 0C    CALL $0CCE
   655C: C9          RET
 loc_655D:
-  655D: 21 08 C8    LD HL, $C808
+  655D: 21 08 C8    LD HL, $C808	; camera_y
   6560: 01 FF FF    LD BC, $FFFF
   6563: CD CE 0C    CALL $0CCE
   6566: C9          RET
@@ -2257,7 +2257,7 @@ loc_669D:
   66A1: EA 11 C8    LD ($C811), A
   66A4: FE 10       CP $10
   66A6: 28 16       JR Z, $66BE	; JR Z +22
-  66A8: 21 06 C8    LD HL, $C806
+  66A8: 21 06 C8    LD HL, $C806	; camera_x
   66AB: 01 01 00    LD BC, $0001	; SB
   66AE: CD CE 0C    CALL $0CCE
   66B1: C9          RET
@@ -2301,7 +2301,7 @@ loc_66F3:
   66F7: EA 11 C8    LD ($C811), A
   66FA: FE 10       CP $10
   66FC: 28 16       JR Z, $6714	; JR Z +22
-  66FE: 21 06 C8    LD HL, $C806
+  66FE: 21 06 C8    LD HL, $C806	; camera_x
   6701: 01 01 00    LD BC, $0001	; SB
   6704: CD CE 0C    CALL $0CCE
   6707: C9          RET
@@ -2338,22 +2338,22 @@ loc_6732:
   6740: 28 18       JR Z, $675A	; JR Z +24
   6742: FE 02       CP $02	; SC
   6744: 28 1E       JR Z, $6764	; JR Z +30
-  6746: 21 08 C8    LD HL, $C808
+  6746: 21 08 C8    LD HL, $C808	; camera_y
   6749: 01 FF FF    LD BC, $FFFF
   674C: CD CE 0C    CALL $0CCE
   674F: C9          RET
 loc_6750:
-  6750: 21 08 C8    LD HL, $C808
+  6750: 21 08 C8    LD HL, $C808	; camera_y
   6753: 01 01 00    LD BC, $0001	; SB
   6756: CD CE 0C    CALL $0CCE
   6759: C9          RET
 loc_675A:
-  675A: 21 06 C8    LD HL, $C806
+  675A: 21 06 C8    LD HL, $C806	; camera_x
   675D: 01 FF FF    LD BC, $FFFF
   6760: CD CE 0C    CALL $0CCE
   6763: C9          RET
 loc_6764:
-  6764: 21 06 C8    LD HL, $C806
+  6764: 21 06 C8    LD HL, $C806	; camera_x
   6767: 01 01 00    LD BC, $0001	; SB
   676A: CD CE 0C    CALL $0CCE
   676D: C9          RET

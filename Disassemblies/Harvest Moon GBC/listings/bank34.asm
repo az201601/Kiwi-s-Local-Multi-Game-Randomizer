@@ -1143,7 +1143,7 @@ loc_48C3:
   48D1: C9          RET
 loc_48D2:
   48D2: 7C          LD A, H
-  48D3: FE A9       CP $A9
+  48D3: FE A9       CP $A9	; obj_record_id
   48D5: 30 09       JR NC, $48E0	; JR NC +9
   48D7: FE A8       CP $A8	; mul_scratch_a8
   48D9: 38 08       JR C, $48E3	; JR C +8
@@ -2039,7 +2039,7 @@ loc_4EBD:
   4EC0: 4F          LD C, A
   4EC1: FA 3E B9    LD A, ($B93E)
   4EC4: 47          LD B, A
-  4EC5: 21 EF B8    LD HL, $B8EF
+  4EC5: 21 EF B8    LD HL, $B8EF	; money
   4EC8: CD BB 0C    CALL $0CBB
   4ECB: AF          XOR A
   4ECC: EA 3D B9    LD ($B93D), A
@@ -3406,7 +3406,7 @@ loc_5935:
   5939: 20 15       JR NZ, $5950	; JR NZ +21
   593B: 3E 01       LD A, $01	; SB
   593D: EA FF B8    LD ($B8FF), A
-  5940: 21 EF B8    LD HL, $B8EF
+  5940: 21 EF B8    LD HL, $B8EF	; money
   5943: 01 E8 03    LD BC, $03E8
   5946: CD BB 0C    CALL $0CBB
   5949: CD 56 10    CALL $1056
@@ -4395,7 +4395,7 @@ loc_638E:
   639D: B7          OR A
   639E: 28 15       JR Z, $63B5	; JR Z +21
   63A0: 21 6E 63    LD HL, $636E
-  63A3: 11 A0 C7    LD DE, $C7A0
+  63A3: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   63A6: 06 20       LD B, $20
   63A8: CD F8 22    CALL $22F8
   63AB: FA AD C7    LD A, ($C7AD)
@@ -4405,7 +4405,7 @@ loc_638E:
   63B4: C9          RET
 loc_63B5:
   63B5: 21 4E 63    LD HL, $634E
-  63B8: 11 A0 C7    LD DE, $C7A0
+  63B8: 11 A0 C7    LD DE, $C7A0	; obj_target_active
   63BB: 06 20       LD B, $20
   63BD: CD F8 22    CALL $22F8
   63C0: FA AD C7    LD A, ($C7AD)
@@ -4718,7 +4718,7 @@ loc_6638:
   6651: 3C          INC A
   6652: 3C          INC A
   6653: EA 0A C6    LD ($C60A), A
-  6656: 21 A6 C7    LD HL, $C7A6
+  6656: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   6659: 01 02 00    LD BC, $0002	; SC
   665C: CD CE 0C    CALL $0CCE
   665F: 21 8E CB    LD HL, $CB8E
@@ -4743,7 +4743,7 @@ loc_6677:
   6685: 21 06 C6    LD HL, $C606	; player_x
   6688: 01 FE FF    LD BC, $FFFE
   668B: CD CE 0C    CALL $0CCE
-  668E: 21 A6 C7    LD HL, $C7A6
+  668E: 21 A6 C7    LD HL, $C7A6	; obj_target_x
   6691: 01 FE FF    LD BC, $FFFE
   6694: CD CE 0C    CALL $0CCE
   6697: 21 8E CB    LD HL, $CB8E
@@ -4770,13 +4770,13 @@ loc_670E:
   6711: CD 59 6C    CALL $6C59
   6714: AF          XOR A
   6715: EA 00 B9    LD ($B900), A
-  6718: 21 EF B8    LD HL, $B8EF
+  6718: 21 EF B8    LD HL, $B8EF	; money
   671B: FA FC B8    LD A, ($B8FC)
   671E: 4F          LD C, A
   671F: FA FD B8    LD A, ($B8FD)
   6722: 47          LD B, A
   6723: CD BB 0C    CALL $0CBB
-  6726: 21 EF B8    LD HL, $B8EF
+  6726: 21 EF B8    LD HL, $B8EF	; money
   6729: FA 3D B9    LD A, ($B93D)
   672C: 4F          LD C, A
   672D: FA 3E B9    LD A, ($B93E)

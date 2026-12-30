@@ -148,6 +148,7 @@ loc_410D:
   4139: EA 98 CC    LD ($CC98), A
   413C: EA 99 CC    LD ($CC99), A
   413F: C9          RET
+mode08_handler:
   4140: CD 90 0D    CALL $0D90
   4143: FA 9A CC    LD A, ($CC9A)
   4146: B7          OR A
@@ -689,7 +690,7 @@ loc_4526:
   453E: CD D1 16    CALL $16D1
   4541: 3E 1E       LD A, $1E
   4543: EA 12 C9    LD ($C912), A
-  4546: 21 EF B8    LD HL, $B8EF
+  4546: 21 EF B8    LD HL, $B8EF	; money
   4549: 01 64 00    LD BC, $0064
   454C: CD BB 0C    CALL $0CBB
   454F: CD 56 10    CALL $1056
@@ -2688,6 +2689,7 @@ loc_5507:
   55D4: CD C5 25    CALL $25C5
   55D7: CD FD 3D    CALL $3DFD
   55DA: C9          RET
+mode09_handler:
   55DB: CD 90 0D    CALL $0D90
   55DE: AF          XOR A
   55DF: EA 5A CB    LD ($CB5A), A
@@ -3466,6 +3468,7 @@ loc_5AD2:
   5BE6: CD C5 25    CALL $25C5
   5BE9: CD FD 3D    CALL $3DFD
   5BEC: C9          RET
+mode0A_handler:
   5BED: CD 90 0D    CALL $0D90
   5BF0: FA 9A CC    LD A, ($CC9A)
   5BF3: B7          OR A
@@ -4305,6 +4308,7 @@ loc_616C:
   6291: AF          XOR A
   6292: EA 0B BA    LD ($BA0B), A
   6295: C9          RET
+mode0B_handler:
   6296: CD 90 0D    CALL $0D90
   6299: AF          XOR A
   629A: EA 5A CB    LD ($CB5A), A
@@ -4594,7 +4598,7 @@ loc_64C7:
   64C7: AF          XOR A
   64C8: EA 0E C9    LD ($C90E), A
   64CB: FA 06 C6    LD A, ($C606)
-  64CE: FE A9       CP $A9
+  64CE: FE A9       CP $A9	; obj_record_id
   64D0: 30 1B       JR NC, $64ED	; JR NC +27
   64D2: FA 07 C6    LD A, ($C607)
   64D5: FE 00       CP $00	; P1
@@ -4923,6 +4927,7 @@ loc_666E:
   678B: CD C5 25    CALL $25C5
   678E: CD FD 3D    CALL $3DFD
   6791: C9          RET
+mode0C_handler:
   6792: CD 90 0D    CALL $0D90
   6795: AF          XOR A
   6796: EA 5A CB    LD ($CB5A), A
